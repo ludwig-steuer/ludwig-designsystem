@@ -77,7 +77,7 @@ liegt, Baustein ist im Entwurf nachgestellt und als Entwurf gekennzeichnet.
 | A1b | Einrichtung · wartet auf Bestätigung | „Bitte bestätigen Sie im Ludwig-Tab. Dieser Tab schließt sich danach von selbst.“ Laufanzeige klein. Knöpfe **Ludwig-Tab zeigen** · **Erneut verbinden** (V1: Link in anderem Browser geöffnet) | `Button` | 0268 `Spinner` |
 | A1c | Einrichtung · Prüfung | nach dem Verbinden läuft die Bereitschaftsprüfung von selbst (C6, Punkte 1–6, 8–10); oben ein Satz mit dem Ergebnis, darunter die Prüfpunkte; Knopf **Weiter zum Abgleich** erst, wenn kein Fehler | `CheckItems` | 0270 (wird geprüft, Aktion je Zeile) |
 | A2 | Einrichtung · Verbindung abgelaufen | wie A1, darüber Hinweisfläche warning: **Verbindung abgelaufen.** Eine Verbindung gilt 365 Tage; diese endete am 26.11.2026. Knopf **Neu verbinden** | `Callout` | 0263 |
-| A3 | Plugin zu alt | Problemkarte statt Auswahl, Abgleich gesperrt: **Ludwig DUO-Connect ist zu alt.** Installiert ist 0.10.1, Ludwig verlangt mindestens 0.11.0. Die Erweiterung aktualisiert sich meist von selbst; sonst unter Erweiterungen „Aktualisieren“ wählen. Knopf **Anleitung öffnen** | `Button` | 0264 `ProblemCard` |
+| A3 | Plugin zu alt | Problemkarte statt Auswahl, Abgleich gesperrt: **Ludwig DUO-Connect ist zu alt.** Installiert ist 0.10.1, Ludwig verlangt mindestens 0.11.0. Die Erweiterung aktualisiert sich meist von selbst. Sonst wählen Sie unter Erweiterungen „Aktualisieren“. Knopf **Anleitung öffnen** (als `ProblemCard`: `title` „Ludwig DUO-Connect ist zu alt.“, `cause` der Versionssatz, `step` die beiden Sätze danach, `resolution` user; Wortlaut fest, Sie-Form nachgezogen 2026-11-29) | `Button` | 0264 `ProblemCard` |
 | A4 | Bereit · ein Mandant | „Mandant“ als Suchfeld mit der gemerkten Auswahl „Musterfirma GmbH · 10001“; darunter die Schritte in einer Zeile („Gebuchte Belege in DATEV einsortieren · Neue Belege aus DATEV holen · Kontoumsätze aus DATEV holen“, Link **Schritte ändern** → Einstellungen); Knopf **Mandant abgleichen**; Zeile „Zuletzt: heute, 09:14 · Fertig · 12 Belege übertragen“ | `Combobox`, `Button`, `Badge`, `Time`, `TextButton` | — |
 | A4b | Bereit · Stichtag fragen (Übergang ohne `documentFetch`) | wie A4, zusätzlich Feld **Belege übernehmen ab** mit Hinweis „Erster Belegabruf für diesen Mandanten. Ältere Belege bleiben in DATEV.“ — je Mandant höchstens einmal | `DateField`, `Field` | — |
 | A5 | Bereit · alle | Auswahl „Alle Mandanten (12)“; Zeile „10 werden abgeglichen · 2 übersprungen“; eingeklappt **Liste ansehen und einzelne abwählen** (= A6); Knopf **Alle Mandanten abgleichen** | `Combobox`, `Disclosure`, `Button` | — |
@@ -181,6 +181,7 @@ in Ordnung · Hinweis · Fehler · nicht prüfbar · wird geprüft (0270).
 | BP-01 | Update verfügbar (Hinweis) | „Version 0.11.2 ist verfügbar, installiert ist 0.11.0.“ | **Geändert:** Plugin aktualisieren |
 | BP-01 | aktuell | „Version 0.11.0 ist aktuell.“ | — |
 | BP-02 | Ludwig antwortet nicht | „Ludwig antwortet nicht. Prüfen Sie die Internetverbindung und versuchen Sie es später erneut.“ | — |
+| BP-02 | in Ordnung | „Ludwig antwortet.“ | — |
 | BP-03 | nicht verbunden | „Nicht verbunden. Richten Sie das Plugin einmal ein.“ | Mit Ludwig verbinden |
 | BP-03 | abgelaufen | **Geändert:** „Die Verbindung ist abgelaufen oder wurde in Ludwig getrennt. Verbinden Sie das Plugin neu.“ | Neu verbinden |
 | BP-03 | Umgebung ohne Verbindung (nur Diagnose) | **Geändert:** „Für diese Umgebung ist keine Verbindung eingerichtet.“ | Mit Ludwig verbinden |
@@ -197,6 +198,7 @@ in Ordnung · Hinweis · Fehler · nicht prüfbar · wird geprüft (0270).
 | BP-08 | Edge, bestätigt | **Geändert:** „Sie haben die Popup-Freigabe für DATEV bestätigt.“ | **Geändert:** Bestätigung zurücknehmen |
 | BP-09 | vom Server | **Geändert:** „Von Ludwig geladen.“ | — |
 | BP-09 | einzelne ungültig (Hinweis) | **Geändert:** „Von Ludwig geladen; 2 Einstellungen waren ungültig, für sie gelten die Standardwerte.“ | — |
+| BP-09 | eine ungültig (Hinweis) | „Von Ludwig geladen; 1 Einstellung war ungültig, für sie gilt der Standardwert.“ | — |
 | BP-09 | Zwischenspeicher (Hinweis) | **Geändert:** „Es gelten die zuletzt gespeicherten Einstellungen; Ludwig hat keine neuen geliefert.“ Die Versionsnummer gehört unter „Technisch“ bzw. in den Bericht | — |
 | BP-09 | Standard (Hinweis / in Ordnung) | **Geändert:** „Es gelten die Standardwerte; Ludwig hat keine Einstellungen geliefert.“ bzw. „Es gelten die Standardwerte; Ludwig hat für das Plugin keine eigenen.“ | — |
 | BP-10 | anderer Tab hält die Sperre (Fehler) | „In einem anderen Tab läuft gerade ein Abgleich. Warten Sie, bis er fertig ist, oder schließen Sie den anderen Tab.“ | — |
@@ -205,6 +207,8 @@ in Ordnung · Hinweis · Fehler · nicht prüfbar · wird geprüft (0270).
 | alle | Zeitüberschreitung / keine Antwort | „Keine Antwort; lässt sich gerade nicht prüfen.“ · „Lässt sich ohne Antwort von Ludwig nicht prüfen.“ · „Lässt sich erst nach dem Verbinden prüfen.“ | — |
 | Kopf | Satz | „Alles bereit.“ · „1 Punkt braucht Sie.“ · „3 Punkte brauchen Sie.“ · „Ein Abgleich läuft gerade. Geprüft wird, wenn er fertig ist.“ | Erneut prüfen · Bericht kopieren |
 | Bericht | Zustände | in Ordnung · Hinweis · Fehler · nicht prüfbar; Punkt 4 als „Mandant ohne DATEV-Mandantennummer: ja/nein/**nicht prüfbar**“ (**geändert**: nie „nicht geprüft“ — ein Wort für eine Sache) | — |
+
+**Diese Tabelle liest ein Test im Plugin wörtlich** (Satz und Knopf je Punkt und Fall). Spalten, Spaltenreihenfolge und die Kennungen BP-01 … BP-10 werden nicht umbenannt, ohne plugin-mananger vorher zu informieren — sonst scheitert die CI des Plugins beim nächsten Anheben des Submoduls (Absprache 2026-11-29).
 
 Übergang, nicht aufgenommen (verschwindet mit C2/C5): ohne „Gründlich
 prüfen“, BP-07 „Wird beim Abgleich geprüft …“, Einstellungen vorerst nur
