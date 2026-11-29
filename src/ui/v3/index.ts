@@ -829,3 +829,20 @@ export { StatusBadge, type StatusBadgeProps } from "./patterns/StatusBadge";
 export { StatusHeader, type StatusHeaderProps } from "./patterns/StatusHeader";
 export { StatusInfoButton, StatusLegendButton, type StatusLegendPart } from "./patterns/StatusInfoButton";
 export { StatusInfoDialog } from "./patterns/StatusInfoDialog";
+/**
+ * Word and level of a state from the registry, for text the consumer writes
+ * itself: a count line (`FilterChips`), a result sentence, a report.
+ * `axisLegend` lists every state of an axis in a given order.
+ *
+ * @when The word or level of a state is needed outside a badge — so a
+ *   consumer never keeps its own copy of the registry words.
+ * @instead `StatusBadge` to show a state, `StatusHeader` for a column head
+ *   with its legend.
+ */
+export {
+  resolveStatus,
+  axisLegend,
+  type StatusAxis,
+  type StatusKind,
+  type StatusDescriptor,
+} from "@/ludwig/ui/status/status-registry";
