@@ -16,7 +16,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
  * React and Babel from unpkg and stay blank without a network — not a bug.
  */
 
-const BASE = "/reference/design-system-v2";
+const BASE = "reference/design-system-v2"; // relative: works under a sub-path
 
 function Sheet({ sheet, height }: { sheet: string; height: number }) {
   return (

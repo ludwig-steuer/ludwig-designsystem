@@ -19,7 +19,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
  * do not read an empty component artboard as a bug.
  */
 
-const BASE = "/reference/f109-buchungsreview";
+const BASE = "reference/f109-buchungsreview"; // relative: works under a sub-path
 
 function Artboard({ file, height }: { file: string; height: number }) {
   return (

@@ -14,7 +14,8 @@ const meta: Meta = { title: "v3/Grundlagen/Marke" };
 export default meta;
 type Story = StoryObj;
 
-const ASSETS = "/reference/design-system-v2/assets";
+// Relative to iframe.html, so a static build under a sub-path finds them too.
+const ASSETS = "reference/design-system-v2/assets";
 const WORDMARK = `${ASSETS}/ludwig-logo.svg`;
 /**
  * The wrong board's factor — **one** number for picture and caption. Kept apart,
