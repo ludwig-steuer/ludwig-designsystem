@@ -186,7 +186,7 @@ in Ordnung · Hinweis · Fehler · nicht prüfbar · wird geprüft (0270).
 | BP-03 | abgelaufen | **Geändert:** „Die Verbindung ist abgelaufen oder wurde in Ludwig getrennt. Verbinden Sie das Plugin neu.“ | Neu verbinden |
 | BP-03 | Umgebung ohne Verbindung (nur Diagnose) | **Geändert:** „Für diese Umgebung ist keine Verbindung eingerichtet.“ | Mit Ludwig verbinden |
 | BP-03 | verbunden | „Verbunden als ‹Name der Verbindung›.“ bzw. „Verbunden.“ — Nutzer und „gültig bis“ erst mit F918 | — |
-| BP-04 | kein Mandant (Fehler) | **Geändert:** „Ihr Ludwig-Zugang sieht keinen Mandanten. Lassen Sie sich in Ludwig Mandanten freigeben.“ | In Ludwig öffnen |
+| BP-04 | kein Mandant (Fehler) | **Geändert (2026-11-29, ab 0.12.0.0):** „Für Ihre Kanzlei ist in Ludwig noch kein Mandant eingerichtet. Bitten Sie den Ludwig-Support, die Mandanten einzurichten.“ — eine Freigabe je Mitarbeiter gibt es nicht; Mandanten richtet nur der Ludwig-Support ein (ll-ceo, am Code geprüft) | **Geändert (2026-11-29, ab 0.12.0.0):** E-Mail an den Support |
 | BP-04 | ein Mandant ohne Nummer (Hinweis) | **Geändert:** „Bei Musterfirma GmbH fehlt in Ludwig die DATEV-Mandantennummer; der Mandant wird übersprungen.“ **Geändert (2026-11-29, ab 0.12.0.0):** „Bitten Sie den Ludwig-Support, die Nummer einzutragen.“ — eintragen kann sie nur der Ludwig-Support | **Geändert (2026-11-29, ab 0.12.0.0):** E-Mail an den Support |
 | BP-04 | mehrere ohne Nummer (Hinweis) | **Geändert:** „Bei 3 Mandanten fehlt in Ludwig die DATEV-Mandantennummer; sie werden übersprungen.“ **Geändert (2026-11-29, ab 0.12.0.0):** „Bitten Sie den Ludwig-Support, die Nummern einzutragen.“ | **Geändert (2026-11-29, ab 0.12.0.0):** E-Mail an den Support |
 | BP-04 | stille Prüfung, gewählter Mandant (Fehler) | **Geändert:** „In Ludwig fehlt für Musterfirma GmbH die DATEV-Mandantennummer.“ **Geändert (2026-11-29, ab 0.12.0.0):** „Bitten Sie den Ludwig-Support, die Nummer einzutragen.“ | **Geändert (2026-11-29, ab 0.12.0.0):** E-Mail an den Support |
@@ -252,10 +252,10 @@ in `src/showcase/duo-connect/` abweichen, gelten ebenfalls die Tabellen.
 - **A14 und AB-13 sperren den Start; ihre Problemkarte trägt die Stufe
   Fehler**, nicht Warnung, passend zum roten Punkt am Reiter (Nachtrag 1).
   Heute leitet das Plugin die Stufe aus der Klasse ab (`user` → Warnung).
-- **In Ludwig öffnen** (heute nur noch BP-04 „kein Mandant“) öffnet die
-  Startseite der Umgebung, bis Ludwig eine Adresse je Mandant liefert
-  (`clientUrl`, Befund L-390). An A14, AB-13 und BP-07 steht seit
-  2026-11-29 **E-Mail an den Support** (Nachtrag 7).
+- **In Ludwig öffnen** steht seit 2026-11-29 an keinem Prüfpunkt und keiner
+  Problemkarte mehr: An BP-04, BP-07, A14 und AB-13 steht **E-Mail an den
+  Support** (Nachtrag 7). Mit `clientUrl` (Befund L-390) kommt nur der
+  Nebenweg „Mandant in Ludwig ansehen“.
   Dasselbe gilt für „Belege in Ludwig ansehen“ (Entschieden 3).
 - Problemkarten aus `lib/errors.ts` im Infinitiv: Übergang bis C3. AB-13
   steht schon in der Zielform.
