@@ -277,6 +277,7 @@ in `src/showcase/duo-connect/` abweichen, gelten ebenfalls die Tabellen.
 | EI-11 | Start | — | Abgleich mit dieser Auswahl starten |
 | EI-12 | Probeablage | **Neu:** Hinweis „Sortiert nur die Belege des ersten Ablageorts ein; alle anderen Schritte entfallen.“ — eigener Knopf statt Ankreuzfeld (Entwurf), weil er die Schritte übergeht | Probeablage starten (secondary) |
 | EI-13 | Rohprotokoll | Gruppe „Rohprotokoll“, Satz „Das Protokoll enthält Mandantendaten. Geben Sie es nur an den Ludwig-Support weiter.“ (derselbe wie unter „Hilfe vom Support“, Nachtrag 2) | Rohprotokoll als Text herunterladen · Rohprotokoll als JSON herunterladen |
+| EI-14 | Token von Hand speichern (A1 „Token von Hand eintragen“, C5a „Token austauschen“), Ludwig nimmt es nicht an — Fehler am Feld, die Eingabe bleibt stehen | **Neu (2026-11-29):** Was „Token nicht gespeichert.“ · Ursache „Ludwig hat das Token bei der Prüfung nicht angenommen.“ · Schritt „Prüfen Sie, ob Sie es vollständig eingefügt haben, und versuchen Sie es erneut. Tritt es wieder auf, schreiben Sie dem Ludwig-Support.“ — statt „Ludwig hat eine Anfrage abgelehnt.“; der Titel von `ludwig_rejected` (Nachtrag 7) gilt nur im Abgleich | Token prüfen und speichern |
 
 **Punkt 7 „Gründlich prüfen“ (BP-07)** — ergänzt Nachtrag 3; die Zeilen dort
 bleiben unverändert, bis das Plugin Punkt 7 gebaut hat. Der Knopf steht in der
@@ -417,6 +418,25 @@ Regeln für alle Karten:
 **Auch diese Tabelle liest der Text-Test des Plugins.** Für Spalten,
 Reihenfolge und die Codes als Kennung gilt dieselbe Absprache wie bei
 Nachtrag 3.
+
+Technischer Text unter „Technisch“ und im Protokoll: **nur Tatsachen, keine
+Aufforderung** — etwa „Mandantenwahl abgebrochen: Mandantennummer 10001 in
+DATEV 2× gefunden, Beraternummer fehlt in Ludwig.“ Den nächsten Schritt sagt
+allein die Karte; ein zweiter Ort für denselben Satz läuft auseinander
+(Technik hinter Klartext).
+
+**E-Mail an den Support (SM)** — der Text, den das E-Mail-Programm vorbelegt.
+Er spricht in der Stimme der Absenderin zum Ludwig-Support; die Bitte an sie,
+die Datei anzuhängen, steht in der Oberfläche (Nachtrag 2), nicht in der
+E-Mail. Unter 1.800 Zeichen.
+
+| Punkt | Fall | Satz | Knopf |
+|---|---|---|---|
+| SM-01 | Betreff | „Ludwig DUO-Connect: client_not_found · Abgleich 3f2a9c“; ohne Abgleich (Prüfpunkt, Karte vor dem Start) „Ludwig DUO-Connect: client_not_found“; ohne Code „Ludwig DUO-Connect: Frage“ — nie „Abgleich —“ | — |
+| SM-02 | Anrede und Einleitung | „Guten Tag,“ — Leerzeile — „mit Ludwig DUO-Connect gibt es ein Problem. Die Angaben dazu:“ — statt „Hallo Ludwig-Support,“: Die Kanzlei schreibt an ihren Anbieter | — |
+| SM-03 | Angaben, je eine Zeile in dieser Reihenfolge, leere entfallen | „Ludwig DUO-Connect 0.11.0 · Chrome 131 · Umgebung Produktion“ · „Zeitpunkt: 29.11.2026, 14:05“ · „Mandant (Kennung in Ludwig): …“ bzw. bei mehreren „Mandanten (Kennung in Ludwig): …, …“ · „Abgleich (Kennung): …“ bzw. „Abgleich (Kennung): nicht gespeichert“ · „Schritt: Neue Belege aus DATEV holen“ · „Fehler-Code: client_not_found“ · „Fehlertext: …“ (nur bei nicht eingeordneten Fehlern) · „Prüfpunkte: …“. „Kennung in Ludwig“ passt: Kennung ist das Wort für eine Nummer des Systems (wie „Kennung des Abgleichs“), nie Name oder DATEV-Nummer | — |
+| SM-04 | Schluss, nur wenn eine Protokoll-Datei heruntergeladen wurde | „Das Protokoll hänge ich als Datei duo-sync-….json an.“ — in der Stimme der Absenderin, erinnert sie beim Lesen; statt „Bitte hängen Sie … an.“, das der Support als Bitte an sich läse | — |
+| SM-05 | Gruß | „Mit freundlichen Grüßen“ — den Namen setzt die Absenderin selbst | — |
 
 ## Schmale Fläche
 
