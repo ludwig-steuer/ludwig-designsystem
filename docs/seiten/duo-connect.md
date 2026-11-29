@@ -86,10 +86,10 @@ liegt, Baustein ist im Entwurf nachgestellt und als Entwurf gekennzeichnet.
 | A7b | Läuft · erster Belegabruf | in A7 über den Schritten Hinweisfläche info: **Erster Belegabruf für Musterfirma GmbH.** In DATEV liegen 214 Belege seit dem 01.01.2026, 38 kennt Ludwig schon, 176 werden übertragen. Das dauert einige Minuten. Knopf **Belegabruf abbrechen** (tertiary). Der Abgleich läuft weiter, ohne auf eine Antwort zu warten | `Callout` | — |
 | A8 | Läuft · Durchgang | Gesamt „Mandant 3 von 10 · 2 übersprungen“ mit Balken; Block „Jetzt“: der laufende Mandant mit seinen Schritten (wie A7, kompakt); darunter die Liste aller Mandanten in fester Reihenfolge, je Zeile Status (Wartet, Läuft, Fertig, Fertig mit Problemen, Abgebrochen, Übersprungen + Grund) und Kurzergebnis; fertige Zeilen aufklappbar; Schnellfilter „Probleme (1) · Übersprungen (2)“; Knopf **Durchgang anhalten** | `Progress`, `DataTable`, `ExpandableRow`, `Badge`, `FilterBar`-Schnellfilter | 0265 |
 | A8b | Läuft · Durchgang wird angehalten | Zeile: „Wird angehalten. Bäckerei Schneider e.K. wird noch fertig abgeglichen, die übrigen 9 werden übersprungen.“ Knopf **Doch weitermachen** — keine Rückfrage, weil umkehrbar (U13) | `Callout`, `Button` | — |
-| A9 | Wartet auf DATEV-Anmeldung | Variante von A7/A8: Hinweisfläche warning hervorgehoben **Bitte melden Sie sich bei DATEV an.** Der Abgleich wartet, bis die Anmeldung im DATEV-Fenster abgeschlossen ist. Knopf **DATEV-Fenster zeigen**; der laufende Schritt zeigt „wartet auf Anmeldung“ statt Zahl | `Callout`, `Button` | 0265 |
+| A9 | Wartet auf DATEV-Anmeldung | Variante von A7/A8: Hinweisfläche warning hervorgehoben **Bitte melden Sie sich bei DATEV an.** Der Abgleich wartet, bis die Anmeldung im DATEV-Fenster abgeschlossen ist. Knopf **DATEV-Fenster zeigen**; der laufende Schritt zeigt „wartet auf Anmeldung“ statt Zahl. Wortlaut: Nachtrag 4, AB-08 | `Callout`, `Button` | 0265 |
 | A10 | Ergebnis · alles gut | Satz groß: „Fertig. 12 Belege übertragen, Kontoumsätze von 2 Konten geholt.“ Zahlen: Belege übertragen 12 · schon in Ludwig 47 · einsortiert 4 · Konten 2. Nächster Schritt: **Belege in Ludwig ansehen** (Link) · **Erneut abgleichen** (secondary). Eingeklappt: Ergebnis im Einzelnen, Protokoll | `Disclosure`, `DataTable`, `LogList`, `CopyTextButton`, `Link` | 0269 (`StatusCallout` mit `figures`, kein eigener Baustein) |
 | A11 | Ergebnis · mit Problemen | Satz: „Fertig mit Problemen. 9 Belege übertragen, 3 Belege nicht übertragen.“ darunter je Problem eine Problemkarte (Was · Ursache · nächster Schritt als Knopf · eingeklappt technischer Text). Neben **Erneut versuchen**: „Ein neuer Versuch überträgt nichts doppelt.“ | wie A10 | 0264, 0269 (`StatusCallout figures`) |
-| A12 | Ergebnis · abgebrochen | Satz: „Abgebrochen bei „Neue Belege aus DATEV holen“, Beleg 37 von 120.“ Problemkarte mit Klasse: Anwender (z. B. Seite geschlossen), vorübergehend (Ludwig nicht erreichbar), „liegt nicht an Ihnen“ (DATEV hat anders reagiert). Bricht die Nutzerin selbst ab (A7 „Abgleich abbrechen“): „Abgebrochen“ mit Grund „von Ihnen abgebrochen“, ohne Problemkarte (plugin-mananger 2026-11-27) | wie A11 | 0264, 0269 (`StatusCallout figures`) |
+| A12 | Ergebnis · abgebrochen | Satz: „Abgebrochen bei „Neue Belege aus DATEV holen“, Beleg 37 von 120.“ Problemkarte mit Klasse: Anwender (z. B. Seite geschlossen), vorübergehend (Ludwig nicht erreichbar), „liegt nicht an Ihnen“ (DATEV hat anders reagiert). Bricht die Nutzerin selbst ab (A7 „Abgleich abbrechen“): „Abgebrochen“ mit Grund „von Ihnen abgebrochen“, ohne Problemkarte (plugin-mananger 2026-11-27). Wortlaut: Nachtrag 4, AB-10 und AB-11 | wie A11 | 0264, 0269 (`StatusCallout figures`) |
 | A13 | Ergebnis · Durchgang | Satz: „Durchgang fertig mit Problemen. 10 Mandanten abgeglichen, 1 mit Problemen, 2 übersprungen.“ dann die Liste je Mandant, Probleme zuerst aufgeklappt | `DataTable`, `ExpandableRow` | 0264, 0269 (`StatusCallout figures`) |
 | A14 | Stille Prüfung sperrt | vor dem Start: Problemkarte an der Stelle des Knopfs, z. B. **Mandant ohne DATEV-Mandantennummer.** In Ludwig fehlt für Musterfirma GmbH die DATEV-Mandantennummer. Knopf **In Ludwig öffnen**; Link **Alle Prüfpunkte ansehen** | | 0264 |
 
@@ -109,8 +109,8 @@ liegt, Baustein ist im Entwurf nachgestellt und als Entwurf gekennzeichnet.
 | C1 | Verbindung | Wertepaare Nutzer „Anna Berger“ · Gerät „Laptop Büro“ · gültig bis 26.11.2027; Knöpfe **Neu verbinden** · **Verbindung trennen** (danger, Rückfrage: „Verbindung trennen? Das Plugin kann danach nicht mehr abgleichen, bis Sie es neu verbinden. Ludwig widerruft die Verbindung.“ Primärknopf **Verbindung trennen**) | `Card`, `FieldList`, `Button`, `Dialog` | — |
 | C2 | Schritte | Sofort wirkende Einstellung nach 0266 (kein Schalter, Owner 2026-09-04, 0018): Karte „Belege aus Ludwig an DATEV übergeben“, Zustandswort „ausgeschaltet“ grau im Kopf, Knopf **Belegübergabe einschalten** (bzw. **ausschalten**), Erklärtext aus C2: „Lädt Beleg-Dateien, die auf anderem Weg nach Ludwig kamen, zum Beispiel per E-Mail, nach DATEV Unternehmen Online hoch. Welche das sind, bestimmt Ludwig. Buchungen werden nicht übertragen.“ Gilt für alle Mandanten dieses Geräts | `Card`, `CardHead`, `CardSection`, `ActionButton` | 0266 (Seitenaufgabe; `ActionButton` sagt den Fehler an) |
 | C3 | Fehlermeldungen | wie C2: Karte „Fehlermeldungen senden“, Zustandswort, Knopf **Fehlermeldungen senden** bzw. **Fehlermeldungen nicht mehr senden**, Erklärtext „Technische Meldungen ohne Mandantendaten an den Anbieter. Hilft, Fehler zu finden, die nicht an Ihnen liegen.“ | `Card`, `ActionButton` | 0266 |
-| C4 | Alles bereit? | Satz oben („Alles bereit.“ / „1 Punkt braucht Sie.“), zehn Prüfpunkte mit Zustand, Erklärtext und Aktion; Knöpfe **Erneut prüfen** · **Gründlich prüfen** (Punkt 7, öffnet einen DATEV-Tab) · **Bericht kopieren** | `CheckItems`, `CopyTextButton` | 0270 |
-| C5 | Diagnose (eingeklappt) | Umgebung (Auswahl, nur entpackt), Zeitraum von Hand (zwei Datumsfelder), einzelne Schritte (Ankreuzfelder), Probeablage, Rohprotokoll als Text und JSON. Ein Abgleich von hier ist im Protokoll gekennzeichnet und verschiebt den Stand nicht | `Disclosure`, `Select`, `DateRangeField`, `Checkbox`, `Button` | — |
+| C4 | Alles bereit? | Satz oben („Alles bereit.“ / „1 Punkt braucht Sie.“), zehn Prüfpunkte mit Zustand, Erklärtext und Aktion; Knöpfe **Erneut prüfen** · **Bericht kopieren**; **Gründlich prüfen** steht in der Zeile von Punkt 7 (Nachtrag 4) | `CheckItems`, `CopyTextButton` | 0270 |
+| C5 | Diagnose (eingeklappt) | Umgebung (Auswahl, nur entpackt), Zeitraum von Hand (zwei Datumsfelder), einzelne Schritte (Ankreuzfelder), Probeablage, Rohprotokoll als Text und JSON. Ein Abgleich von hier ist im Protokoll gekennzeichnet und verschiebt den Stand nicht. Wortlaut: Nachtrag 4, EI-04 bis EI-13 | `Disclosure`, `Select`, `DateRangeField`, `Checkbox`, `Button` | — |
 | C5a | Diagnose › Verbindung, technisch (Owner 2026-11-27) | Wertepaare, immer sichtbar: Art („über „Mit Ludwig verbinden“ erzeugt“ / „von Hand eingetragen“) · Nutzer · Gerät · gültig bis · Umgebung · Token `lag_…a1b2` (mono). Knopf **Token anzeigen** (tertiary, nur Wort, kein Zeichen) → voller Wert in fester Breite, daneben **Kopieren**, darunter „Wird nach 30 Sekunden wieder ausgeblendet.“ und **Ausblenden**; blendet auch beim Verlassen des Bereichs aus; der Fokus springt dann auf **Token anzeigen** zurück, „Token ausgeblendet“ wird angesagt. Darunter **Token austauschen**: Feld „Neues Token“ (0267), Knopf **Token prüfen und speichern** — erst geprüft, dann gespeichert | `FieldList`, `RawValue`, `CopyTextButton`, `TextButton`, `Field` + `Input type="password"`, `ActionButton` | — (Komposition an der Aufrufstelle; benannte Ausnahme zu 0267, siehe dort) |
 | C5b | Diagnose › Gespeicherte Daten | Satz: „Gespeichert sind die Einstellungen von Ludwig und der Stand der letzten Belegabrufe dieser Umgebung. Die Verbindung bleibt bestehen.“ Knopf **Gespeicherte Daten löschen** (danger). Rückfrage: Titel „Gespeicherte Daten löschen?“, Text „Der nächste Abgleich bestimmt den Abrufzeitraum neu aus Ludwig. Die Verbindung bleibt bestehen.“, Primärknopf **Gespeicherte Daten löschen** | `Card`, `Button`, `Dialog` | — |
 
@@ -213,6 +213,81 @@ in Ordnung · Hinweis · Fehler · nicht prüfbar · wird geprüft (0270).
 Übergang, nicht aufgenommen (verschwindet mit C2/C5): ohne „Gründlich
 prüfen“, BP-07 „Wird beim Abgleich geprüft …“, Einstellungen vorerst nur
 ein Satz über „Alles bereit?“.
+
+## Nachtrag 4 2026-11-29 — Abgleich eines Mandanten, Einstellungen, Punkt 7 (aus dem Einbau C2a, ludwig-plugin `umbau`, docs/pakete.md)
+
+Entscheidet die 14 Abweichungen aus C2a und füllt die Texte, die dem Profil
+fehlten. Form wie Nachtrag 3: **Geändert** = so übernimmt es das Plugin;
+sonst gilt der Satz wie gebaut. ‹Name›, Uhrzeit und Zahlen sind Beispiele.
+Diese Tabellen gehen den Zeilen A4–A14 und C2–C5 oben vor; wo die Entwürfe
+in `src/showcase/duo-connect/` abweichen, gelten ebenfalls die Tabellen.
+
+**Abgleich eines Mandanten (AB)**
+
+| Punkt | Fall | Satz | Knopf |
+|---|---|---|---|
+| AB-01 | Bereit, Kopf | „Abgleichen“ | — |
+| AB-02 | Bereit, Unterzeile des Kopfs | „Holt neue Belege und Kontoumsätze aus DATEV und sortiert gebuchte Belege ein.“ | — |
+| AB-03 | Bereit, noch nie abgeglichen (statt „Zuletzt: …“) | „Noch kein Abgleich für Musterfirma GmbH.“ | — |
+| AB-04 | Bereit, Stichtag fragen (A4b), Hinweis am Feld „Belege übernehmen ab“ | „Erster Belegabruf für diesen Mandanten. Ältere Belege bleiben in DATEV.“ — der Zusatz des Entwurfs „Die Frage kommt je Mandant nur einmal.“ entfällt | Mandant abgleichen |
+| AB-05 | Läuft (A7), Kopf | „Musterfirma GmbH wird abgeglichen“ | Abgleich abbrechen |
+| AB-06 | Läuft, Unterzeile des Kopfs | „Gestartet 09:11“ | — |
+| AB-07 | Läuft, Hinweis oben | „Lassen Sie diese Seite und das DATEV-Fenster geöffnet, bis der Abgleich fertig ist.“ | — |
+| AB-08 | Wartet auf die DATEV-Anmeldung (A9) | „Bitte melden Sie sich bei DATEV an.“ **Geändert:** „Der Abgleich wartet, bis die Anmeldung im DATEV-Fenster abgeschlossen ist, und läuft dann von selbst weiter.“ — wie im Entwurf: Der Satz beantwortet, ob man danach neu starten muss | DATEV-Fenster zeigen |
+| AB-09 | Ergebnis, fertig, nichts übertragen und keine Kontoumsätze (A10) | „Fertig.“ **Geändert:** „Keine neuen Belege oder Kontoumsätze.“ — statt „Nichts zu tun.“, das sich wie eine Anweisung liest und neben „4 Belege einsortiert“ in der Schrittzeile falsch klingt | Erneut abgleichen |
+| AB-10 | Ergebnis, stehen geblieben vor dem ersten Schritt (A12) | „Abgebrochen.“ „Stehen geblieben bei „DATEV öffnen und Mandant wählen“.“ — „DATEV öffnen und Mandant wählen“ ist das Wort für die Vorbereitung, auch im Protokoll | Erneut versuchen |
+| AB-11 | Ergebnis, von der Nutzerin abgebrochen (A12) | „Abgebrochen.“ **Geändert:** „Sie haben den Abgleich bei „Neue Belege aus DATEV holen“ abgebrochen, Beleg 37 von 120.“ bzw. vor dem ersten Schritt „Sie haben den Abgleich bei „DATEV öffnen und Mandant wählen“ abgebrochen.“ **Geändert:** Fläche neutral, ohne Warnzeichen (nichts braucht Sie; Farbe = Kritikalität), keine Problemkarte | **Geändert:** Erneut abgleichen, daneben „Ein neuer Abgleich überträgt nichts doppelt.“ |
+| AB-12 | Ergebnis eines Abgleichs aus der Diagnose, Kopf | „Ergebnis · Musterfirma GmbH“, Unterzeile „27.11.2026, 09:11 · Diagnose“ | — |
+| AB-13 | Einrichtung in Ludwig nicht abgeschlossen (`client_not_ready`), Problemkarte an der Stelle des Knopfs | **Geändert:** Was „Einrichtung in Ludwig noch nicht abgeschlossen.“ · Ursache „Ludwig gibt für diesen Mandanten erst nach der Einrichtung einen Abrufzeitraum vor.“ · Schritt „Schließen Sie die Einrichtung des Mandanten in Ludwig ab und gleichen Sie dann ab.“ (Was wie der Grund in A6 — ein Wort für eine Sache; kein „Onboarding“) | **Geändert:** In Ludwig öffnen |
+
+Übernommen, ohne Zeile im Test:
+
+- **A14 und AB-13 sperren den Start; ihre Problemkarte trägt die Stufe
+  Fehler**, nicht Warnung, passend zum roten Punkt am Reiter (Nachtrag 1).
+  Heute leitet das Plugin die Stufe aus der Klasse ab (`user` → Warnung).
+- **In Ludwig öffnen** (A14, AB-13, BP-04, BP-07) öffnet die Startseite der
+  Umgebung, bis Ludwig eine Adresse je Mandant liefert (Befund L-390).
+  Dasselbe gilt für „Belege in Ludwig ansehen“ (Entschieden 3).
+- Problemkarten aus `lib/errors.ts` im Infinitiv: Übergang bis C3. AB-13
+  steht schon in der Zielform.
+
+**Einstellungen (EI)**
+
+| Punkt | Fall | Satz | Knopf |
+|---|---|---|---|
+| EI-01 | Belegübergabe (C2), Titel und Erklärtext | „Belege aus Ludwig an DATEV übergeben“ · „Lädt Beleg-Dateien, die auf anderem Weg nach Ludwig kamen, zum Beispiel per E-Mail, nach DATEV Unternehmen Online hoch. Welche das sind, bestimmt Ludwig. Buchungen werden nicht übertragen. Gilt für alle Mandanten dieses Geräts.“ — „Gilt für …“ als letzter Satz des Erklärtexts | Schalter An · Aus |
+| EI-02 | Belegübergabe, Speichern misslungen | „Die Einstellung ist unverändert. Bitte versuchen Sie es noch einmal.“ | — |
+| EI-03 | Schalter und Diagnose während eines Abgleichs | „Gesperrt, solange ein Abgleich läuft.“ | — |
+| EI-04 | Diagnose, Aufklapper | **Geändert:** „Diagnose: Umgebung, Abgleich von Hand, Rohprotokoll“ — nennt, was drinsteht, damit man Rohprotokoll und Token dort findet; mit C5a und C5b „Diagnose: Umgebung, Verbindung, Abgleich von Hand, Rohprotokoll, gespeicherte Daten“ | — |
+| EI-05 | Diagnose, Hinweis oben | **Geändert:** „Für Support und Entwicklung. Ein Abgleich von hier ist im Protokoll gekennzeichnet und ändert nicht, ab wann der nächste Abgleich Belege holt.“ — „den Stand“ allein sagt der Kanzlei nichts | — |
+| EI-06 | Umgebung (nur bei entpackt geladenem Plugin) | Feld „Umgebung“, Werte „Produktion“ · „Staging“, Hinweis „Gilt für die ganze Erweiterung. Jede Umgebung hat ihre eigene Verbindung.“ Steht oben in der Diagnose, nicht unter „Abgleich von Hand“, weil sie für alles gilt | — |
+| EI-07 | Abgleich von Hand, Gruppe | „Abgleich von Hand“, darunter **neu:** „Für Musterfirma GmbH · 10001, gewählt im Bereich Abgleich.“ — sonst sieht man hier nicht, für wen der Abgleich läuft | — |
+| EI-08 | Abgleich von Hand, kein Mandant gewählt (Knöpfe gesperrt) | „Wählen Sie zuerst im Bereich Abgleich einen Mandanten.“ | — |
+| EI-09 | Zeitraum | Gruppe „Zeitraum“, Felder „Von“ · „Bis“ | — |
+| EI-10 | Schritte | Gruppe „Schritte“, je Schritt ein Ankreuzfeld mit dem Wort aus A4 | — |
+| EI-11 | Start | — | Abgleich mit dieser Auswahl starten |
+| EI-12 | Probeablage | **Neu:** Hinweis „Sortiert nur die Belege des ersten Ablageorts ein; alle anderen Schritte entfallen.“ — eigener Knopf statt Ankreuzfeld (Entwurf), weil er die Schritte übergeht | Probeablage starten (secondary) |
+| EI-13 | Rohprotokoll | Gruppe „Rohprotokoll“, Satz „Das Protokoll enthält Mandantendaten. Geben Sie es nur an den Ludwig-Support weiter.“ (derselbe wie unter „Hilfe vom Support“, Nachtrag 2) | Rohprotokoll als Text herunterladen · Rohprotokoll als JSON herunterladen |
+
+**Punkt 7 „Gründlich prüfen“ (BP-07)** — ergänzt Nachtrag 3; die Zeilen dort
+bleiben unverändert, bis das Plugin Punkt 7 gebaut hat. Der Knopf steht in der
+Zeile von Punkt 7, nicht im Kopf von C4: Er prüft nur diesen Punkt, und der
+Kopf in Nachtrag 3 nennt ihn schon nicht mehr. Frage: „Mandant in DATEV
+zugänglich“.
+
+| Punkt | Fall | Satz | Knopf |
+|---|---|---|---|
+| BP-07 | noch nicht geprüft (nicht prüfbar) | „Lässt sich nur in DATEV prüfen. „Gründlich prüfen“ öffnet DATEV in einem neuen Tab und wählt Musterfirma GmbH; dort ändert sich nichts.“ | Gründlich prüfen |
+| BP-07 | kein Mandant gewählt (nicht prüfbar) | „Lässt sich erst prüfen, wenn im Bereich Abgleich ein Mandant gewählt ist.“ | — |
+| BP-07 | wird geprüft | „DATEV wird geöffnet und Musterfirma GmbH gewählt …“ | — |
+| BP-07 | in Ordnung | „Musterfirma GmbH lässt sich in DATEV öffnen.“ | — |
+| BP-07 | Mandant in DATEV nicht gefunden (Fehler) | „DATEV findet Musterfirma GmbH mit den Nummern aus Ludwig nicht. Prüfen Sie in Ludwig Berater- und Mandantennummer.“ | In Ludwig öffnen |
+| BP-07 | Berechtigung fehlt (Fehler) | „Ihr DATEV-Zugang hat keine Berechtigung für Musterfirma GmbH. Lassen Sie sich den Mandanten in DATEV freigeben.“ | — |
+| BP-07 | DATEV-Anmeldung nicht gelungen (nicht prüfbar) | „Lässt sich ohne DATEV-Anmeldung nicht prüfen. Melden Sie sich im DATEV-Tab an und prüfen Sie erneut.“ — nicht prüfbar statt Fehler: Ob der Mandant zugänglich ist, blieb offen | Gründlich prüfen |
+
+**Auch diese drei Tabellen liest der Text-Test des Plugins**, sobald
+plugin-dev sie aufnimmt. Für Spalten, Reihenfolge und die Kennungen AB-01 …,
+EI-01 … und BP-07 gilt dieselbe Absprache wie bei Nachtrag 3.
 
 ## Schmale Fläche
 
