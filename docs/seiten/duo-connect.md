@@ -306,9 +306,9 @@ Registry (Achse `duo_sync`) und stehen deshalb nicht hier.
 | DU-01 | Bereit, Wahl (Nachtrag 2) | Optionen „Ein Mandant“ · „Alle Mandanten (12)“ | — |
 | DU-02 | Bereit · alle (A5), Zählzeile | „10 werden abgeglichen · 2 übersprungen“ | Alle Mandanten abgleichen |
 | DU-03 | A5, Aufklapper | „Liste ansehen und einzelne abwählen“ | — |
-| DU-04 | Übersicht (A6), Spalten | „Auswahl“ · „Mandant“ · „Letzter Abgleich“ · „Abrufzeitraum“ | — |
+| DU-04 | Übersicht (A6), Spalten | **Geändert (2026-11-29, wie der Entwurf OverviewTable):** Auswahlfeld im Kopf „Alle 10 auswählen“ · „Mandant“ · „Letzter Abgleich“ · „Abrufzeitraum“ | — |
 | DU-05 | A6, Hinweis unter der Liste | **Neu:** „Die Abwahl gilt nur für diesen Durchgang.“ — bisher nur Regel, ohne Satz | — |
-| DU-06 | A6, Gruppe | „Werden übersprungen“ | — |
+| DU-06 | A6, Gruppe | **Geändert (2026-11-29):** „Werden übersprungen (2)“ — mit Zahl wie DU-28 | — |
 | DU-07 | übersprungen: keine Nummer | „Keine DATEV-Mandantennummer in Ludwig“ | — |
 | DU-08 | übersprungen: Einrichtung offen | „Einrichtung in Ludwig noch nicht abgeschlossen“ | — |
 | DU-09 | übersprungen: noch nie einzeln abgeglichen, Ludwig liefert keinen Abrufzeitraum (Übergang bis F917) | **Neu:** „Noch kein Belegabruf; gleichen Sie den Mandanten einmal einzeln ab“ — Vorschlag von plugin-dev, bestätigt. Der Schritt gehört hier in den Grund, weil der Weg anders als bei DU-07 und DU-08 nicht in Ludwig liegt. Ohne Punkt am Ende wie die beiden anderen Gründe. Derselbe Grund in A6, A8 und A13 | — |
@@ -330,6 +330,22 @@ Registry (Achse `duo_sync`) und stehen deshalb nicht hier.
 | DU-25 | Wird angehalten, 0 übrig (der laufende wurde gerade der letzte) | **Neu:** „Wird angehalten. Bäckerei Schneider e.K. wird noch fertig abgeglichen.“ — das Ergebnis ist dann DU-13 bzw. DU-14 | Doch weitermachen |
 | DU-26 | Läuft · Durchgang (A8), der laufende Mandant ist der letzte | **Neu:** Der Knopf bleibt stehen (nichts springt), gesperrt mit dem Grund „Der letzte Mandant läuft; danach endet der Durchgang von selbst.“ | Durchgang anhalten (gesperrt) |
 | DU-27 | Übersicht (A6), Spalte „Letzter Abgleich“ | **Geändert:** der jüngste Abgleich, gleich wie er endete: Datum, daneben die Zustandsmarke (`StatusBadge`, Achse `duo_sync`) nur, wenn er nicht „Fertig“ endete. Ohne jeden Abgleich „Noch kein Abgleich“ (wie AB-03, ohne Punkt). Nicht der letzte erfolgreiche: Ab wann der nächste Abgleich Belege holt, sagt die Spalte „Abrufzeitraum“ — so trägt keine Spalte zwei Daten. Dieselbe Aussage wie die Zeile „Zuletzt“ in A4 | — |
+| DU-28 | A6, Gruppe der gewählten | „Werden abgeglichen (8 von 10)“ — gewählte von abgleichbaren, wie im Entwurf; „x von y“ zeigt die Abwahl, „(n)“ allein verschweigt sie | — |
+
+## Nachtrag 6 2026-11-29 — Verlauf, wenn Protokolle aus Platzgründen gelöscht wurden (VL)
+
+Alle Protokolle zusammen dürfen 4 MB belegen; ein Durchgang kann ältere
+verdrängen. Das Plugin hält je Mandant Zeit, Zustand und Kurzergebnis des
+letzten Abgleichs in einer eigenen kleinen Ablage. Das Wort in der Oberfläche
+ist **Protokoll**, nie „Lauf-Protokoll“ (B4, EI-13). Form und Absprache wie
+Nachtrag 3 bis 5.
+
+| Punkt | Fall | Satz | Knopf |
+|---|---|---|---|
+| VL-01 | Verlauf, Protokolle wegen Platz gelöscht | **Geändert:** „Ältere Protokolle werden gelöscht, sobald der Platz für Protokolle voll ist; bisher 3, zuletzt am 28.11.2026. Zeit, Zustand und Ergebnis des letzten Abgleichs je Mandant bleiben erhalten.“ — **ruhige Zeile** (Hinweistext) über der Liste, keine Hinweisfläche: Sie bleibt dauerhaft stehen und verlangt nichts; eine Fläche stünde für etwas, das jetzt wartet. Nennt die Regel, damit der Satz auch nach Wochen stimmt | — |
+| VL-02 | Neuer Verlauf (B2), Mandant, dessen Protokolle gelöscht sind | **Neu:** bleibt in der Liste wie jeder Mandant; „Letzter Abgleich“ aus der kleinen Ablage; aufgeklappt statt der Abgleiche „Das Protokoll dieses Abgleichs ist nicht mehr gespeichert.“ — eine Liste, keine zweite | — |
+| VL-03 | Übergang bis zum neuen Verlauf (C4) | **Geändert:** Aufklapper „Letzte Abgleiche ohne Protokoll“ mit Zahl; je Zeile Mandant · Zeit · Zustandsmarke · Kurzergebnis („12 Belege übertragen“). Kein „Protokoll nicht mehr gespeichert“ in jeder Zeile — das sagt der Aufklapper | — |
+| VL-04 | Suche nach Beleg (B3), kein Fund | **Geändert:** „Diesen Beleg hat kein gespeicherter Abgleich gesehen. Gespeichert sind die Protokolle seit dem 12.10.2026.“ — statt „der letzten 90 Tage“: Die Grenze ist jetzt der Platz, das Datum ist das des ältesten gespeicherten Protokolls | — |
 
 ## Schmale Fläche
 
