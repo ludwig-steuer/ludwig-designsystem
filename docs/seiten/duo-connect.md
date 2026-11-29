@@ -81,7 +81,7 @@ liegt, Baustein ist im Entwurf nachgestellt und als Entwurf gekennzeichnet.
 | A4 | Bereit · ein Mandant | „Mandant“ als Suchfeld mit der gemerkten Auswahl „Musterfirma GmbH · 10001“; darunter die Schritte in einer Zeile („Gebuchte Belege in DATEV einsortieren · Neue Belege aus DATEV holen · Kontoumsätze aus DATEV holen“, Link **Schritte ändern** → Einstellungen); Knopf **Mandant abgleichen**; Zeile „Zuletzt: heute, 09:14 · Fertig · 12 Belege übertragen“ | `Combobox`, `Button`, `Badge`, `Time`, `TextButton` | — |
 | A4b | Bereit · Stichtag fragen (Übergang ohne `documentFetch`) | wie A4, zusätzlich Feld **Belege übernehmen ab** mit Hinweis „Erster Belegabruf für diesen Mandanten. Ältere Belege bleiben in DATEV.“ — je Mandant höchstens einmal | `DateField`, `Field` | — |
 | A5 | Bereit · alle | Auswahl „Alle Mandanten (12)“; Zeile „10 werden abgeglichen · 2 übersprungen“; eingeklappt **Liste ansehen und einzelne abwählen** (= A6); Knopf **Alle Mandanten abgleichen** | `Combobox`, `Disclosure`, `Button` | — |
-| A6 | Übersicht vor dem Durchgang (aufgeklappt in A5) | Tabelle: Auswahl · Mandant · Letzter Abgleich · Abrufzeitraum; darunter Gruppe „Werden übersprungen“ mit Grund („Keine DATEV-Mandantennummer in Ludwig“, „Einrichtung in Ludwig noch nicht abgeschlossen“); Abwahl gilt nur für diesen Durchgang | `DataTable`, `Selection`, `Badge` | — |
+| A6 | Übersicht vor dem Durchgang (aufgeklappt in A5) | Tabelle: Auswahl · Mandant · Letzter Abgleich · Abrufzeitraum; darunter Gruppe „Werden übersprungen“ mit Grund („Keine DATEV-Mandantennummer in Ludwig“, „Einrichtung in Ludwig noch nicht abgeschlossen“); Abwahl gilt nur für diesen Durchgang. Wortlaut von A5–A13: Nachtrag 5 (DU) | `DataTable`, `Selection`, `Badge` | — |
 | A7 | Läuft · ein Mandant | Hinweis oben: „Lassen Sie diese Seite und das DATEV-Fenster geöffnet, bis der Abgleich fertig ist.“ Kopf „Musterfirma GmbH wird abgeglichen“; vier Schritte als Zeilen: fertig („4 Ablageorte“) · läuft („Beleg 37 von 120“, Balken) · offen · offen; ausgeschaltete Belegübergabe erscheint nicht; Knopf **Abgleich abbrechen** (tertiary) | `Callout`, `Progress` | 0265, 0268 |
 | A7b | Läuft · erster Belegabruf | in A7 über den Schritten Hinweisfläche info: **Erster Belegabruf für Musterfirma GmbH.** In DATEV liegen 214 Belege seit dem 01.01.2026, 38 kennt Ludwig schon, 176 werden übertragen. Das dauert einige Minuten. Knopf **Belegabruf abbrechen** (tertiary). Der Abgleich läuft weiter, ohne auf eine Antwort zu warten | `Callout` | — |
 | A8 | Läuft · Durchgang | Gesamt „Mandant 3 von 10 · 2 übersprungen“ mit Balken; Block „Jetzt“: der laufende Mandant mit seinen Schritten (wie A7, kompakt); darunter die Liste aller Mandanten in fester Reihenfolge, je Zeile Status (Wartet, Läuft, Fertig, Fertig mit Problemen, Abgebrochen, Übersprungen + Grund) und Kurzergebnis; fertige Zeilen aufklappbar; Schnellfilter „Probleme (1) · Übersprungen (2)“; Knopf **Durchgang anhalten** | `Progress`, `DataTable`, `ExpandableRow`, `Badge`, `FilterBar`-Schnellfilter | 0265 |
@@ -290,6 +290,36 @@ zugänglich“.
 **Auch diese drei Tabellen liest der Text-Test des Plugins**, sobald
 plugin-dev sie aufnimmt. Für Spalten, Reihenfolge und die Kennungen AB-01 …,
 EI-01 … und BP-07 gilt dieselbe Absprache wie bei Nachtrag 3.
+
+## Nachtrag 5 2026-11-29 — Durchgang über alle Mandanten (DU)
+
+Die Texte von A5, A6, A8, A8b und A13 als Tabelle mit Kennungen, damit der
+Text-Test des Plugins sie mitprüft; dazu ein dritter Grund zum Überspringen.
+Form und Absprache wie Nachtrag 3 und 4. Zustandswörter der Mandanten (Wartet,
+Läuft, Fertig, Fertig mit Problemen, Abgebrochen, Übersprungen) kommen aus der
+Registry (Achse `duo_sync`) und stehen deshalb nicht hier.
+
+| Punkt | Fall | Satz | Knopf |
+|---|---|---|---|
+| DU-01 | Bereit, Wahl (Nachtrag 2) | Optionen „Ein Mandant“ · „Alle Mandanten (12)“ | — |
+| DU-02 | Bereit · alle (A5), Zählzeile | „10 werden abgeglichen · 2 übersprungen“ | Alle Mandanten abgleichen |
+| DU-03 | A5, Aufklapper | „Liste ansehen und einzelne abwählen“ | — |
+| DU-04 | Übersicht (A6), Spalten | „Auswahl“ · „Mandant“ · „Letzter Abgleich“ · „Abrufzeitraum“ | — |
+| DU-05 | A6, Hinweis unter der Liste | **Neu:** „Die Abwahl gilt nur für diesen Durchgang.“ — bisher nur Regel, ohne Satz | — |
+| DU-06 | A6, Gruppe | „Werden übersprungen“ | — |
+| DU-07 | übersprungen: keine Nummer | „Keine DATEV-Mandantennummer in Ludwig“ | — |
+| DU-08 | übersprungen: Einrichtung offen | „Einrichtung in Ludwig noch nicht abgeschlossen“ | — |
+| DU-09 | übersprungen: noch nie einzeln abgeglichen, Ludwig liefert keinen Abrufzeitraum (Übergang bis F917) | **Neu:** „Noch kein Belegabruf; gleichen Sie den Mandanten einmal einzeln ab“ — Vorschlag von plugin-dev, bestätigt. Der Schritt gehört hier in den Grund, weil der Weg anders als bei DU-07 und DU-08 nicht in Ludwig liegt. Ohne Punkt am Ende wie die beiden anderen Gründe. Derselbe Grund in A6, A8 und A13 | — |
+| DU-10 | Läuft · Durchgang (A8), Gesamt | „Mandant 3 von 10 · 2 übersprungen“ — gezählt wird nur, was läuft (Nachtrag 1) | Durchgang anhalten |
+| DU-11 | A8 und A13, Gruppen der Liste | „Mit Problemen“ · „Alle übrigen“ | — |
+| DU-12 | Wird angehalten (A8b) | „Wird angehalten. Bäckerei Schneider e.K. wird noch fertig abgeglichen, die übrigen 7 werden übersprungen.“ | Doch weitermachen |
+| DU-13 | Ergebnis · Durchgang mit Problemen (A13) | „Durchgang fertig mit Problemen.“ **Geändert:** „10 Mandanten abgeglichen, davon 1 mit Problemen; 2 übersprungen.“ — „davon“, weil „10 …, 1 …, 2 …“ wie drei getrennte Mengen liest | — |
+| DU-14 | Ergebnis · Durchgang ohne Probleme | **Neu:** „Durchgang fertig.“ „10 Mandanten abgeglichen, 2 übersprungen.“ | — |
+
+Offen bis zum Bau von A8b und A13 (C2c): der Ergebnissatz eines angehaltenen
+Durchgangs. Ohne Entscheid: „Durchgang angehalten.“ + „3 Mandanten
+abgeglichen; 9 übersprungen.“ (die beim Anhalten übrigen zählen zu den
+übersprungenen) — vor dem Einbau hier bestätigen lassen.
 
 ## Schmale Fläche
 
