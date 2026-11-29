@@ -91,7 +91,7 @@ liegt, Baustein ist im Entwurf nachgestellt und als Entwurf gekennzeichnet.
 | A11 | Ergebnis · mit Problemen | Satz: „Fertig mit Problemen. 9 Belege übertragen, 3 Belege nicht übertragen.“ darunter je Problem eine Problemkarte (Was · Ursache · nächster Schritt als Knopf · eingeklappt technischer Text). Neben **Erneut versuchen**: „Ein neuer Versuch überträgt nichts doppelt.“ | wie A10 | 0264, 0269 (`StatusCallout figures`) |
 | A12 | Ergebnis · abgebrochen | Satz: „Abgebrochen bei „Neue Belege aus DATEV holen“, Beleg 37 von 120.“ Problemkarte mit Klasse: Anwender (z. B. Seite geschlossen), vorübergehend (Ludwig nicht erreichbar), „liegt nicht an Ihnen“ (DATEV hat anders reagiert). Bricht die Nutzerin selbst ab (A7 „Abgleich abbrechen“): „Abgebrochen“ mit Grund „von Ihnen abgebrochen“, ohne Problemkarte (plugin-mananger 2026-11-27). Wortlaut: Nachtrag 4, AB-10 und AB-11 | wie A11 | 0264, 0269 (`StatusCallout figures`) |
 | A13 | Ergebnis · Durchgang | Satz: „Durchgang fertig mit Problemen. 10 Mandanten abgeglichen, 1 mit Problemen, 2 übersprungen.“ dann die Liste je Mandant, Probleme zuerst aufgeklappt | `DataTable`, `ExpandableRow` | 0264, 0269 (`StatusCallout figures`) |
-| A14 | Stille Prüfung sperrt | vor dem Start: Problemkarte an der Stelle des Knopfs, z. B. **Mandant ohne DATEV-Mandantennummer.** In Ludwig fehlt für Musterfirma GmbH die DATEV-Mandantennummer. Knopf **In Ludwig öffnen**; Link **Alle Prüfpunkte ansehen** | | 0264 |
+| A14 | Stille Prüfung sperrt | vor dem Start: Problemkarte an der Stelle des Knopfs, z. B. **Mandant ohne DATEV-Mandantennummer.** In Ludwig fehlt für Musterfirma GmbH die DATEV-Mandantennummer. Knopf **E-Mail an den Support**; Link **Alle Prüfpunkte ansehen**. Wortlaut: Nachtrag 7, `client_without_number` (2026-11-29: die Nummer trägt nur der Ludwig-Support ein) | | 0264 |
 
 ### B Verlauf
 
@@ -177,8 +177,8 @@ in Ordnung · Hinweis · Fehler · nicht prüfbar · wird geprüft (0270).
 
 | Punkt | Fall | Satz | Knopf |
 |---|---|---|---|
-| BP-01 | zu alt (Fehler) | **Geändert:** „Installiert ist Version 0.10.1, Ludwig verlangt mindestens 0.11.0. Aktualisieren Sie das Plugin.“ | **Geändert:** Plugin aktualisieren |
-| BP-01 | Update verfügbar (Hinweis) | „Version 0.11.2 ist verfügbar, installiert ist 0.11.0.“ | **Geändert:** Plugin aktualisieren |
+| BP-01 | zu alt (Fehler) | **Geändert:** „Installiert ist Version 0.10.1, Ludwig verlangt mindestens 0.11.0. Aktualisieren Sie das Plugin.“ | **Geändert (2026-11-29, ab 0.12.0.0):** Anleitung öffnen — der Knopf öffnet die Anleitung (`updateUrl`), er aktualisiert nicht selbst; wie A3 |
+| BP-01 | Update verfügbar (Hinweis) | „Version 0.11.2 ist verfügbar, installiert ist 0.11.0.“ | **Geändert (2026-11-29, ab 0.12.0.0):** Anleitung öffnen |
 | BP-01 | aktuell | „Version 0.11.0 ist aktuell.“ | — |
 | BP-02 | Ludwig antwortet nicht | „Ludwig antwortet nicht. Prüfen Sie die Internetverbindung und versuchen Sie es später erneut.“ | — |
 | BP-02 | in Ordnung | „Ludwig antwortet.“ | — |
@@ -187,9 +187,9 @@ in Ordnung · Hinweis · Fehler · nicht prüfbar · wird geprüft (0270).
 | BP-03 | Umgebung ohne Verbindung (nur Diagnose) | **Geändert:** „Für diese Umgebung ist keine Verbindung eingerichtet.“ | Mit Ludwig verbinden |
 | BP-03 | verbunden | „Verbunden als ‹Name der Verbindung›.“ bzw. „Verbunden.“ — Nutzer und „gültig bis“ erst mit F918 | — |
 | BP-04 | kein Mandant (Fehler) | **Geändert:** „Ihr Ludwig-Zugang sieht keinen Mandanten. Lassen Sie sich in Ludwig Mandanten freigeben.“ | In Ludwig öffnen |
-| BP-04 | ein Mandant ohne Nummer (Hinweis) | **Geändert:** „Bei Musterfirma GmbH fehlt in Ludwig die DATEV-Mandantennummer; der Mandant wird übersprungen. Tragen Sie die Nummer in Ludwig ein.“ | In Ludwig öffnen |
-| BP-04 | mehrere ohne Nummer (Hinweis) | **Geändert:** „Bei 3 Mandanten fehlt in Ludwig die DATEV-Mandantennummer; sie werden übersprungen. Tragen Sie die Nummern in Ludwig ein.“ | In Ludwig öffnen |
-| BP-04 | stille Prüfung, gewählter Mandant (Fehler) | **Geändert:** „In Ludwig fehlt für Musterfirma GmbH die DATEV-Mandantennummer. Tragen Sie sie in Ludwig ein.“ | In Ludwig öffnen |
+| BP-04 | ein Mandant ohne Nummer (Hinweis) | **Geändert:** „Bei Musterfirma GmbH fehlt in Ludwig die DATEV-Mandantennummer; der Mandant wird übersprungen.“ **Geändert (2026-11-29, ab 0.12.0.0):** „Bitten Sie den Ludwig-Support, die Nummer einzutragen.“ — eintragen kann sie nur der Ludwig-Support | **Geändert (2026-11-29, ab 0.12.0.0):** E-Mail an den Support |
+| BP-04 | mehrere ohne Nummer (Hinweis) | **Geändert:** „Bei 3 Mandanten fehlt in Ludwig die DATEV-Mandantennummer; sie werden übersprungen.“ **Geändert (2026-11-29, ab 0.12.0.0):** „Bitten Sie den Ludwig-Support, die Nummern einzutragen.“ | **Geändert (2026-11-29, ab 0.12.0.0):** E-Mail an den Support |
+| BP-04 | stille Prüfung, gewählter Mandant (Fehler) | **Geändert:** „In Ludwig fehlt für Musterfirma GmbH die DATEV-Mandantennummer.“ **Geändert (2026-11-29, ab 0.12.0.0):** „Bitten Sie den Ludwig-Support, die Nummer einzutragen.“ | **Geändert (2026-11-29, ab 0.12.0.0):** E-Mail an den Support |
 | BP-04 | alles da | „1 Mandant, mit DATEV-Mandantennummer.“ / „12 Mandanten, alle mit DATEV-Mandantennummer.“ | — |
 | BP-05 | nicht prüfbar | „Lässt sich ohne geöffnetes DATEV nicht prüfen.“ | DATEV öffnen |
 | BP-06 | nicht prüfbar | „Zeigt sich beim ersten Abgleich; der Abgleich wartet auf die Anmeldung.“ | DATEV öffnen |
@@ -238,7 +238,7 @@ in `src/showcase/duo-connect/` abweichen, gelten ebenfalls die Tabellen.
 | AB-10 | Ergebnis, stehen geblieben vor dem ersten Schritt (A12) | „Abgebrochen.“ „Stehen geblieben bei „DATEV öffnen und Mandant wählen“.“ — „DATEV öffnen und Mandant wählen“ ist das Wort für die Vorbereitung, auch im Protokoll | Erneut versuchen |
 | AB-11 | Ergebnis, von der Nutzerin abgebrochen (A12) | „Abgebrochen.“ **Geändert:** „Sie haben den Abgleich bei „Neue Belege aus DATEV holen“ abgebrochen, Beleg 37 von 120.“ bzw. vor dem ersten Schritt „Sie haben den Abgleich bei „DATEV öffnen und Mandant wählen“ abgebrochen.“ **Geändert:** Fläche neutral, ohne Warnzeichen (nichts braucht Sie; Farbe = Kritikalität), keine Problemkarte | **Geändert:** Erneut abgleichen, daneben „Ein neuer Abgleich überträgt nichts doppelt.“ |
 | AB-12 | Ergebnis eines Abgleichs aus der Diagnose, Kopf | „Ergebnis · Musterfirma GmbH“, Unterzeile „27.11.2026, 09:11 · Diagnose“ | — |
-| AB-13 | Einrichtung in Ludwig nicht abgeschlossen (`client_not_ready`), Problemkarte an der Stelle des Knopfs | **Geändert:** Was „Einrichtung in Ludwig noch nicht abgeschlossen.“ · Ursache „Ludwig gibt für diesen Mandanten erst nach der Einrichtung einen Abrufzeitraum vor.“ · Schritt „Schließen Sie die Einrichtung des Mandanten in Ludwig ab und gleichen Sie dann ab.“ (Was wie der Grund in A6 — ein Wort für eine Sache; kein „Onboarding“) | **Geändert:** In Ludwig öffnen |
+| AB-13 | Einrichtung in Ludwig nicht abgeschlossen (`client_not_ready`), Problemkarte an der Stelle des Knopfs | **Geändert:** Was „Einrichtung in Ludwig noch nicht abgeschlossen.“ · Ursache „Ludwig gibt für diesen Mandanten erst nach der Einrichtung einen Abrufzeitraum vor.“ · Schritt „Schließen Sie die Einrichtung des Mandanten in Ludwig ab und gleichen Sie dann ab.“ (Was wie der Grund in A6 — ein Wort für eine Sache; kein „Onboarding“). **Geändert (2026-11-29, ab 0.12.0.0):** Ursache und Schritt wie Nachtrag 7, `client_not_ready` — die Einrichtung schließt nur der Ludwig-Support ab | **Geändert (2026-11-29, ab 0.12.0.0):** E-Mail an den Support |
 | AB-14 | Bereit (A4, A5), direkt unter dem Knopf, vor „Zuletzt: …“ (2026-11-29, Wunsch Simon) | **Neu:** „Arbeiten Sie während des Abgleichs nicht in DATEV Unternehmen Online, auch nicht in einem anderen Tab.“ — grauer Hinweistext, kein Zeichen, kein Dialog, keine Bestätigung: ein Klick startet weiter (U1). Fehlt, wo eine Problemkarte den Knopf ersetzt (A14, AB-13) | Mandant abgleichen bzw. Alle Mandanten abgleichen |
 | AB-15 | Ergebnis, abgebrochen, weil im DATEV-Tab ein anderer Mandant stand (`client_mismatch`), Problemkarte (Stufe Warnung, Klasse Anwender) | **Geändert:** Was „Im DATEV-Tab stand ein anderer Mandant.“ · Ursache „Während des Abgleichs wurde in DATEV Unternehmen Online der Mandant gewechselt, in diesem oder einem anderen Tab.“ · Schritt „Arbeiten Sie während des Abgleichs nicht in DATEV Unternehmen Online und gleichen Sie erneut ab.“ — derselbe Gedanke in denselben Worten wie AB-14 | Erneut versuchen |
 | AB-16 | Läuft · erster Belegabruf (A7b), Hinweisfläche info über den Schritten; im Durchgang im Block „Jetzt“ | „Erster Belegabruf für Musterfirma GmbH.“ „In DATEV liegen 214 Belege seit dem 01.01.2026, 38 kennt Ludwig schon, 176 werden übertragen. Das dauert einige Minuten.“ — der Abgleich wartet auf keine Antwort (U3) | **Geändert:** Belegabruf abbrechen als `Button` tertiary wie „Abgleich abbrechen“ (A7), nicht als Textknopf — gleiche Handlung, gleiche Form |
@@ -252,8 +252,10 @@ in `src/showcase/duo-connect/` abweichen, gelten ebenfalls die Tabellen.
 - **A14 und AB-13 sperren den Start; ihre Problemkarte trägt die Stufe
   Fehler**, nicht Warnung, passend zum roten Punkt am Reiter (Nachtrag 1).
   Heute leitet das Plugin die Stufe aus der Klasse ab (`user` → Warnung).
-- **In Ludwig öffnen** (A14, AB-13, BP-04, BP-07) öffnet die Startseite der
-  Umgebung, bis Ludwig eine Adresse je Mandant liefert (Befund L-390).
+- **In Ludwig öffnen** (heute nur noch BP-04 „kein Mandant“) öffnet die
+  Startseite der Umgebung, bis Ludwig eine Adresse je Mandant liefert
+  (`clientUrl`, Befund L-390). An A14, AB-13 und BP-07 steht seit
+  2026-11-29 **E-Mail an den Support** (Nachtrag 7).
   Dasselbe gilt für „Belege in Ludwig ansehen“ (Entschieden 3).
 - Problemkarten aus `lib/errors.ts` im Infinitiv: Übergang bis C3. AB-13
   steht schon in der Zielform.
@@ -288,7 +290,7 @@ zugänglich“.
 | BP-07 | kein Mandant gewählt (nicht prüfbar) | „Lässt sich erst prüfen, wenn im Bereich Abgleich ein Mandant gewählt ist.“ | — |
 | BP-07 | wird geprüft | „DATEV wird geöffnet und Musterfirma GmbH gewählt …“ | — |
 | BP-07 | in Ordnung | „Musterfirma GmbH lässt sich in DATEV öffnen.“ | — |
-| BP-07 | Mandant in DATEV nicht gefunden (Fehler) | „DATEV findet Musterfirma GmbH mit den Nummern aus Ludwig nicht. Prüfen Sie in Ludwig Berater- und Mandantennummer.“ | In Ludwig öffnen |
+| BP-07 | Mandant in DATEV nicht gefunden (Fehler) | „DATEV findet Musterfirma GmbH mit den Nummern aus Ludwig nicht.“ **Geändert (2026-11-29):** „Bitten Sie den Ludwig-Support, Berater- und Mandantennummer zu prüfen.“ | **Geändert (2026-11-29):** E-Mail an den Support |
 | BP-07 | Berechtigung fehlt (Fehler) | „Ihr DATEV-Zugang hat keine Berechtigung für Musterfirma GmbH. Lassen Sie sich den Mandanten in DATEV freigeben.“ | — |
 | BP-07 | DATEV-Anmeldung nicht gelungen (nicht prüfbar) | „Lässt sich ohne DATEV-Anmeldung nicht prüfen. Melden Sie sich im DATEV-Tab an und prüfen Sie erneut.“ — nicht prüfbar statt Fehler: Ob der Mandant zugänglich ist, blieb offen | Gründlich prüfen |
 | BP-07 | Prüfung lief nicht durch (nicht prüfbar) — DATEV antwortet nicht rechtzeitig oder die Seite sieht anders aus als erwartet | „Lässt sich gerade nicht prüfen; DATEV hat nicht wie erwartet reagiert. Versuchen Sie es erneut.“ — was genau, steht unter „Technisch“ bzw. im Bericht (2026-11-29) | Gründlich prüfen |
@@ -351,6 +353,70 @@ Nachtrag 3 bis 5.
 | VL-02 | Neuer Verlauf (B2), Mandant, dessen Protokolle gelöscht sind | **Neu:** bleibt in der Liste wie jeder Mandant; „Letzter Abgleich“ aus der kleinen Ablage; aufgeklappt statt der Abgleiche „Das Protokoll dieses Abgleichs ist nicht mehr gespeichert.“ — eine Liste, keine zweite | — |
 | VL-03 | Übergang bis zum neuen Verlauf (C4) | **Geändert:** Aufklapper „Letzte Abgleiche ohne Protokoll“ mit Zahl; je Zeile Mandant · Zeit · Zustandsmarke · Kurzergebnis („12 Belege übertragen“). Kein „Protokoll nicht mehr gespeichert“ in jeder Zeile — das sagt der Aufklapper | — |
 | VL-04 | Suche nach Beleg (B3), kein Fund | **Geändert:** „Diesen Beleg hat kein gespeicherter Abgleich gesehen. Gespeichert sind die Protokolle seit dem 12.10.2026.“ — statt „der letzten 90 Tage“: Die Grenze ist jetzt der Platz, das Datum ist das des ältesten gespeicherten Protokolls | — |
+
+## Nachtrag 7 2026-11-29 — Problemkarten je Fehler-Code (Kennung = Code)
+
+Quelle: `ludwig-plugin`, Branch `c2b`, `src/lib/errors.ts` (24 Codes) und
+die Vorschläge von plugin-dev; mit der Berichtigung von plugin-mananger und
+ll-ceo vom selben Tag: **DATEV-Mandantennummer, Beraternummer und die
+Einrichtung eines Mandanten kann in Ludwig nur der Ludwig-Support pflegen**
+(Berechtigung `client.onboard`); meist kommen die Nummern aus dem
+DATEV-Stammdatenabgleich. Kein Text verlangt das von der Kanzlei. Ersetzt die
+Texte aus `lib/errors.ts` (Übergang bis C3 in Nachtrag 4 endet hiermit).
+
+Regeln für alle Karten:
+
+- **Titel** ist das fette Was und endet mit Punkt.
+- **Ursache**: Den Satz des Lösungswegs hängt der Baustein selbst an
+  (`retry` „Das ist meist vorübergehend.“, `support` „Das liegt nicht an
+  Ihnen.“); er steht nicht in der Tabelle. `support` passt auch, wo der
+  Ludwig-Support Daten nachträgt: Der Satz sagt, wer es löst, und ist keine
+  Entschuldigung. Der Baustein braucht keine neue Form.
+- **Schritt** ist nie leer. Wo die Kanzlei nichts tun kann, gilt
+  „Gleichen Sie erneut ab. Tritt es wieder auf, schreiben Sie dem Ludwig-Support.“
+- **Knopf** nur für eine Handlung auf der Karte. „Erneut versuchen“ steht
+  nicht auf jeder Karte, sondern einmal am Ergebnissatz, daneben „Ein neuer
+  Versuch überträgt nichts doppelt.“ (A11). **¹** = **E-Mail an den Support**
+  dort, wo kein Block „Hilfe vom Support“ auf der Seite steht (A14 an der
+  Stelle des Knopfs, Zeilen von C4); im Ergebnis trägt ihn der Block darunter.
+  Die E-Mail nennt den Mandanten über seine Kennung in Ludwig, damit der
+  Support weiß, wo er nachtragen soll.
+- **Stufe**: Klasse Anwender Warnung, sonst Fehler (Nachtrag 1); an der
+  Stelle des Knopfs (A14, AB-13) immer Fehler.
+- „In Ludwig öffnen“ entfällt auf diesen Karten. Liefert Ludwig `clientUrl`,
+  kommt als Nebenweg zum Nachsehen der Textknopf **Mandant in Ludwig
+  ansehen** dazu, nie als erster Schritt.
+
+| Code | Titel | Ursache | Schritt | Knopf | Lösungsweg |
+|---|---|---|---|---|---|
+| ludwig_not_connected | „Nicht mit Ludwig verbunden.“ | „Für diese Umgebung ist im Plugin keine Verbindung zu Ludwig eingerichtet.“ | „Verbinden Sie das Plugin mit Ludwig.“ | Mit Ludwig verbinden | user |
+| ludwig_unreachable | „Ludwig ist gerade nicht erreichbar.“ | „Die Verbindung zu Ludwig ist gescheitert oder hat zu lange gedauert.“ | „Gleichen Sie in einigen Minuten erneut ab.“ — verspricht keine eigenen Wiederholungen des Plugins | — | retry |
+| ludwig_rejected | „Ludwig hat Daten aus dem Abgleich nicht angenommen.“ | — | „Gleichen Sie erneut ab. Tritt es wieder auf, schreiben Sie dem Ludwig-Support.“ | — | support |
+| plugin_outdated | „Ludwig DUO-Connect ist zu alt.“ | „Installiert ist 0.10.1, Ludwig verlangt mindestens 0.11.0.“ | „Die Erweiterung aktualisiert sich meist von selbst. Sonst wählen Sie unter Erweiterungen „Aktualisieren“.“ — wortgleich mit A3 | Anleitung öffnen (wie A3 und BP-01) | user |
+| connect_cancelled | „Verbinden abgebrochen.“ | „Das Anmeldefenster wurde geschlossen oder das Verbinden in Ludwig abgelehnt.“ | „Verbinden Sie das Plugin erneut mit Ludwig.“ | Mit Ludwig verbinden | user |
+| datev_logged_out | „Bei DATEV abgemeldet.“ | „DATEV hat die Sitzung beendet.“ | „Melden Sie sich in DATEV neu an (SmartCard oder SmartLogin) und gleichen Sie erneut ab.“ | DATEV öffnen | user |
+| client_not_found | „Mandant in DATEV nicht gefunden.“ | „Die Mandantensuche in DATEV findet den Mandanten mit den Nummern aus Ludwig nicht.“ | „Bitten Sie den Ludwig-Support, Berater- und Mandantennummer zu prüfen.“ — wie BP-07 | ¹ | support |
+| client_ambiguous | „Mandant in DATEV nicht eindeutig.“ | „Die Mandantennummer gibt es in DATEV mehrfach, und in Ludwig fehlt die Beraternummer des Mandanten.“ | „Bitten Sie den Ludwig-Support, die Beraternummer einzutragen.“ | ¹ | support |
+| duo_client_search_unclear | „Mandant in DATEV nicht sicher bestimmbar.“ | „Die Mandantensuche in DATEV hat sich anders verhalten als erwartet.“ | „Gleichen Sie erneut ab. Tritt es wieder auf, schreiben Sie dem Ludwig-Support.“ | ¹ | support |
+| client_without_number | „Mandant ohne DATEV-Mandantennummer.“ | „In Ludwig fehlt für Musterfirma GmbH die DATEV-Mandantennummer. Sie kommt aus dem DATEV-Stammdatenabgleich oder vom Ludwig-Support.“ | „Bitten Sie den Ludwig-Support, die Nummer einzutragen.“ — wie BP-04 | ¹ | support |
+| datev_unreachable | „DATEV ist nicht erreichbar.“ | „DATEV antwortet nicht: Internet, Firmennetz oder eine Störung bei DATEV.“ | „Prüfen Sie die Internetverbindung und gleichen Sie später erneut ab.“ | — | retry |
+| popup_blocked | „Popup-Freigabe für DATEV fehlt.“ | „Edge blockiert das Fenster, über das DATEV die Kontoumsätze liefert.“ | „Tragen Sie in Edge unter edge://settings/content/popups bei „Zulassen“ [*.]datev.de ein und gleichen Sie erneut ab.“ — wie BP-08 | — | user |
+| run_in_progress | „Ein Abgleich läuft bereits.“ | „In einem anderen Tab läuft gerade ein Abgleich.“ | „Warten Sie, bis er fertig ist, oder schließen Sie den anderen Tab.“ — wie BP-10 | — | user |
+| client_mismatch | „Im DATEV-Tab stand ein anderer Mandant.“ | „Während des Abgleichs wurde in DATEV Unternehmen Online der Mandant gewechselt, in diesem oder einem anderen Tab.“ | „Arbeiten Sie während des Abgleichs nicht in DATEV Unternehmen Online und gleichen Sie erneut ab.“ — AB-15 | — | user |
+| client_not_ready | „Einrichtung in Ludwig noch nicht abgeschlossen.“ | „Ludwig gibt für diesen Mandanten erst nach der Einrichtung einen Abrufzeitraum vor; die Einrichtung schließt der Ludwig-Support ab.“ | „Fragen Sie beim Ludwig-Support nach, wann sie abgeschlossen ist.“ — ersetzt den Schritt aus AB-13 | ¹ | support |
+| account_other_client | „Bankkonto gehört zu einem anderen Mandanten.“ | „Ein Bankkonto im geöffneten DATEV-Mandanten gehört in Ludwig zu einem anderen Mandanten der Kanzlei.“ | „Prüfen Sie im DATEV-Fenster, ob der richtige Mandant geöffnet ist. Ist er es, schreiben Sie dem Ludwig-Support.“ | — | user |
+| account_unknown | „Ludwig kennt dieses Konto noch nicht.“ | „Das Bankkonto aus DATEV ist in Ludwig noch keinem Zahlungskonto des Mandanten zugeordnet.“ | „Der Ludwig-Support ordnet es zu; danach holt der nächste Abgleich die Kontoumsätze.“ — Auskunft statt Auftrag, Stufe Warnung | — | support |
+| duo_element_missing | „DATEV sieht anders aus als erwartet.“ | „Ein Teil der DATEV-Oberfläche, den der Abgleich braucht, wurde nicht gefunden.“ | „Gleichen Sie erneut ab. Tritt es wieder auf, schreiben Sie dem Ludwig-Support.“ | — | support |
+| duo_timeout | „DATEV hat nicht rechtzeitig reagiert.“ | „Eine Seite oder Aktion in DATEV hat länger gedauert als erwartet.“ | „Gleichen Sie erneut ab.“ | — | retry |
+| export_rejected | „DATEV hat den Export abgelehnt.“ | „DATEV hat die Export-Datei nicht erstellt.“ | „Gleichen Sie erneut ab. Tritt es wieder auf, schreiben Sie dem Ludwig-Support.“ | — | support |
+| export_unreadable | „Export-Datei nicht lesbar.“ | „Die Export-Datei aus DATEV kam nicht beim Plugin an.“ | „Gleichen Sie erneut ab. Hilft das nicht, schalten Sie in der Erweiterungsverwaltung „Zugriff auf Datei-URLs zulassen“ ein.“ | — | retry |
+| document_not_pdf | „Beleg-Datei nicht abrufbar.“ — „Beleg-Datei“ wie in EI-01, nicht „Beleg-Original“ | „DATEV liefert für einen Beleg keine Datei, die Ludwig übernehmen kann.“ | „Sehen Sie sich den Beleg in DATEV an. Betrifft es mehrere Belege, schreiben Sie dem Ludwig-Support.“ | — | support |
+| cancelled_by_user | keine Karte (AB-11) | — | — | — | — |
+| unknown | „Unerwarteter Fehler im Plugin.“ | „Im Plugin ist ein Fehler aufgetreten, mit dem es nicht gerechnet hat.“ | „Gleichen Sie erneut ab. Tritt es wieder auf, schreiben Sie dem Ludwig-Support.“ | — | support |
+
+**Auch diese Tabelle liest der Text-Test des Plugins.** Für Spalten,
+Reihenfolge und die Codes als Kennung gilt dieselbe Absprache wie bei
+Nachtrag 3.
 
 ## Schmale Fläche
 
