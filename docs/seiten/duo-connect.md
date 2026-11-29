@@ -286,6 +286,8 @@ zugänglich“.
 | BP-07 | Mandant in DATEV nicht gefunden (Fehler) | „DATEV findet Musterfirma GmbH mit den Nummern aus Ludwig nicht. Prüfen Sie in Ludwig Berater- und Mandantennummer.“ | In Ludwig öffnen |
 | BP-07 | Berechtigung fehlt (Fehler) | „Ihr DATEV-Zugang hat keine Berechtigung für Musterfirma GmbH. Lassen Sie sich den Mandanten in DATEV freigeben.“ | — |
 | BP-07 | DATEV-Anmeldung nicht gelungen (nicht prüfbar) | „Lässt sich ohne DATEV-Anmeldung nicht prüfen. Melden Sie sich im DATEV-Tab an und prüfen Sie erneut.“ — nicht prüfbar statt Fehler: Ob der Mandant zugänglich ist, blieb offen | Gründlich prüfen |
+| BP-07 | Prüfung lief nicht durch (nicht prüfbar) — DATEV antwortet nicht rechtzeitig oder die Seite sieht anders aus als erwartet | „Lässt sich gerade nicht prüfen; DATEV hat nicht wie erwartet reagiert. Versuchen Sie es erneut.“ — was genau, steht unter „Technisch“ bzw. im Bericht (2026-11-29) | Gründlich prüfen |
+| BP-07 | Abgleich in einem anderen Tab (nicht prüfbar) | „Lässt sich nicht prüfen, solange in einem anderen Tab ein Abgleich läuft.“ (2026-11-29) | Gründlich prüfen |
 
 **Auch diese drei Tabellen liest der Text-Test des Plugins**, sobald
 plugin-dev sie aufnimmt. Für Spalten, Reihenfolge und die Kennungen AB-01 …,
