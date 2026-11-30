@@ -185,7 +185,7 @@ in Ordnung · Hinweis · Fehler · nicht prüfbar · wird geprüft (0270).
 | BP-03 | nicht verbunden | „Nicht verbunden. Richten Sie das Plugin einmal ein.“ | Mit Ludwig verbinden |
 | BP-03 | abgelaufen | **Geändert:** „Die Verbindung ist abgelaufen oder wurde in Ludwig getrennt. Verbinden Sie das Plugin neu.“ | Neu verbinden |
 | BP-03 | Umgebung ohne Verbindung (nur Diagnose) | **Geändert:** „Für diese Umgebung ist keine Verbindung eingerichtet.“ | Mit Ludwig verbinden |
-| BP-03 | verbunden | „Verbunden als ‹Name der Verbindung›.“ bzw. „Verbunden.“ — Nutzer und „gültig bis“ erst mit F918 | — |
+| BP-03 | verbunden | „Verbunden als ‹Name der Verbindung›.“ bzw. „Verbunden.“ — Nutzer und „gültig bis“ erst mit F918. **Geändert (2026-11-30):** „Verbunden als Anna Berger.“ nur mit dem Namen einer Person; der Name der Verbindung aus F918 ist der Gerätename („Chrome“) und steht nie nach „als“ — bis Ludwig einen Nutzer liefert „Verbunden.“ | — |
 | BP-04 | kein Mandant (Fehler) | **Geändert (2026-11-29, ab 0.12.0.0):** „Für Ihre Kanzlei ist in Ludwig noch kein Mandant eingerichtet. Bitten Sie den Ludwig-Support, die Mandanten einzurichten.“ — eine Freigabe je Mitarbeiter gibt es nicht; Mandanten richtet nur der Ludwig-Support ein (ll-ceo, am Code geprüft) | **Geändert (2026-11-29, ab 0.12.0.0):** E-Mail an den Support |
 | BP-04 | ein Mandant ohne Nummer (Hinweis) | **Geändert:** „Bei Musterfirma GmbH fehlt in Ludwig die DATEV-Mandantennummer; der Mandant wird übersprungen.“ **Geändert (2026-11-29, ab 0.12.0.0):** „Bitten Sie den Ludwig-Support, die Nummer einzutragen.“ — eintragen kann sie nur der Ludwig-Support | **Geändert (2026-11-29, ab 0.12.0.0):** E-Mail an den Support |
 | BP-04 | mehrere ohne Nummer (Hinweis) | **Geändert:** „Bei 3 Mandanten fehlt in Ludwig die DATEV-Mandantennummer; sie werden übersprungen.“ **Geändert (2026-11-29, ab 0.12.0.0):** „Bitten Sie den Ludwig-Support, die Nummern einzutragen.“ | **Geändert (2026-11-29, ab 0.12.0.0):** E-Mail an den Support |
@@ -394,7 +394,7 @@ Regeln für alle Karten:
 | ludwig_unreachable | „Ludwig ist gerade nicht erreichbar.“ | „Die Verbindung zu Ludwig ist gescheitert oder hat zu lange gedauert.“ | „Gleichen Sie in einigen Minuten erneut ab.“ — verspricht keine eigenen Wiederholungen des Plugins | — | retry |
 | ludwig_rejected | „Ludwig hat Daten aus dem Abgleich nicht angenommen.“ | — | „Gleichen Sie erneut ab. Tritt es wieder auf, schreiben Sie dem Ludwig-Support.“ | — | support |
 | plugin_outdated | „Ludwig DUO-Connect ist zu alt.“ | „Installiert ist 0.10.1, Ludwig verlangt mindestens 0.11.0.“ | „Die Erweiterung aktualisiert sich meist von selbst. Sonst wählen Sie unter Erweiterungen „Aktualisieren“.“ — wortgleich mit A3 | Anleitung öffnen (wie A3 und BP-01) | user |
-| connect_cancelled | „Verbinden abgebrochen.“ | „Das Anmeldefenster wurde geschlossen oder das Verbinden in Ludwig abgelehnt.“ | „Verbinden Sie das Plugin erneut mit Ludwig.“ | Mit Ludwig verbinden | user |
+| connect_cancelled | „Verbinden abgebrochen.“ | „Das Anmeldefenster wurde geschlossen oder das Verbinden in Ludwig abgelehnt.“ — **ab 0.13.0.0 (V1):** „Der Ludwig-Tab wurde geschlossen oder das Verbinden in Ludwig abgebrochen.“ (es gibt dann kein Anmeldefenster mehr) | „Verbinden Sie das Plugin erneut mit Ludwig.“ | Mit Ludwig verbinden | user |
 | datev_logged_out | „Bei DATEV abgemeldet.“ | „DATEV hat die Sitzung beendet.“ | „Melden Sie sich in DATEV neu an (SmartCard oder SmartLogin) und gleichen Sie erneut ab.“ | DATEV öffnen | user |
 | client_not_found | „Mandant in DATEV nicht gefunden.“ | „Die Mandantensuche in DATEV findet den Mandanten mit den Nummern aus Ludwig nicht.“ | „Bitten Sie den Ludwig-Support, Berater- und Mandantennummer zu prüfen.“ — wie BP-07 | ¹ | support |
 | client_ambiguous | „Mandant in DATEV nicht eindeutig.“ | „Die Mandantennummer gibt es in DATEV mehrfach, und in Ludwig fehlt die Beraternummer des Mandanten.“ | „Bitten Sie den Ludwig-Support, die Beraternummer einzutragen.“ | ¹ | support |
@@ -437,6 +437,44 @@ E-Mail. Unter 1.800 Zeichen.
 | SM-03 | Angaben, je eine Zeile in dieser Reihenfolge, leere entfallen | „Ludwig DUO-Connect 0.11.0 · Chrome 131 · Umgebung Produktion“ · „Zeitpunkt: 29.11.2026, 14:05“ · „Mandant (Kennung in Ludwig): …“ bzw. bei mehreren „Mandanten (Kennung in Ludwig): …, …“ · „Abgleich (Kennung): …“ bzw. „Abgleich (Kennung): nicht gespeichert“ · „Schritt: Neue Belege aus DATEV holen“ · „Fehler-Code: client_not_found“ · „Fehlertext: …“ (nur bei nicht eingeordneten Fehlern) · „Prüfpunkte: …“. „Kennung in Ludwig“ passt: Kennung ist das Wort für eine Nummer des Systems (wie „Kennung des Abgleichs“), nie Name oder DATEV-Nummer | — |
 | SM-04 | Schluss, nur wenn eine Protokoll-Datei heruntergeladen wurde | „Das Protokoll hänge ich als Datei duo-sync-….json an.“ — in der Stimme der Absenderin, erinnert sie beim Lesen; statt „Bitte hängen Sie … an.“, das der Support als Bitte an sich läse | — |
 | SM-05 | Gruß | „Mit freundlichen Grüßen“ — den Namen setzt die Absenderin selbst | — |
+| SM-06 | Angaben, vor einem Fehlertext (2026-11-30) | „Der folgende Fehlertext kann Angaben zu Mandanten enthalten.“ — eine Feststellung, keine Bitte; passt zur Stimme von SM-02 | — |
+
+## Nachtrag 8 2026-11-30 — Verlauf, Einstellungen, Popup, Verbinden (aus dem Einbau C4, C5, V1)
+
+Quelle: `ludwig-plugin`, `docs/pakete.md`, Abschnitte C4, C5 (Branch `c2b`,
+0.12.0.0) und „V1 Verbinden, Plugin-Teil“ (Branch `v1-verbinden`, 0.13.0.0),
+je „Abweichungen für designsystme“. Wie gebaut übernommen, wo nichts anderes
+steht. Geht den Zeilen A1b, A2, B2–B4, C1–C5b, D1 und D4 vor. Fachlich:
+Nummern, Einrichtung und Kanzlei-Tokens pflegt nur der Ludwig-Support; ab V1
+erstellt und widerruft eine Mitarbeiterin ihr eigenes Token selbst. EI-14
+gilt auch bei 401.
+
+| Punkt | Fall | Satz | Knopf |
+|---|---|---|---|
+| VL-05 | Verlauf (B2), Spalten | „Mandant“ · „Letzter erfolgreicher Abgleich“ · „Letzter Abgleich“ · „Abgleiche“ (mit Zahl) — wie B2; der Entwurf („Zuletzt erfolgreich“, ohne Zahl) ist abgelöst | — |
+| VL-06 | Suche nach Beleg (B3), Fund | Beleg-ID und „Eingang 24.11.2026“, darunter der Satz aus B3 („Gesehen am 12.11.2026 im Abgleich Musterfirma GmbH · übertragen“); gesehen, aber nicht bearbeitet (Abgleich abgebrochen): der Satz ohne Ergebniswort — statt der Tabelle des Entwurfs | — |
+| VL-07 | B3, kein Fund (leer nach Filter, `EmptyState`) | Titel „Diesen Beleg hat kein gespeicherter Abgleich gesehen.“ · Text „Gespeichert sind die Protokolle seit dem 12.10.2026.“ | Suche zurücksetzen |
+| VL-08 | Protokoll (B4) | Der Hinweis auf Mandantendaten steht einmal, im Block „Hilfe vom Support“ (Nachtrag 2); die lange Fassung von B4 entfällt. Marke „Diagnose“ an Abgleichen aus der Diagnose | Zurück zum Verlauf |
+| VL-09 | Karte mit „Alle Protokolle löschen“, nur wenn Protokolle gespeichert sind | „Protokolle auf diesem Gerät“ | Alle Protokolle löschen |
+| EI-15 | Verbindung (C1), Rückfrage, Token von Hand oder Kanzlei-Token | Titel „Verbindung trennen?“ · „Das Token wird auf diesem Gerät gelöscht. Danach können Sie das Plugin neu verbinden.“ (Entscheid Simon), ohne Warnton | Verbindung trennen |
+| EI-16 | dasselbe, Verbindung über „Mit Ludwig verbinden“ (ab 0.13.0.0) | „Das Token wird auf diesem Gerät gelöscht, und Ludwig widerruft die Verbindung. Danach können Sie das Plugin neu verbinden.“ | Verbindung trennen |
+| EI-17 | C1, Wertepaare | „Gerät“ (Name der Verbindung aus Ludwig); „Nutzer“ und „gültig bis“ erst, wenn Ludwig sie liefert. Nicht verbunden: „Nicht verbunden“ | Einrichten; Neu verbinden nur, wenn Ludwig das Verbinden anbietet |
+| EI-18 | C2 und C3 | eine Karte „Schritte und Meldungen“ wie im Entwurf, nicht zwei | — |
+| EI-19 | C5a | „Nutzer“ nur mit Namen, sonst Art „von Hand eingetragen“; nach dem Speichern angesagt „Token geprüft und gespeichert.“; Hinweis am Feld „Ein neues Token ersetzt ein gespeichertes.“ | Token prüfen und speichern |
+| EI-20 | C5b, Rückfrage | **Geändert:** „Der nächste Abgleich bestimmt den Abrufzeitraum neu aus Ludwig. Die Verbindung und die Protokolle bleiben erhalten.“ — statt „… und der Vermerk, welche DATEV-Angaben schon an Ludwig gingen“: ein interner Vermerk, mit dem die Kanzlei nichts tun kann (Technik hinter Klartext) | Gespeicherte Daten löschen |
+| EI-21 | Einrichtung (A1), Token von Hand, bis V1 der einzige Weg | Schluss des Erklärtexts: „Tragen Sie das Token Ihrer Kanzlei ein. Das Token erhalten Sie vom Ludwig-Support.“ | Token prüfen und speichern |
+| EI-22 | A2 bis V1 | **Geändert:** „Verbindung nicht mehr gültig.“ „Ludwig nimmt das gespeicherte Token nicht mehr an. Bitten Sie den Ludwig-Support um ein neues Token und tragen Sie es unten ein.“ — Titel wie VB-02, weil auch ein Widerruf dahinterstehen kann | — |
+| PO-01 | Popup verbunden (D1) | „Verbunden.“, mit Nutzername „Verbunden als Anna Berger.“ (wie BP-03); darunter „Zuletzt abgeglichen:“ mit Zeit und Marke, wie im Entwurf | Abgleich öffnen |
+| PO-02 | Popup letzter Abgleich mit Problemen (D4) | bei „Fertig mit Problemen“ und „Abgebrochen“, **nicht** nach eigenem Abbruch (AB-11: nichts braucht Sie; dann D1 mit Marke) | **Geändert:** Ergebnis ansehen öffnet das Ergebnis dieses Abgleichs (der Verlauf zeigt es seit C4 aus dem Protokoll); geht das nicht, heißt der Knopf „Verlauf öffnen“ — ein Knopf sagt, wohin er führt |
+| VB-01 | Wartet auf Bestätigung (A1b, ab 0.13.0.0) | „Bitte bestätigen Sie im Ludwig-Tab mit „Verbinden“. Der Tab schließt sich danach von selbst, und es geht hier weiter.“ — statt „Dieser Tab …“, das sich auf der Hauptseite wie die Hauptseite liest; Laufanzeige „Warten auf Ihre Bestätigung in Ludwig …“; Hinweis zum Anmeldelink wie im Entwurf | Ludwig-Tab zeigen · Erneut verbinden |
+| VB-02 | Verbindung nicht mehr gültig (A2, ab 0.13.0.0) | **Geändert:** „Verbindung nicht mehr gültig.“ „Sie ist abgelaufen (eine Verbindung gilt 365 Tage) oder wurde in Ludwig getrennt. Verbinden Sie das Plugin neu.“ — ohne Datum, weil Ludwig es nicht liefert; nennt beide Ursachen wie BP-03, weil ein 401 auch Widerruf oder Sperre sein kann; „Eine Verbindung gilt 365 Tage.“ allein legte den Ablauf als Ursache nahe | Neu verbinden |
+| VB-03 | nach dem Trennen, widerrufen | „Verbindung getrennt.“ „Ludwig hat die Verbindung widerrufen.“ | — |
+| VB-04 | nach dem Trennen, Kanzlei-Token (409 `token_not_personal`) | „Verbindung getrennt.“ „Dieses Token gehört Ihrer Kanzlei. Auf diesem Gerät ist es gelöscht; widerrufen kann es nur der Ludwig-Support.“ | — |
+| VB-05 | nach dem Trennen, Widerruf nicht bestätigt (Netzfehler, 401) | „Verbindung getrennt.“ „Auf diesem Gerät ist das Token gelöscht; ob Ludwig es widerrufen hat, ließ sich nicht bestätigen.“ — ruhige Fläche, kein Alarm | — |
+
+Übernommen ohne Zeile: Version nur in der Fußzeile (U8); B2 VL-02-Reihenfolge
+(erst der jüngste ohne Protokoll mit dem Satz, darunter die älteren);
+„Gespeicherte Daten löschen“ ohne Warnton.
 
 ## Schmale Fläche
 
