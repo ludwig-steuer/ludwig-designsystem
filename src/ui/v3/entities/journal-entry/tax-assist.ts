@@ -10,15 +10,28 @@
  * Rounding: only gross is authoritative. net = round(gross / (1 + rate)),
  * tax = gross − net, so net + tax = gross by construction — no cent drift.
  *
- * Only pure constants and lookups from `domain/tax-keys` are imported — the
- * same truth the agent submit and the EXTF export use.
+ * Which account and which rate belong to a key comes from the client's chart
+ * of accounts, handed in as `EditorTaxAccounts` (F964d5). This file
+ * knows no account number and no rate of its own.
  */
-import {
-  STANDARD_TAX_ACCOUNT_NUMBERS,
-  taxAccountFor,
-  vatRateForTaxKey,
-} from "@/ludwig/modules/accounting-cases/domain";
-/** The only thing this file needed from the deleted `booking/types.ts` (0043). */
+
+/**
+ * The tax accounts of the client's chart of accounts, for the tax assistance.
+ * Plain data (server → client), no Set — the contract of F964d5; the app types
+ * the same shape on its side.
+ */
+export interface EditorTaxAccounts {
+  /**
+   * Per tax key with gross assistance the one tax account and the rate on the
+   * chart's reference date. A missing key gets no derived tax line.
+   */
+  assistByTaxKey: Readonly<Record<string, { accountNumber: string; accountName: string; ratePercent: number }>>;
+  /** Input and output tax accounts: a line on one is itself a tax line and gets no assistance. */
+  standardAccountNumbers: readonly string[];
+  /** § 13b and intra-EU acquisition tax accounts: lines on them do not count into the document total. */
+  reverseChargeAccountNumbers: readonly string[];
+}
+
 type BookingSide = "debit" | "credit";
 
 /** Tax keys the editor handles as a gross line with derived input tax. */
@@ -46,24 +59,29 @@ export function splitGross(grossAmount: number, ratePercent: number): { net: num
 
 /**
  * The derived input-tax line of an editor line — `null` when the line gets no
- * assistance (no 8/9 key, unknown chart, empty amount, or itself a tax account).
+ * assistance (no 8/9 key, no tax accounts or none for the key, empty amount,
+ * or itself on a tax account).
  *
  * @when    A line was entered and the editor asks whether it needs a tax line.
  * @instead Splitting a known gross at a known rate → splitGross.
  */
 export function deriveTax(
   line: { accountNumber: string; taxKey: string | null; amount: number },
-  accountFramework: string | null | undefined,
+  taxAccounts: EditorTaxAccounts | null | undefined,
 ): DerivedTax | null {
-  if (!line.taxKey || !EDITOR_ASSIST_KEYS.has(line.taxKey)) return null;
-  if (STANDARD_TAX_ACCOUNT_NUMBERS.has(line.accountNumber)) return null;
+  if (!taxAccounts || !line.taxKey || !EDITOR_ASSIST_KEYS.has(line.taxKey)) return null;
+  if (taxAccounts.standardAccountNumbers.includes(line.accountNumber)) return null;
   if (!(line.amount > 0)) return null;
-  const account = taxAccountFor(accountFramework ?? null, line.taxKey);
-  const rate = vatRateForTaxKey(line.taxKey);
-  if (!account || rate == null || rate <= 0) return null;
-  const { net, tax } = splitGross(line.amount, rate);
+  const assist = taxAccounts.assistByTaxKey[line.taxKey];
+  if (!assist || !(assist.ratePercent > 0)) return null;
+  const { net, tax } = splitGross(line.amount, assist.ratePercent);
   if (tax <= 0) return null;
-  return { account, ratePercent: rate, net, tax };
+  return {
+    account: { accountNumber: assist.accountNumber, accountName: assist.accountName },
+    ratePercent: assist.ratePercent,
+    net,
+    tax,
+  };
 }
 
 export interface CollapsibleLine {
@@ -76,8 +94,8 @@ export interface CollapsibleLine {
 
 /**
  * Folds explicit net + tax pairs back into gross, for opening stored entries.
- * A pair is a tax-account line plus a base line on the same side with matching
- * key and rate × net ±1 cent. Unmatched tax lines stay as normal lines —
+ * A pair is a line on a standard tax account plus a base line on the same side
+ * whose key names exactly that account, with rate × net ±1 cent. Unmatched tax lines stay as normal lines —
  * nothing is lost.
  *
  * @when    Reading a stored entry back into the editor's assisted form.
@@ -85,25 +103,25 @@ export interface CollapsibleLine {
  */
 export function collapseTaxPairs<L extends CollapsibleLine>(
   lines: L[],
-  accountFramework: string | null | undefined,
+  taxAccounts: EditorTaxAccounts | null | undefined,
 ): L[] {
-  if (!accountFramework) return lines;
+  if (!taxAccounts) return lines;
+  const isTaxAccount = (n: string) => taxAccounts.standardAccountNumbers.includes(n);
   const out: (L | null)[] = [...lines];
   for (let ti = 0; ti < lines.length; ti += 1) {
     const taxLine = lines[ti]!;
-    if (!STANDARD_TAX_ACCOUNT_NUMBERS.has(taxLine.accountNumber)) continue;
+    if (!isTaxAccount(taxLine.accountNumber)) continue;
     const taxCents = Math.round(taxLine.amount * 100);
     for (let bi = 0; bi < lines.length; bi += 1) {
       if (bi === ti || out[bi] == null || out[ti] == null) continue;
       const base = out[bi]!;
-      if (STANDARD_TAX_ACCOUNT_NUMBERS.has(base.accountNumber)) continue;
+      if (isTaxAccount(base.accountNumber)) continue;
       if (base.side !== taxLine.side) continue;
       if (!base.taxKey || !EDITOR_ASSIST_KEYS.has(base.taxKey)) continue;
-      const rate = vatRateForTaxKey(base.taxKey);
-      const expectedAccount = taxAccountFor(accountFramework, base.taxKey);
-      if (rate == null || rate <= 0) continue;
-      if (!expectedAccount || expectedAccount.accountNumber !== taxLine.accountNumber) continue;
-      const expectedTax = Math.round((Math.round(base.amount * 100) * rate) / 100);
+      const assist = taxAccounts.assistByTaxKey[base.taxKey];
+      if (!assist || !(assist.ratePercent > 0)) continue;
+      if (assist.accountNumber !== taxLine.accountNumber) continue;
+      const expectedTax = Math.round((Math.round(base.amount * 100) * assist.ratePercent) / 100);
       if (Math.abs(taxCents - expectedTax) > 1) continue;
       // Pair found: the base line becomes gross, the tax line disappears.
       out[bi] = { ...base, amount: (Math.round(base.amount * 100) + taxCents) / 100 };
@@ -141,11 +159,11 @@ export type ExpandedLine = ExpandableLine & { taxForLineNo: number | null };
  */
 export function expandWithTaxLines(
   lines: ExpandableLine[],
-  accountFramework: string | null | undefined,
+  taxAccounts: EditorTaxAccounts | null | undefined,
 ): ExpandedLine[] {
   const out: ExpandedLine[] = [];
   for (const l of lines) {
-    const derived = deriveTax(l, accountFramework);
+    const derived = deriveTax(l, taxAccounts);
     if (!derived) {
       out.push({ ...l, taxForLineNo: null });
       continue;

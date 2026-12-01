@@ -7,6 +7,7 @@ import { CaseDetailView } from "../accounting-case/CaseDetailView";
 import { EntityHeader } from "../../patterns/EntityHeader";
 import { Tabs } from "../../primitives/Nav";
 import { EntityIcon } from "../../Icons";
+import { TAX_ACCOUNTS_SKR03, TAX_ACCOUNTS_SKR04 } from "./fixtures";
 
 const meta: Meta<typeof JournalEntryGrid> = {
   title: "v3/Entitäten/Buchungssatz/JournalEntryGrid",
@@ -85,7 +86,7 @@ export const ReverseCharge13b: Story = {
         status="posted"
         documentNumber="INV-2026-0400"
         documentAmount={8.66}
-        accountFramework="skr03"
+        taxAccounts={TAX_ACCOUNTS_SKR03}
         journal
       />
     </Frame>
@@ -119,11 +120,12 @@ export const Full: Story = {
  * funktioniert ohne JavaScript; die Summe steht in der Kopfzeile, damit sie
  * auch zugeklappt sichtbar ist.
  *
- * **`accountFramework` beweist sich hier.** Ohne den Kontenrahmen kann
- * `deriveTax` das Steuerkonto nicht bestimmen, und eine Zeile mit BU-Schlüssel
- * bleibt eine Zeile; mit `skr04` wird aus der 9-Prozent-Zeile ein Paar aus
- * Netto und Vorsteuer. Der Editor an derselben Rechnung zeigte vier Zeilen,
- * das Raster drei — die Prop war der Unterschied (Wiederabnahme 0113, M3).
+ * **`taxAccounts` beweist sich hier.** Ohne die Steuerkonten des
+ * Kontenplans kann `deriveTax` das Steuerkonto nicht bestimmen, und eine Zeile
+ * mit BU-Schlüssel bleibt eine Zeile; mit denen von SKR04 wird aus der Zeile
+ * mit Schlüssel 9 ein Paar aus Netto und Vorsteuer. Der Editor an derselben
+ * Rechnung zeigte vier Zeilen, das Raster drei — die Prop war der Unterschied
+ * (Wiederabnahme 0113, M3; seit 0277 Steuerkonten statt Kontenrahmen).
  */
 export const WithJournal: Story = {
   render: () => (
@@ -132,7 +134,7 @@ export const WithJournal: Story = {
         rows={ROWS}
         status="posted"
         journal
-        accountFramework="skr04"
+        taxAccounts={TAX_ACCOUNTS_SKR04}
         contraAccount={CONTRA}
         documentNumber="RE-4471"
         documentAmount={1475.6}

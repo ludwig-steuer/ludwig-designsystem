@@ -4,11 +4,7 @@ import type { JournalEntryListItem } from "@/ludwig/modules/entries/domain/entry
 
 import { formatAmount } from "../../format";
 import { parseAmount } from "../../primitives/AmountInput";
-import { deriveTax } from "./tax-assist";
-import {
-  STANDARD_TAX_ACCOUNT_NUMBERS,
-  TAX_ACCOUNT_NUMBERS,
-} from "@/ludwig/modules/accounting-cases/domain";
+import { deriveTax, type EditorTaxAccounts } from "./tax-assist";
 
 /**
  * What the reading grid and the editor share — the data, not the markup.
@@ -68,29 +64,27 @@ export function rowAmount(value: string | number | null | undefined): number {
 }
 
 /**
- * The sum of the rows on the document's own side.
+ * The sum of the rows on the document's own side. Rows on a § 13b or
+ * intra-EU acquisition tax account stay out: the core books that tax pair
+ * itself and the document is net, so its input-tax line is **not** part of the
+ * document's amount (P50). Standard input tax stays in: net + tax there is the
+ * gross on the document. Without `taxAccounts` every row counts.
  *
  * @when    Checking an entry against the document: this is the figure the
  *          remainder is measured from.
  * @instead Debit and credit of the whole entry, contra account included →
  *          journalTotals. One row's own amount → rowAmount.
  */
-export function documentSideTotal(rows: readonly JournalRow[], side: Side): number {
+export function documentSideTotal(
+  rows: readonly JournalRow[],
+  side: Side,
+  taxAccounts?: EditorTaxAccounts | null,
+): number {
+  const reverseCharge = taxAccounts?.reverseChargeAccountNumbers ?? [];
   return rows
-    .filter((r) => r.side === side && !REVERSE_CHARGE_TAX_ACCOUNTS.has(r.account))
+    .filter((r) => r.side === side && !reverseCharge.includes(r.account))
     .reduce((sum, r) => sum + rowAmount(r.amount), 0);
 }
-
-/**
- * The § 13b / intra-EU tax accounts (1577/1787/1574/1774, SKR04 1407/3837/
- * 1404/3804). The core books that tax pair itself; the document is net, so
- * the input-tax line on the document side is **not** part of its amount (P50).
- * Standard input tax (1576, …) stays in: net + tax there is the gross on the
- * document.
- */
-export const REVERSE_CHARGE_TAX_ACCOUNTS: ReadonlySet<string> = new Set(
-  [...TAX_ACCOUNT_NUMBERS].filter((a) => !STANDARD_TAX_ACCOUNT_NUMBERS.has(a)),
-);
 
 /**
  * One line of the DATEV batch — **not** the same as `JournalLine` in
@@ -121,14 +115,14 @@ export function journalLines(
   rows: readonly JournalRow[],
   contraAccount: ContraAccount | null,
   documentSide: Side,
-  accountFramework?: string | null,
+  taxAccounts?: EditorTaxAccounts | null,
 ): JournalBatchLine[] {
   const lines: JournalBatchLine[] = [];
   for (const r of rows) {
     const gross = rowAmount(r.amount);
     const tax = deriveTax(
       { accountNumber: r.account, taxKey: r.bu || null, amount: gross },
-      accountFramework,
+      taxAccounts,
     );
     if (!tax) {
       lines.push({ account: r.account, name: r.accountName, text: r.text, side: r.side, amount: gross });
@@ -145,7 +139,7 @@ export function journalLines(
   }
 
   if (contraAccount?.account) {
-    const total = documentSideTotal(rows, documentSide);
+    const total = documentSideTotal(rows, documentSide, taxAccounts);
     if (total !== 0) {
       lines.push({
         account: contraAccount.account,

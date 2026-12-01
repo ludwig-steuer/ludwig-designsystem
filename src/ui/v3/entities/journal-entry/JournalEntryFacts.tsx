@@ -17,6 +17,7 @@ import type { CaseLink } from "../accounting-case/case-title";
 import { AiBookingNotesBody, aiSourcesToProvenance, type AiSource } from "./AiBookingNotes";
 import { JournalEntryGrid } from "./JournalEntryGrid";
 import { documentSideTotal, toJournalRows } from "./journal-entry";
+import type { EditorTaxAccounts } from "./tax-assist";
 
 /**
  * What the app knows about an entry but does not carry in its detail view
@@ -73,6 +74,7 @@ export function JournalEntryFacts({
   caseHref,
   entryHref,
   tone = "surface",
+  taxAccounts = null,
 }: {
   entry: JournalEntryVM;
   context?: JournalEntryFactsContext;
@@ -91,9 +93,11 @@ export function JournalEntryFacts({
   entryHref?: (journalEntryId: string) => string;
   /** `bare` for the drawer, where a card already stands around it (0052). */
   tone?: "surface" | "bare";
+  /** The client's tax accounts — keep § 13b tax lines out of „Betrag". Without them every line counts. */
+  taxAccounts?: EditorTaxAccounts | null;
 }) {
   const rows = toJournalRows(entry);
-  const amount = documentSideTotal(rows, "S") || documentSideTotal(rows, "H");
+  const amount = documentSideTotal(rows, "S", taxAccounts) || documentSideTotal(rows, "H", taxAccounts);
   const documentNumber = entry.lines.find((l) => l.externalDocumentNumber)?.externalDocumentNumber ?? null;
   const stage = deriveEntryDatevStage({
     status: entry.status,
@@ -223,6 +227,7 @@ export function JournalEntryFacts({
         showStatus={false}
         documentNumber={documentNumber}
         documentAmount={amount}
+        taxAccounts={taxAccounts}
         {...(accountHref ? { accountHref } : {})}
       />
 

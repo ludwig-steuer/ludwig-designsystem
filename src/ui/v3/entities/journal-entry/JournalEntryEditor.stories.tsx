@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { JournalEntryEditor, type EditorRow } from "./JournalEntryEditor";
 import { REGISTER, SOURCE_LABEL } from "../document-number/fixtures";
+import { TAX_ACCOUNTS_OWN_INPUT_TAX, TAX_ACCOUNTS_SKR03, TAX_ACCOUNTS_SKR04 } from "./fixtures";
 
 const meta: Meta<typeof JournalEntryEditor> = {
   title: "v3/Entitäten/Buchungssatz/JournalEntryEditor",
@@ -44,7 +45,7 @@ const BASE = {
   documentAmount: 1475.6,
   documentSide: "S" as const,
   status: "proposed" as const,
-  accountFramework: "skr04",
+  taxAccounts: TAX_ACCOUNTS_SKR04,
   onSearchAccounts: async () => [{ number: "6600", name: "Werbekosten" }],
 };
 
@@ -171,7 +172,7 @@ export const ReverseCharge13b: Story = {
           contraAccount={null}
           documentNumber="INV-2026-0400"
           documentAmount={8.66}
-          accountFramework="skr03"
+          taxAccounts={TAX_ACCOUNTS_SKR03}
           rows={REVERSE_CHARGE_ROWS}
           editable
           onCancel={() => {}}
@@ -184,7 +185,7 @@ export const ReverseCharge13b: Story = {
           contraAccount={{ ...AGAINST, account: "70145", name: "FTC Gephyra" }}
           documentNumber="OCAKSCTE-0037"
           documentAmount={1.5}
-          accountFramework="skr04"
+          taxAccounts={TAX_ACCOUNTS_SKR04}
           rows={[
             REVERSE_CHARGE_ROW({ ...FTC, id: "ftc1", amount: "1,50", bu: "94", account: "6837", accountName: "Aufwendungen für die zeitlich befristete Überlassung von Rechten" }),
             REVERSE_CHARGE_ROW({ ...FTC, id: "ftc2", amount: "0,29", bu: "", account: "1407", accountName: "Abziehbare Vorsteuer nach § 13b UStG 19 %" }),
@@ -196,6 +197,29 @@ export const ReverseCharge13b: Story = {
         />
       </Frame>
     </div>
+  ),
+};
+
+/**
+ * Eigenes Vorsteuerkonto: Der Mandant bucht alle Vorsteuer zu 19 % auf 1400
+ * „Abziehbare Vorsteuer“, nicht auf das Standardkonto 1406. Die abgeleitete
+ * Steuerzeile im Journal steht deshalb auf 1400 — der Editor nimmt das Konto
+ * aus den Steuerkonten des Kontenplans (`taxAccounts`), nicht aus dem
+ * Kontenrahmen. Brutto 119,00 € → 100,00 € auf 6815 und 19,00 € auf 1400.
+ */
+export const ClientInputTaxAccount: Story = {
+  render: () => (
+    <Frame>
+      <JournalEntryEditor
+        {...BASE}
+        taxAccounts={TAX_ACCOUNTS_OWN_INPUT_TAX}
+        rows={[{ ...ROW, amount: "119,00", candidates: undefined }]}
+        documentAmount={119}
+        editable
+        onCancel={() => {}}
+        onSave={() => {}}
+      />
+    </Frame>
   ),
 };
 

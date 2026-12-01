@@ -10,6 +10,7 @@ import { BookingReview, type BookingReviewEntry } from "./BookingReview";
 import type { JournalLine } from "./JournalEntryCompact";
 import { JournalEntryEditor, type EditorRow } from "./JournalEntryEditor";
 import { JournalEntryGrid } from "./JournalEntryGrid";
+import { TAX_ACCOUNTS_SKR03 } from "./fixtures";
 
 const meta: Meta<typeof BookingReview> = {
   title: "v3/Entitäten/Buchungssatz/BookingReview",
@@ -142,7 +143,7 @@ export const ListFull: Story = {
                 contraAccount={{ account: "70044", name: "Bürobedarf Meier GmbH" }}
                 documentNumber="RE-4471"
                 documentAmount={1475.6}
-                accountFramework="skr03"
+                taxAccounts={TAX_ACCOUNTS_SKR03}
               />
             ),
           },
@@ -192,7 +193,7 @@ export const CaseEditable: Story = {
                   documentAmount={1475.6}
                   documentSide="S"
                   status="proposed"
-                  accountFramework="skr03"
+                  taxAccounts={TAX_ACCOUNTS_SKR03}
                   editable={editing}
                   onEdit={() => setEditing(true)}
                   onCancel={() => setEditing(false)}
@@ -319,7 +320,7 @@ export const InUse: Story = {
                 documentAmount={1475.6}
                 documentSide="S"
                 status="proposed"
-                accountFramework="skr03"
+                taxAccounts={TAX_ACCOUNTS_SKR03}
                 editable={false}
                 onEdit={() => {}}
               />

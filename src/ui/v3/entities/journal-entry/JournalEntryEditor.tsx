@@ -3,11 +3,10 @@
 import { Trash2, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
-import { deriveTax } from "./tax-assist";
+import { deriveTax, type EditorTaxAccounts } from "./tax-assist";
 import {
   ISO_DATE,
   JOURNAL_CELL_WORD,
-  REVERSE_CHARGE_TAX_ACCOUNTS,
   journalBalanceText,
   journalLines,
   type JournalCell,
@@ -124,10 +123,11 @@ export interface JournalEntryEditorProps {
   hints?: EditorMessage[];
   aiReview?: EditorAiReview | null;
   /**
-   * Chart of accounts of the fiscal year (`skr03`/`skr04`) — enables tax
-   * assistance. Without it no tax line is derived; the editor does not guess.
+   * The tax accounts of the client's chart of accounts — enable tax
+   * assistance and keep § 13b tax lines out of the document total. Without
+   * them no tax line is derived and every row counts; the editor does not guess.
    */
-  accountFramework?: string | null;
+  taxAccounts?: EditorTaxAccounts | null;
   onSearchAccounts?: (query: string) => Promise<AccountCandidate[]>;
   onSave?: (rows: EditorRow[], reason: string) => void | Promise<void>;
   onCancel?: () => void;
@@ -173,9 +173,14 @@ export interface JournalEntryEditorProps {
  * The total of the lines on the document side — the remainder follows from it.
  * § 13b tax lines stay out: the document is net (P50).
  */
-function documentSideTotal(rows: readonly EditorRow[], documentSide: Side): number {
+function documentSideTotal(
+  rows: readonly EditorRow[],
+  documentSide: Side,
+  taxAccounts: EditorTaxAccounts | null | undefined,
+): number {
+  const reverseCharge = taxAccounts?.reverseChargeAccountNumbers ?? [];
   return rows
-    .filter((r) => !r.removed && r.side === documentSide && !REVERSE_CHARGE_TAX_ACCOUNTS.has(r.account))
+    .filter((r) => !r.removed && r.side === documentSide && !reverseCharge.includes(r.account))
     .reduce((s, r) => s + toNumber(r.amount), 0);
 }
 
@@ -198,7 +203,7 @@ export function JournalEntryEditor(props: JournalEntryEditorProps) {
     warnings = [],
     hints = [],
     aiReview,
-    accountFramework,
+    taxAccounts,
     onSearchAccounts,
     onSave,
     onCancel,
@@ -224,7 +229,7 @@ export function JournalEntryEditor(props: JournalEntryEditorProps) {
   useEffect(() => setRows(props.rows), [props.rows]);
 
   const active = useMemo(() => rows.filter((r) => !r.removed), [rows]);
-  const total = documentSideTotal(rows, documentSide);
+  const total = documentSideTotal(rows, documentSide, taxAccounts);
   const rest = documentAmount == null ? null : documentAmount - total;
 
   // **Warnings do not block.** They stand there in plain sight and saving
@@ -361,7 +366,7 @@ export function JournalEntryEditor(props: JournalEntryEditorProps) {
               row={r}
               full={full}
               editable={editable && !locked}
-              accountFramework={accountFramework}
+              taxAccounts={taxAccounts}
               rest={rest}
               removable={active.length > 1}
               onChange={(patch) => setRow(r.id, patch)}
@@ -465,7 +470,7 @@ export function JournalEntryEditor(props: JournalEntryEditorProps) {
         rows={active}
         contraAccount={contraAccount}
         documentSide={documentSide}
-        accountFramework={accountFramework}
+        taxAccounts={taxAccounts}
         open={editable || journalOpen}
         onToggle={() => setJournalOpen((v) => !v)}
       />
@@ -616,7 +621,7 @@ function EditorRow({
   row,
   full,
   editable,
-  accountFramework,
+  taxAccounts,
   rest,
   removable: removable,
   onChange,
@@ -632,7 +637,7 @@ function EditorRow({
   row: EditorRow;
   full: boolean;
   editable: boolean;
-  accountFramework?: string | null;
+  taxAccounts?: EditorTaxAccounts | null;
   rest: number | null;
   removable: boolean;
   onChange: (patch: Partial<EditorRow>) => void;
@@ -651,7 +656,7 @@ function EditorRow({
   // the linked line on save.
   const tax = deriveTax(
     { accountNumber: row.account, taxKey: row.bu || null, amount: gross },
-    accountFramework,
+    taxAccounts,
   );
 
   return (
@@ -867,7 +872,7 @@ function Journal({
   rows,
   contraAccount: contraAccount,
   documentSide: documentSide,
-  accountFramework,
+  taxAccounts,
   open,
   onToggle,
 }: {
@@ -875,7 +880,7 @@ function Journal({
   /** The balancing line — shown separately on top, but part of the entry. */
   contraAccount: { account: string; name: string } | null;
   documentSide: Side;
-  accountFramework?: string | null;
+  taxAccounts?: EditorTaxAccounts | null;
   open: boolean;
   onToggle: () => void;
 }) {
@@ -883,7 +888,7 @@ function Journal({
   // grid, card and editor share. A copy of it lived here and summed the
   // § 13b tax rows into the contra account, so a balanced entry read
   // „Σ S 1,79 € ≠ Σ H 2,08 €" (lldev1 2026-10-01, P50).
-  const lines = journalLines(rows, contraAccount, documentSide, accountFramework);
+  const lines = journalLines(rows, contraAccount, documentSide, taxAccounts);
 
   return (
     <div className="bse__journal">

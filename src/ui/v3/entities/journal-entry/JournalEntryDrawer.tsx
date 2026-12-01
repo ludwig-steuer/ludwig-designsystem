@@ -8,6 +8,7 @@ import { EmptyState } from "../../primitives/EmptyState";
 import { Skeleton } from "../../primitives/Skeleton";
 import type { AiSource } from "./AiBookingNotes";
 import { JournalEntryFacts, type JournalEntryFactsContext } from "./JournalEntryFacts";
+import type { EditorTaxAccounts } from "./tax-assist";
 
 /** Above this the booking text is cut in the head — the same 60 as everywhere (EXTF). */
 const TEXT_MAX = 60;
@@ -42,6 +43,7 @@ export function JournalEntryDrawer({
   batchHref,
   loading,
   error,
+  taxAccounts = null,
 }: {
   open: boolean;
   /** Escape, scrim, cross — all three report the same (0042). */
@@ -59,6 +61,8 @@ export function JournalEntryDrawer({
   batchHref?: (batchId: string) => string;
   loading?: boolean;
   error?: string;
+  /** The client's tax accounts, handed to the facts — keep § 13b tax lines out of „Betrag". */
+  taxAccounts?: EditorTaxAccounts | null;
 }) {
   const gone = !loading && !error && entry === null;
   const text = entry?.lines.find((l) => l.lineText)?.lineText ?? null;
@@ -109,6 +113,7 @@ export function JournalEntryDrawer({
           judgeReasoning={judgeReasoning}
           sources={sources}
           {...(batchHref ? { batchHref } : {})}
+          taxAccounts={taxAccounts}
           tone="bare"
         />
       )}

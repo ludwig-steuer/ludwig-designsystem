@@ -804,6 +804,15 @@ export {
   type JournalStatus,
   type ContraAccount,
 } from "./entities/journal-entry/journal-entry";
+/**
+ * The tax accounts of the client's chart of accounts — what the journal
+ * entry editor, grid and facts take as `taxAccounts` (F964d5).
+ *
+ * @when The app hands the tax accounts of the chart into the journal entry
+ *   family, so the design system needs no account number of its own.
+ * @instead `TaxKeyField`/`TaxKeyCell` for the words of a tax key.
+ */
+export type { EditorTaxAccounts } from "./entities/journal-entry/tax-assist";
 export {
   JournalEntryCell,
   JournalEntryCard,

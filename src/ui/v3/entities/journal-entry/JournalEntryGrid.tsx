@@ -24,6 +24,7 @@ import {
   type JournalStatus,
   type Side,
 } from "./journal-entry";
+import type { EditorTaxAccounts } from "./tax-assist";
 
 const euro = (n: number) => formatAmount(n, "EUR");
 
@@ -44,7 +45,12 @@ export interface JournalEntryGridProps {
   documentSide?: Side;
   /** Shows the fold „Journal (wird gespeichert)" with the batch lines. */
   journal?: boolean;
-  accountFramework?: string | null;
+  /**
+   * The tax accounts of the client's chart of accounts: derive the tax line of
+   * a gross row and keep § 13b tax rows out of the document total. Without
+   * them every row is shown as stored and counts.
+   */
+  taxAccounts?: EditorTaxAccounts | null;
   /** The way into the ledger, per row. Without it the rows carry no link. */
   onOpenLedger?: (accountNumber: string) => void;
   /**
@@ -101,7 +107,7 @@ export function JournalEntryGrid({
   documentAmount,
   documentSide = "S",
   journal = false,
-  accountFramework,
+  taxAccounts,
   onOpenLedger,
   accountHref,
   taxKeyHref,
@@ -109,9 +115,9 @@ export function JournalEntryGrid({
   messages,
 }: JournalEntryGridProps) {
   const full = mode === "full";
-  const total = documentSideTotal(rows, documentSide);
+  const total = documentSideTotal(rows, documentSide, taxAccounts);
   const rest = documentAmount == null ? null : documentAmount - total;
-  const lines = journalLines(rows, contraAccount, documentSide, accountFramework);
+  const lines = journalLines(rows, contraAccount, documentSide, taxAccounts);
 
   return (
     <div className="bse">
