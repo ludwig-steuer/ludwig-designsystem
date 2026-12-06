@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   CaseTimeline,
   type CaseTimelineClarification,
@@ -35,6 +35,7 @@ const EVENTS: CaseTimelineEvent[] = [
     amount: 1249.9,
     currency: "EUR",
     state: "posted",
+    bookingStage: "in_datev",
   },
   {
     id: "ev-2",
@@ -44,6 +45,7 @@ const EVENTS: CaseTimelineEvent[] = [
     amount: 1249.9,
     currency: "EUR",
     state: "accepted",
+    bookingStage: "exported",
   },
   {
     id: "ev-3",
@@ -53,6 +55,8 @@ const EVENTS: CaseTimelineEvent[] = [
     amount: 320,
     currency: "EUR",
     state: "proposed",
+    bookingStage: "proposed",
+    accrualPeriod: "2026-08",
   },
 ];
 
@@ -109,7 +113,8 @@ const EXPECTATIONS: CaseTimelineExpectation[] = [
  */
 export const Filled: Story = {
   render: () => (
-    <div style={{ maxWidth: 620 }}>
+    // 470 px: the width of the list column next to the detail (0278).
+    <div style={{ maxWidth: 470 }}>
       <CaseTimeline
         events={EVENTS}
         clarifications={CLARIFICATIONS}
@@ -222,21 +227,30 @@ export const Focus: Story = {
 };
 
 /**
- * **Ein Zustandswort je Eintrag** (Owner 2026-09-18). Ereignis und Buchung
- * haben zwei Achsen, die dieselben vier Wörter führen — `proposed` heißt in
- * beiden „Vorschlag". Das Badge der Buchung steht deshalb nur, wo es etwas
- * anderes sagt als das des Ereignisses: hier bei der zurückgezogenen und bei
- * der blockierten Zeile, nicht bei der ersten.
+ * The booking's state as a dot (owner 2026-12-06, 0278): every value of
+ * `bookingStage` (axis `journal_entry_datev_stage`), one entry with only
+ * `bookingState`, one without a booking and one blocked event with a
+ * proposal. The event's word stands only where the dot does not say it —
+ * „Buchung fehlt" without a booking or after a reversal, „Benötigt Antwort"
+ * beside the proposal — one state word per entry (owner 2026-09-18).
  */
 export const BookingState: Story = {
   render: () => (
-    <div style={{ maxWidth: 620 }}>
+    <div style={{ maxWidth: 470 }}>
       <CaseTimeline
         today={TODAY}
         events={[
-          { id: "b1", kind: "document_received", date: "2026-08-20", title: "Rechnung RE-4471 · gebucht", amount: 1249.9, currency: "EUR", state: "posted", bookingState: "posted" },
-          { id: "b2", kind: "document_received", date: "2026-08-19", title: "Rechnung RE-4470 · Vorschlag zurückgezogen", amount: 318.5, currency: "EUR", state: "open", bookingState: "reversed" },
-          { id: "b3", kind: "payment_out", date: "2026-08-18", title: "Abbuchung Stadtwerke · Rückfrage offen", amount: 412, currency: "EUR", state: "blocked", bookingState: "proposed" },
+          { id: "s1", kind: "document_received", date: "2026-08-30", title: "Rechnung RE-4480 · Kopierpapier", amount: 86.4, currency: "EUR", state: "proposed", bookingStage: "proposed" },
+          { id: "s2", kind: "document_received", date: "2026-08-29", title: "Rechnung RE-4479 · Druckerpatronen", amount: 142.8, currency: "EUR", state: "accepted", bookingStage: "accepted" },
+          { id: "s3", kind: "payment_out", date: "2026-08-28", title: "Zahlung an Stadtwerke Musterstadt", amount: 412, currency: "EUR", state: "accepted", bookingStage: "exported" },
+          { id: "s4", kind: "document_received", date: "2026-08-27", title: "Rechnung RE-4471 · Bürobedarf Meier GmbH", amount: 1249.9, currency: "EUR", state: "posted", bookingStage: "in_datev" },
+          { id: "s5", kind: "document_received", date: "2026-08-26", title: "Rechnung RE-4468 · Telekom Deutschland GmbH", amount: 59.95, currency: "EUR", state: "accepted", bookingStage: "not_in_datev" },
+          { id: "s6", kind: "document_received", date: "2026-08-25", title: "Rechnung RE-4465 · Kanzleibedarf Schulz", amount: 230, currency: "EUR", state: "accepted", bookingStage: "replaced_in_datev" },
+          { id: "s7", kind: "document_received", date: "2026-08-24", title: "Rechnung RE-4460 · Wartung Heizung", amount: 318.5, currency: "EUR", state: "open", bookingStage: "reversed" },
+          { id: "s8", kind: "document_received", date: "2026-08-23", title: "Rechnung RE-4459 · Fachliteratur", amount: 74.9, currency: "EUR", state: "proposed", bookingState: "proposed" },
+          { id: "s9", kind: "payment_in", date: "2026-08-22", title: "Eingang Musterbau GmbH", amount: 4200, currency: "EUR", state: "open" },
+          { id: "s10", kind: "payment_out", date: "2026-08-21", title: "Abbuchung Stadtwerke Musterstadt GmbH, Abschlag Strom und Gas August 2026 · Rückfrage zum Zählerstand offen", amount: 412, currency: "EUR", state: "blocked", bookingStage: "proposed" },
+          { id: "s11", kind: "document_received", date: "2026-08-20", title: "Rechnung 2026-0815 aus DATEV übernommen", amount: 2380, currency: "EUR", state: "posted", source: "datev", bookingStage: "in_datev" },
         ]}
       />
     </div>
@@ -306,8 +320,11 @@ export const InUse: Story = {
             : entry.expectation.id;
     return (
       <MasterDetail
+        // The narrow list of the case page next to its detail (0278).
+        detailWide
         list={
           <Card>
+            {/* The legend of the dots comes with the strand, under it (0278). */}
             <CardHead title="Verlauf" sub="6 Einträge · Musterbau GmbH 2026" />
             <div style={{ padding: "var(--space-4) var(--space-5)" }}>
               <CaseTimeline
@@ -335,10 +352,14 @@ function EntryDetail({ entry }: { entry: CaseTimelineEntry | null }) {
   if (entry.type === "event") {
     const e = entry.event;
     return (
-      <DetailPane title={e.title} sub={`${STATUS_REGISTRY.event_kind[e.kind]?.label ?? e.kind} · ${e.date}`}>
+      <DetailPane title={e.title} sub={`${STATUS_REGISTRY.event_kind[e.kind]?.label ?? e.kind} · ${formatTime(e.date, "date")}`}>
         <FieldList
           rows={[
             ["Zustand", <StatusBadge key="s" axis="event_booking" status={e.state} />],
+            // The single view keeps the word (L, owner 2026-12-06).
+            ...(e.bookingStage
+              ? [["Weg nach DATEV", <StatusBadge key="w" axis="journal_entry_datev_stage" status={e.bookingStage} />] as [string, ReactNode]]
+              : []),
             ["Betrag", <Amount key="a" value={e.amount} currency={e.currency} />],
             ["Datei", "RE-4471.pdf"],
             ["Zusammenfassung", "Schreibwaren und zwei Druckerpatronen, Steuersatz 19 %."],
@@ -363,7 +384,7 @@ function EntryDetail({ entry }: { entry: CaseTimelineEntry | null }) {
   }
   const x = entry.expectation;
   return (
-    <DetailPane title={x.counterpartyName ?? "Erwartung"} sub={`fällig am ${x.dueDate}`}>
+    <DetailPane title={x.counterpartyName ?? "Erwartung"} sub={`fällig am ${formatTime(x.dueDate, "date")}`}>
       <FieldList
         rows={[
           ["Art", x.kind === "document" ? "Beleg fehlt" : "Zahlung offen"],
@@ -428,7 +449,7 @@ export const SameDay: Story = {
 
 export const Edge: Story = {
   render: () => (
-    <div style={{ maxWidth: 620 }}>
+    <div style={{ maxWidth: 470 }}>
       <CaseTimeline
         today={TODAY}
         events={[
@@ -441,6 +462,30 @@ export const Edge: Story = {
             amount: 1249.9,
             currency: "EUR",
             state: "proposed",
+            bookingStage: "proposed",
+          },
+          {
+            id: "e-big",
+            kind: "payment_out",
+            date: "2026-08-30",
+            title: "Sammelüberweisung Lieferanten August an Musterbau GmbH und weitere",
+            amount: 123456.78,
+            currency: "EUR",
+            state: "accepted",
+            bookingStage: "not_in_datev",
+          },
+          {
+            id: "e-datev",
+            kind: "document_received",
+            date: "2026-08-29",
+            title: "Rechnung 2026-0815 aus DATEV übernommen",
+            amount: 2380,
+            // The share of this case in the whole (B-02); the whole is in the tooltip.
+            allocatedAmount: 793.33,
+            currency: "EUR",
+            state: "posted",
+            source: "datev",
+            bookingStage: "in_datev",
           },
           { id: "e-zero", kind: "adjustment", date: "2026-08-29", title: "Korrektur ohne Betrag", amount: 0, currency: "EUR", state: "open" },
           { id: "e-out", kind: "payment_out", date: "2026-08-28", title: "Zahlung an Stadtwerke Musterstadt", amount: 412, currency: "EUR", state: "posted" },

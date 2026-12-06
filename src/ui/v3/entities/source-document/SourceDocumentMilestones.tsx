@@ -4,7 +4,7 @@ import type { EntryDatevStage } from "@/ludwig/modules/entries/domain/entry";
 import type { Currency } from "@/ludwig/shared/money";
 
 import { StateIcon, type StateKind } from "../../patterns/Review";
-import { StatusBadge } from "../../patterns/StatusBadge";
+import { StatusBadge, StatusDotLegend } from "../../patterns/StatusBadge";
 import { formatCount } from "../../format";
 import { Amount } from "../../primitives/Amount";
 import { IbanCell } from "../../primitives/Cells";
@@ -216,22 +216,30 @@ function Facts({ m, accountHref }: { m: DocumentMilestone; accountHref?: ((n: st
       const shown = cut ? m.entries.slice(0, ENTRIES_MAX) : m.entries;
       const rest = m.entries.length - shown.length;
       return (
-        <ul className="v3ms__entries">
-          {shown.map((e) => (
-            <li key={e.key} className="v3ms__entry">
-              <JournalEntryCell lines={e.lines} currency={e.currency} {...(accountHref ? { accountHref } : {})} />
-              <span className="v3ms__line">
-                <Time value={e.date} format="date" size="sm" />
-                <StatusBadge axis="journal_entry_datev_stage" status={e.stage} info={false} />
-              </span>
-            </li>
-          ))}
-          {rest > 0 && m.moreHref ? (
-            <li>
-              <TextButton href={m.moreHref}>{rest === 1 ? "1 weitere Buchung" : `${rest} weitere Buchungen`}</TextButton>
-            </li>
-          ) : null}
-        </ul>
+        <>
+          <ul className="v3ms__entries">
+            {shown.map((e) => (
+              <li key={e.key} className="v3ms__entry">
+                <JournalEntryCell lines={e.lines} currency={e.currency} {...(accountHref ? { accountHref } : {})} />
+                <span className="v3ms__line">
+                  <Time value={e.date} format="date" size="sm" />
+                  <StatusBadge axis="journal_entry_datev_stage" status={e.stage} variant="dot" info={false} />
+                </span>
+              </li>
+            ))}
+            {rest > 0 && m.moreHref ? (
+              <li>
+                <TextButton href={m.moreHref}>{rest === 1 ? "1 weitere Buchung" : `${rest} weitere Buchungen`}</TextButton>
+              </li>
+            ) : null}
+          </ul>
+          {/* The dots of these entries, with their words — only the stages
+              shown, a list of three needs no scale of seven (0278). Outside the
+              list, so a screen reader counts entries, not the legend. */}
+          <StatusDotLegend
+            parts={[{ axis: "journal_entry_datev_stage", only: [...new Set(shown.map((e) => e.stage))] }]}
+          />
+        </>
       );
     }
     case "batch":

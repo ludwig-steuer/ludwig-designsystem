@@ -14,6 +14,18 @@ gebraucht wird, kommt bis zum nächsten Lauf hierher.
 
 Nichts.
 
+## Patch ohne Lauf, 2026-12-06 (App `27105f71b`, F1047 Commit A)
+
+Für 0278 (Buchungszustand als Punkt) ist nur eine Stelle von
+`src/ludwig/ui/status/status-registry.ts` aus dem lokalen App-Commit
+`27105f71b` (Merge `4c13cf6c2` auf `staging`) übernommen worden, kein voller
+Lauf: der Typ `StatusDotTone`, das Feld `StatusDescriptor.dot` und die beiden
+Achsen `journal_entry` und `journal_entry_datev_stage` ganz, die damit auch
+`not_in_datev` und `replaced_in_datev` (F603) bekommen. Grundlage ist der
+Owner-Wunsch F1047, denn ohne den Patch lässt sich der Punkt nicht bauen
+(Vorbild: Achse `duo_sync` am 2026-11-27). Der nächste volle Lauf bringt
+dieselben Zeilen und überschreibt den Patch ohne Unterschied.
+
 ## Erledigt mit dem Lauf vom 2026-10-29 (App `4fc2a63d`, E14)
 
 Owner-Ausnahme über llcto (2026-10-28: „Du bekommst Bescheid, sobald sie auf

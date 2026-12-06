@@ -24,11 +24,11 @@ import {
 } from "@/ludwig/modules/accounting-cases/domain";
 import type { TimelineEventVM } from "@/ludwig/modules/accounting-cases/domain";
 import type { Currency } from "@/ludwig/shared/money";
-import { resolveStatus } from "@/ludwig/ui/status/status-registry";
+import { AXIS_LABEL, resolveStatus } from "@/ludwig/ui/status/status-registry";
 import { calendarDay, formatAmount, formatTime } from "../../format";
 import { Amount } from "../../primitives/Amount";
 import { Badge } from "../../primitives/Badge";
-import { StatusBadge } from "../../patterns/StatusBadge";
+import { StatusBadge, StatusDotLegend } from "../../patterns/StatusBadge";
 import { Timeline, type TimelineItem } from "../../patterns/Timeline";
 import { STATUS_REGISTRY } from "@/ludwig/ui/status/status-registry";
 
@@ -43,7 +43,8 @@ import { STATUS_REGISTRY } from "@/ludwig/ui/status/status-registry";
  * They stay visible where they belong, in `ClarificationList` (0059).
  *
  * Today those three sources stand in three places and every card carries five
- * lines; here every entry is **one** line: day · kind · title · amount · state.
+ * lines; here every entry is **one** line, left-aligned (owner 2026-12-06,
+ * 0278): state dot · kind · title · amount, then the words the dot cannot say.
  * Everything else — file, summary, journal entry, answer — belongs into the
  * detail next to the strand.
  *
@@ -122,6 +123,12 @@ export interface CaseTimelineEvent {
    * have a strand of 240 lines.
    */
   bookingState?: string | null;
+  /**
+   * The same booking's way to DATEV — a value of axis
+   * `journal_entry_datev_stage` (`deriveEntryDatevStage` in the app, F1047).
+   * It carries the dot; `bookingState` only stands in where it is missing.
+   */
+  bookingStage?: string | null;
 }
 
 /** One row of `ludwig.client_accounting_case_clarification`. */
@@ -203,27 +210,24 @@ function periodLabel(period: string): string {
 }
 
 /**
- * The right-hand end of an entry: the amount in its own column, the badges
- * after it.
- *
- * Both columns are **reserved even when they are empty**. Otherwise the badges
- * of the rows without an amount begin where the numbers of the others end, and
- * a wider badge pushes the number of its own row to the left — measured before
- * this: ten amounts with their right edges spread over 86 px, and a badge at
- * x = 349 instead of 636 (acceptance of 0040, 2026-09-05).
- *
- * The widths are the widest case of the stock: „Keine Buchung nötig" measures
- * 132 px, the pair „Offen · Blockierend" 140 px with its gap. A wider one
- * pushes its own row and nothing else.
+ * The front of an entry: the state mark, then the kind icon. The mark's box
+ * stands in **every** entry, empty without a booking — otherwise the icons and
+ * titles of entries with and without a dot would start at two edges (0278).
+ * Amount and words follow the title (`rightPlacement="inline"`): the two
+ * reserved right-hand columns of 0040 are gone (owner 2026-12-06, named
+ * exception to V3).
  */
-function rightEnd(amount: ReactNode, badges: ReactNode) {
+function lead(mark: ReactNode, icon: ReactNode) {
   return (
     <>
-      <span className="v2ct__amt">{amount}</span>
-      <span className="v2ct__state">{badges}</span>
+      <span className="v2ct__mark">{mark}</span>
+      {icon}
     </>
   );
 }
+
+/** The words of the booking itself — the dot says them, the event need not. */
+const BOOKING_WORDS = new Set(["proposed", "accepted", "posted"]);
 
 /**
  * @when    The history of one accounting case: events, clarifications and open
@@ -288,12 +292,15 @@ export function CaseTimeline({
       at: e.dueDate,
       ...(outOfFocus(e.id) ? { dim: true } : {}),
       title: e.counterpartyName ? `${word}: ${e.counterpartyName}` : word,
-      icon: (
-        <KindIcon of={e.kind === "payment" ? BanknoteArrowDown : FileQuestionMark} label={word} />
+      icon: lead(
+        null,
+        <KindIcon of={e.kind === "payment" ? BanknoteArrowDown : FileQuestionMark} label={word} />,
       ),
-      right: rightEnd(
-        amountCell(e.amount, e.currency),
-        <StatusBadge axis="expectation_maturity" status={maturity} info={false} />,
+      right: (
+        <>
+          {amountCell(e.amount, e.currency)}
+          <StatusBadge axis="expectation_maturity" status={maturity} info={false} />
+        </>
       ),
     });
   }
@@ -313,31 +320,36 @@ export function CaseTimeline({
       at: calendarDay(c.raisedAt),
       ...(outOfFocus(c.id) ? { dim: true } : {}),
       title: c.title,
-      icon: <KindIcon of={MessageCircleQuestionMark} label={word} />,
-      right: rightEnd(
-        null,
+      icon: lead(null, <KindIcon of={MessageCircleQuestionMark} label={word} />),
+      right: (
         <>
           <StatusBadge axis="clarification" status={state} info={false} />
           {/* Blocking is a second axis, and only while the question is open. */}
           {state !== "answered" && c.severity === "required" ? (
             <StatusBadge axis="clarification_severity" status="required" info={false} />
           ) : null}
-        </>,
+        </>
       ),
     });
   }
 
   for (const ev of events) {
-    // **One state word per entry** (owner 2026-09-18). The two axes carry the
-    // same four words — `proposed` is „Vorschlag" in both — so an event with
-    // its booking said everything twice. The booking's badge stands only where
-    // it says something the event's does not: „Gebucht · Storniert", or a
-    // proposal under an event that is still blocked.
+    // The booking's state is the dot (owner 2026-12-06, 0278): its way to
+    // DATEV where the app gives it, else its status. The event's word stands
+    // only where it says what the dot does not — without a booking always
+    // („Buchung fehlt", „Keine Buchung nötig"), with one only past the
+    // booking's own words (`blocked`, `superseded`). One state word per entry
+    // stays the rule (owner 2026-09-18).
     const eventStatus = ev.superseded ? "superseded" : ev.state;
-    const bookingWord = ev.bookingState
-      ? resolveStatus("journal_entry", ev.bookingState).label
-      : null;
-    const showBooking = bookingWord !== null && bookingWord !== resolveStatus("event_booking", eventStatus).label;
+    const showEventWord = !(ev.bookingStage || ev.bookingState) || !BOOKING_WORDS.has(eventStatus);
+    // `stateNote` hangs on the event's word; where the dot takes its place,
+    // the dot's tooltip carries it, so nothing of it is lost.
+    const dotNote = showEventWord ? null : ev.stateNote;
+    const dot = ev.bookingStage ? (
+      <StatusBadge axis="journal_entry_datev_stage" status={ev.bookingStage} variant="dot" note={dotNote} info={false} />
+    ) : ev.bookingState ? (
+      <StatusBadge axis="journal_entry" status={ev.bookingState} variant="dot" note={dotNote} info={false} />
+    ) : null;
     // Axis first (`ereignis_art`, L-02), prop as override, raw value last — the
     // same order as in the strand below.
     const label =
@@ -367,55 +379,67 @@ export function CaseTimeline({
       at: ev.date,
       title: ev.title,
       ...(sub ? { sub } : {}),
-      icon: <KindIcon of={Glyph} label={label} />,
-      right: rightEnd(
-        amountCell(
-          shown,
-          ev.currency,
-          ev.kind === "payment_out",
-          partial ? `Anteil an ${formatAmount(Math.abs(ev.amount ?? 0), ev.currency)}` : undefined,
-        ),
-        /*
-          A superseded event is not worked on any more: it carries that state
-          instead of its booking state; the entry itself stays selectable.
-          `stateNote` („keine Buchung nötig, weil …") hangs on the badge as a
-          tooltip — in the line it would be a fifth column.
-        */
-        <span title={ev.stateNote ?? undefined}>
+      icon: lead(dot, <KindIcon of={Glyph} label={label} />),
+      right: (
+        <>
+          {amountCell(
+            shown,
+            ev.currency,
+            ev.kind === "payment_out",
+            partial ? `Anteil an ${formatAmount(Math.abs(ev.amount ?? 0), ev.currency)}` : undefined,
+          )}
           {/* The source **before** the state: „where does this come from"
               decides whether anything can be done with it at all. As a word,
-              not as a colour. */}
+              not as a colour — it is no state (V7). */}
           {ev.source === "datev" ? <Badge tone="neutral">DATEV</Badge> : null}
-          <StatusBadge axis="event_booking" status={eventStatus} info={false} />
-          {/* The booking is the second line of this event, not an entry of its
-              own — where it differs, it stands beside it as a second badge. */}
-          {showBooking ? (
-            <StatusBadge axis="journal_entry" status={ev.bookingState} info={false} />
+          {/* A superseded event is not worked on any more: it carries that
+              state; the entry itself stays selectable. `stateNote` (why no
+              booking is needed) hangs on the word as a tooltip. */}
+          {showEventWord ? (
+            <StatusBadge axis="event_booking" status={eventStatus} note={ev.stateNote} info={false} />
           ) : null}
-        </span>,
+        </>
       ),
       dim: ev.superseded || outOfFocus(ev.id),
     });
   }
 
+  // The legend of the dots hangs under the strand (owner 2026-12-06, 0278):
+  // the axes the dots come from, nothing when no entry has one.
+  const legendParts = [
+    ...(events.some((ev) => ev.bookingStage) ? [{ axis: "journal_entry_datev_stage" as const }] : []),
+    ...(events.some((ev) => !ev.bookingStage && ev.bookingState) ? [{ axis: "journal_entry" as const }] : []),
+  ];
+
   return (
-    <Timeline
-      entries={items}
-      loading={loading}
-      selectedId={selectedId}
-      emptyText="Noch nichts geschehen."
-      // Calendar days under day headings: a time column would stay empty, and
-      // the distance between two events says nothing in a case (owner 2026-09-18).
-      showTime={false}
-      gapDays={false}
-      onOpen={
-        onSelect
-          ? (id) => {
-              const entry = byId.get(id);
-              if (entry) onSelect(entry);
-            }
-          : undefined
-      }
-    />
+    <>
+      <Timeline
+        entries={items}
+        loading={loading}
+        selectedId={selectedId}
+        emptyText="Noch nichts geschehen."
+        rightPlacement="inline"
+        // Calendar days under day headings: a time column would stay empty, and
+        // the distance between two events says nothing in a case (owner 2026-09-18).
+        showTime={false}
+        gapDays={false}
+        onOpen={
+          onSelect
+            ? (id) => {
+                const entry = byId.get(id);
+                if (entry) onSelect(entry);
+              }
+            : undefined
+        }
+      />
+      {!loading && legendParts.length > 0 ? (
+        // Both axes in one strand (a booking without its way to DATEV): the
+        // lead word is the booking's, not „Weg nach DATEV".
+        <StatusDotLegend
+          parts={legendParts}
+          {...(legendParts.length > 1 ? { title: AXIS_LABEL.journal_entry } : {})}
+        />
+      ) : null}
+    </>
   );
 }

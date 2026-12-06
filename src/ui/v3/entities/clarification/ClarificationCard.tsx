@@ -28,7 +28,8 @@ import { ActionIcon, EntityIcon, type EntityKey } from "../../Icons";
 import { FactTable } from "../../patterns/FactTable";
 import type { ProvenanceSource } from "../../patterns/Provenance";
 import { StatusBadge } from "../../patterns/StatusBadge";
-import { resolveStatus } from "@/ludwig/ui/status/status-registry";
+import { StatusInfoButton } from "../../patterns/StatusInfoButton";
+import { resolveStatus, type StatusAxis } from "@/ludwig/ui/status/status-registry";
 import { ChoicePrompt, type ChoiceAnswer } from "../../patterns/ChoicePrompt";
 import { BankTransactionPurpose } from "../bank-transaction/BankTransactionPurpose";
 import { AUDIENCE_LABEL, RESOLVED_WORD, type ClarificationVM } from "./Clarification";
@@ -383,13 +384,33 @@ function Pick({
   return <span>{body}</span>;
 }
 
-function EvidenceTable({ cols, head, children }: { cols: string; head: string[]; children: React.ReactNode }) {
+/**
+ * `stateAxis`: the last column shows a state of this axis as a dot (0278) —
+ * its (i) in the head is where the dot's word is learned.
+ */
+function EvidenceTable({
+  cols,
+  head,
+  stateAxis,
+  children,
+}: {
+  cols: string;
+  head: string[];
+  stateAxis?: StatusAxis;
+  children: React.ReactNode;
+}) {
   return (
     <Table cols={cols} density="compact">
       <HeadRow>
         {head.map((h, i) => (
           <span key={h || i} className={h === "Betrag" ? "v2num" : undefined}>
             {h}
+            {stateAxis && i === head.length - 1 ? (
+              <>
+                {" "}
+                <StatusInfoButton axis={stateAxis} />
+              </>
+            ) : null}
           </span>
         ))}
       </HeadRow>
@@ -546,7 +567,11 @@ function Evidence({ e, select }: { e: ClarificationEvidence; select: Select }) {
         ) : null}
         {ents.length ? (
           <Disclosure summary="Buchungen" count={ents.length}>
-            <EvidenceTable cols="88px 72px 72px 112px 48px minmax(0, 1fr)" head={["Datum", "Soll", "Haben", "Betrag", "BU", "Stand"]}>
+            <EvidenceTable
+              cols="88px 72px 72px 112px 48px minmax(0, 1fr)"
+              head={["Datum", "Soll", "Haben", "Betrag", "BU", "Stand"]}
+              stateAxis="journal_entry"
+            >
               {ents.map((x) => (
                 <Row key={x.id}>
                   <Pick kind="entry" row={x} select={select}>
@@ -558,7 +583,7 @@ function Evidence({ e, select }: { e: ClarificationEvidence; select: Select }) {
                     <AmountCell value={x.amount} currency={x.currency} />
                   </span>
                   <span className="v2mono">{x.taxKey ?? ""}</span>
-                  <span>{x.state ? <StatusBadge axis="journal_entry" status={x.state} info={false} /> : null}</span>
+                  <span>{x.state ? <StatusBadge axis="journal_entry" status={x.state} variant="dot" info={false} /> : null}</span>
                 </Row>
               ))}
             </EvidenceTable>

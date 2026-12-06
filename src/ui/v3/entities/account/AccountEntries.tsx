@@ -9,7 +9,7 @@ import { EmptyState } from "../../primitives/EmptyState";
 import { HeadRow, Row, Table, EmptyRow } from "../../primitives/Table";
 import { Time } from "../../primitives/Time";
 import { EntityIcon } from "../../Icons";
-import { StatusBadge } from "../../patterns/StatusBadge";
+import { StatusBadge, StatusDotLegend } from "../../patterns/StatusBadge";
 import { StatusInfoButton, StatusLegendButton } from "../../patterns/StatusInfoButton";
 import { columnsMinWidth, type ColumnDef } from "../../patterns/DataTable";
 import { Link } from "../../primitives/Link";
@@ -284,11 +284,11 @@ export function accountEntryColumns({
       // the client's own batch (hint ll-dev 2026-09-29).
       cell: (e) =>
         e.origin === "exported" ? (
-          <StatusBadge axis="journal_entry_datev_stage" status="exported" info={false} />
+          <StatusBadge axis="journal_entry_datev_stage" status="exported" variant="dot" info={false} />
         ) : e.entryOrigin === "client_import" ? (
           <StatusBadge axis="journal_entry_origin" status="client_import" info={false} />
         ) : e.status ? (
-          <StatusBadge axis="journal_entry" status={e.status} info={false} />
+          <StatusBadge axis="journal_entry" status={e.status} variant="dot" info={false} />
         ) : (
           <span className="v2muted">—</span>
         ),
@@ -337,7 +337,7 @@ export function accountEntryColumns({
           {!showStatus && e.origin === "exported" ? (
             <>
               {" "}
-              <StatusBadge axis="journal_entry_datev_stage" status="exported" info={false} />
+              <StatusBadge axis="journal_entry_datev_stage" status="exported" variant="dot" info={false} />
             </>
           ) : null}
           {e.counterparty ? <span className="v2sub v2ae__who">{e.counterparty}</span> : null}
@@ -562,6 +562,11 @@ export function AccountEntryList({
           </Row>
         ) : null}
       </Table>
+      {/* Without a state column the dot rides in the text line and has no
+          head to explain it — the legend stands under the table (0278). */}
+      {!loading && !error && !columns.some((c) => c.key === "status") && entries.some((e) => e.origin === "exported") ? (
+        <StatusDotLegend parts={[{ axis: "journal_entry_datev_stage", only: ["exported"] }]} />
+      ) : null}
       {!loading && !error && entries.length > 0 && stock > entries.length ? (
         <div className="v2ae__more">
           {more}

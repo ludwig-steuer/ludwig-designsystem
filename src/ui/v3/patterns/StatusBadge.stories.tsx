@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { Popover } from "../primitives/Popover";
 import { AXIS_LABEL } from "./entity-icons";
-import { StatusBadge } from "./StatusBadge";
-import { STATUS_REGISTRY, axisLegend, type StatusAxis } from "@/ludwig/ui/status/status-registry";
+import { StatusBadge, StatusDotLegend } from "./StatusBadge";
+import { STATUS_REGISTRY, axisLegend, resolveStatus, type StatusAxis } from "@/ludwig/ui/status/status-registry";
 
 const meta: Meta<typeof StatusBadge> = {
   title: "v3/Patterns/Prüfen/StatusBadge",
@@ -53,6 +53,64 @@ export const CoreAxes: Story = {
       <AxisBlock axis="document_status" />
       <AxisBlock axis="accounting_case" />
       <AxisBlock axis="journal_entry" />
+    </div>
+  ),
+};
+
+const DOT_AXES = ["journal_entry", "journal_entry_datev_stage"] as const satisfies readonly StatusAxis[];
+/** The three grounds a row has: plain, hover, selected. */
+const ROW_GROUNDS = ["var(--color-bg)", "var(--color-bg-soft)", "var(--color-accent-50)"];
+
+/**
+ * `variant="dot"` (0278): every value of the two booking axes as its dot — a
+ * form per tone, colour never alone — on the three grounds of a row, the word
+ * underneath only as this story's caption. Below: the fallback (an axis
+ * without `dot`, an unknown value: the word) and one dot with its (i), whose
+ * legend shows the dots.
+ */
+export const Dot: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--space-4)" }}>
+      {ROW_GROUNDS.map((ground) => (
+        <div key={ground} style={{ background: ground, padding: "var(--space-3)", display: "grid", gap: "var(--space-3)" }}>
+          {DOT_AXES.map((axis) => (
+            <div key={axis} style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-4)" }}>
+              {Object.keys(STATUS_REGISTRY[axis]).map((value) => (
+                <figure key={value} style={{ margin: 0, display: "grid", justifyItems: "start", gap: 4, width: 128 }}>
+                  <StatusBadge axis={axis} status={value} variant="dot" info={false} />
+                  <figcaption style={{ fontSize: "var(--fs-ui-xs)", color: "var(--color-text-muted)" }}>
+                    {resolveStatus(axis, value).label}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          ))}
+        </div>
+      ))}
+      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)" }}>
+        <StatusBadge axis="mirror_match" status={Object.keys(STATUS_REGISTRY.mirror_match)[0]} variant="dot" info={false} />
+        <StatusBadge axis="journal_entry" status="unknown_value" variant="dot" info={false} />
+        <StatusBadge axis="journal_entry_datev_stage" status="not_in_datev" variant="dot" />
+      </div>
+    </div>
+  ),
+};
+
+/**
+ * `StatusDotLegend` (0278, owner 2026-12-06): the line under a list where the
+ * dots are looked up. One axis; two axes whose words merge per tone; an axis
+ * without dots (nothing renders); and the same legend in a 320 px column,
+ * where it wraps item by item, never inside one.
+ */
+export const DotLegend: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--space-6)" }}>
+      <StatusDotLegend parts={[{ axis: "journal_entry_datev_stage" }]} />
+      <StatusDotLegend title="Buchung" parts={[{ axis: "journal_entry_datev_stage" }, { axis: "journal_entry" }]} />
+      <StatusDotLegend parts={[{ axis: "mirror_match" }]} />
+      <div style={{ maxWidth: 320 }}>
+        <StatusDotLegend parts={[{ axis: "journal_entry_datev_stage" }]} />
+      </div>
     </div>
   ),
 };

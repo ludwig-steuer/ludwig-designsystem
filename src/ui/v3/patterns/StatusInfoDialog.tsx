@@ -7,7 +7,7 @@ import { Disclosure } from "../primitives/Disclosure";
 import { Segmented } from "../primitives/Nav";
 import { AXIS_LABEL, AXIS_SOURCE } from "./entity-icons";
 import { StateMachine, machineForAxis } from "./StateMachine";
-import { axisLegend, type StatusAxis } from "@/ludwig/ui/status/status-registry";
+import { axisLegend, resolveStatus, type StatusAxis } from "@/ludwig/ui/status/status-registry";
 
 interface StatusInfoDialogProps {
   axis: StatusAxis;
@@ -79,7 +79,8 @@ export function StatusInfoDialog({ axis, current, open, onClose }: StatusInfoDia
               const active = current != null && it.value === current;
               return (
                 <div key={it.value} className={`v3stlegend__row${active ? " is-active" : ""}`}>
-                  <div>
+                  <div className="v3stlegend__state">
+                    <LegendDot axis={axis} value={it.value} />
                     <Badge tone={it.kind}>{it.label}</Badge>
                   </div>
                   <div className="v3stlegend__text">
@@ -108,4 +109,17 @@ export function StatusInfoDialog({ axis, current, open, onClose }: StatusInfoDia
       </div>
     </Dialog>
   );
+}
+
+/**
+ * The dot of a value in a legend row, where the registry gives it one (0278):
+ * the legend is where a reader learns what a dot in a row means. Decorative
+ * here — the word stands right next to it.
+ *
+ * @when    A legend row of a status axis — the dialog's and `StatusLegendButton`'s.
+ * @instead A state in a row → `StatusBadge variant="dot"`, which carries the word.
+ */
+export function LegendDot({ axis, value }: { axis: StatusAxis; value: string }) {
+  const dot = resolveStatus(axis, value).dot;
+  return dot ? <span className={`v3sdot v3sdot--${dot}`} aria-hidden="true" /> : null;
 }

@@ -277,6 +277,9 @@
    fixed — that is what marks it, at any size. */
 .v2link {
   background: none; border: none; padding: 0;
+  /* A wrapped link-button starts at the left like its text (V3) — the button
+     default would centre it (acceptance 0278: strand titles at 390 px). */
+  text-align: start;
   font-family: inherit; font-size: inherit; font-weight: 600;
   color: var(--color-accent-700); cursor: pointer; text-decoration: none;
 }
@@ -2437,6 +2440,51 @@ a.ki__src:hover { text-decoration: underline; color: var(--color-accent-700); }
    `.s3wk__detail` (ProposalFoldout) and `.s3bar*` stay — the app still uses them. */
 .s3wk__light { text-align: center; font-size: var(--fs-ui); line-height: 1; }
 
+/* --- State dot (0278) -------------------------------------------------------
+   A booking state in a list or row without its word — named exception to V7,
+   owner 2026-12-06 (F1047): the word is in the tooltip, the aria-label, the
+   legend at the head and the single view. Colour is never alone: every tone
+   has its own form (WCAG 1.4.1) — ring · dot · dot in a ring · diamond ·
+   slashed ring. The 16 px box keeps the tooltip reachable; the mark sits in
+   it, 1.5 px lines like Lucide. No glyph, no gradient. */
+.v3sdot {
+  position: relative; display: inline-block; flex: none;
+  width: var(--space-4); height: var(--space-4); vertical-align: middle;
+}
+.v3sdot::before, .v3sdot::after { content: ""; position: absolute; box-sizing: border-box; }
+.v3sdot::before { inset: 4px; border-radius: var(--radius-pill); }
+.v3sdot--info           { color: var(--color-accent-700); }     /* `--color-accent-700` 5.45:1 on white */
+.v3sdot--success        { color: var(--color-success); }        /* `--color-success` 5.07:1 on white */
+.v3sdot--success_strong { color: var(--color-success-strong); } /* `--color-success-strong` 8.02:1 on white */
+.v3sdot--danger         { color: var(--color-danger); }         /* `--color-danger` 6.06:1 on white */
+.v3sdot--neutral        { color: var(--color-text-subtle); }    /* `--color-text-subtle` 4.88:1 on white */
+/* Ring — not fixed yet (proposal). */
+.v3sdot--info::before { border: 1.5px solid currentColor; }
+/* Dot — fixed (released, handed over). */
+.v3sdot--success::before { background: currentColor; }
+/* Dot in a ring — fixed and confirmed by DATEV. */
+.v3sdot--success_strong::before { inset: 3px; border: 1.5px solid currentColor; }
+.v3sdot--success_strong::after { inset: 6px; border-radius: var(--radius-pill); background: currentColor; }
+/* Diamond — out of line, act (missing in DATEV). */
+.v3sdot--danger::before { inset: 4.5px; border-radius: 1px; background: currentColor; transform: rotate(45deg); }
+/* Slashed ring — no longer valid (withdrawn, reversed, replaced), as `CircleSlash`. */
+.v3sdot--neutral::before { border: 1.5px solid currentColor; }
+.v3sdot--neutral::after { left: 7.25px; top: 3px; width: 1.5px; height: 10px; background: currentColor; transform: rotate(45deg); }
+
+/* The dot legend under a list (owner 2026-12-06, 0278): one quiet line, some
+   distance above it, where the dots of the rows are looked up. */
+.v3sdotlegend {
+  display: flex; flex-wrap: wrap; align-items: center;
+  column-gap: var(--space-4); row-gap: var(--space-1);
+  margin-top: var(--space-4);
+  font-size: var(--fs-ui-sm); line-height: var(--lh-ui-sm); color: var(--color-text-muted);
+}
+.v3sdotlegend__title { font-weight: 600; }
+/* In a grid the parent's gap adds to the margin: keep the distance at 16. */
+.v2ae > .v3sdotlegend { margin-top: var(--space-2); }
+.v3ms__facts > .v3sdotlegend { margin-top: var(--space-3); }
+.v3sdotlegend__item { display: inline-flex; align-items: center; gap: var(--space-1); }
+
 /* ---------------------------------------------------------------- Plakette */
 /* Dot colour per tone — replaces the v1 badge's hex map `KIND_DOT_COLOR`:
    colour belongs in CSS, not the component (V13, A5). */
@@ -2883,10 +2931,13 @@ button.v2ibtn[aria-disabled="true"] > * { opacity: 0.5; }
    outside the click target (0040), and as **one** group at the right edge, so
    a row without an amount does not put its badge right after the title. */
 .v2tl__right { margin-left: auto; display: flex; align-items: center; gap: var(--space-3); }
-/* The case history's amount column (0040): taken even without an amount —
-   otherwise badges of rows without one would start where the others' numbers end. */
-.v2ct__amt { min-width: 96px; display: inline-flex; justify-content: flex-end; }
-.v2ct__state { min-width: 140px; display: inline-flex; align-items: center; gap: var(--space-2); }
+/* `rightPlacement="inline"`: the slot follows the title (the case strand,
+   named exception to V3, owner 2026-12-06, 0278). The two reserved right-hand
+   columns of 0040 (96 px amount, 140 px state) are gone with it. */
+.v2tl--inline .v2tl__right { margin-left: 0; }
+/* The case strand's state mark: a box in every entry, empty without a
+   booking, so every icon and every title starts at one edge (0278). */
+.v2ct__mark { display: inline-flex; flex: none; width: var(--space-4); height: var(--space-4); }
 .v2tl__detail { margin-top: 2px; color: var(--color-text-muted); font-size: var(--fs-ui-sm); }
 
 /* --- Notes on a record (0158) ----------------------------------------------
@@ -2972,6 +3023,20 @@ button.v2ibtn[aria-disabled="true"] > * { opacity: 0.5; }
 }
 .v2tl--notime .v2tl__gap { margin-left: 0; }
 .v2tl__head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+/* Icon and state sign in a lead column; title, second line and details in the
+   text column, all at one edge (owner 2026-12-06, 0278). The lead is one text
+   line high and sits on the title's **first** line — a wrapped title must not
+   pull the dot between its two lines (measured: lead and title centre within
+   0.5 px, with and without `onOpen`). */
+.v2tl__body.has-lead {
+  display: grid; grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-2); align-items: start;
+}
+.v2tl__body.has-lead > :not(.v2tl__lead) { grid-column: 2; }
+.v2tl__lead {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-height: calc(var(--fs-ui) * var(--lh-ui));
+}
 .v2tl__empty { padding: var(--space-4) 0; }
 
 /* --- Statement excerpt and booking mark (0193) ------------------------------ */
@@ -5186,6 +5251,10 @@ a.v3bbr__val:hover { text-decoration-color: currentColor; }
 .v3stlegend__row + .v3stlegend__row { border-top: 1px solid var(--color-border-subtle); }
 .v3stlegend__row.is-active { background: var(--color-bg-soft); outline: 1px solid var(--color-border); }
 .v3stlegend__text { font-size: var(--fs-ui-sm); line-height: var(--lh-ui-sm); }
+/* A value that shows as a dot in rows carries its dot here too — the legend
+   is where the dot is learned (0278). The badge keeps the row's baseline. */
+.v3stlegend__state { display: inline-flex; align-items: baseline; gap: var(--space-2); }
+.v3stlegend__state .v3sdot { align-self: center; }
 .v3stlegend__muted { color: var(--color-text-muted); }
 .v3stlegend__tech { margin-top: 2px; font-size: var(--fs-ui-xs); color: var(--color-text-muted); }
 .v3stlegend__tech code { font-family: var(--font-mono); }

@@ -79,7 +79,21 @@ export const NotStarted: Story = {
 /** Part reached, part ahead: assigned and booked, batch and export still to come. */
 export const Mixed: Story = {
   args: {
-    milestones: [CASE, { kind: "entries", at: "2026-09-24", entries: [{ ...MAGURA_ENTRY, stage: "proposed" }] }],
+    // Every stage a row of this list can show as a dot (0278). `not_in_datev`
+    // waits for the mirror's `EntryDatevStage`, which predates F603.
+    milestones: [
+      CASE,
+      {
+        kind: "entries",
+        at: "2026-09-24",
+        entries: [
+          { ...MAGURA_ENTRY, stage: "proposed" },
+          { ...MAGURA_ENTRY, key: "je-2", stage: "accepted" },
+          { ...MAGURA_ENTRY, key: "je-3", stage: "exported" },
+          { ...MAGURA_ENTRY, key: "je-4", stage: "in_datev" },
+        ],
+      },
+    ],
     upcoming: [{ key: "batch", label: "Stapel zuordnen" }, ...AHEAD_EXPORT],
     href: "#tab=history",
     accountHref,

@@ -44,6 +44,7 @@ Wenn unsicher, dort nachsehen — diese Datei ist der schnelle Index.
 | `--color-bg-sunken` | `#ECEFF3` | Tabellen-Trenner, Skeleton |
 | `--color-border` | `#DDE2E8` | 1 px Standard-Border |
 | `--color-success` | `#3F7A5A` | bestätigend (`Buchung gespeichert`) |
+| `--color-success-strong` | `#265A40` | nur der Punkt „in DATEV bestätigt“ (0278, benannte Ausnahme zu A7) |
 | `--color-warning` | `#B07B2C` | sparsam (`Beleg unvollständig`) |
 | `--color-danger` | `#A8403C` | Fehler, Destruktive Aktionen |
 

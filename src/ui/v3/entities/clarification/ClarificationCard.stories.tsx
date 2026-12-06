@@ -74,6 +74,7 @@ const EVIDENCE: ClarificationDetailVM["evidence"] = {
   entries: [
     { id: "je-1", date: "2026-08-21", debit: "4670", credit: "70021", amount: 240.4, currency: "EUR", taxKey: "9", state: "proposed" },
     { id: "je-2", date: "2026-07-18", debit: "4650", credit: "70021", amount: 118.2, currency: "EUR", taxKey: "9", state: "posted" },
+    { id: "je-3", date: "2026-06-30", debit: "4650", credit: "70021", amount: 86.5, currency: "EUR", taxKey: "9", state: "accepted" },
   ],
   other: [{ kind: "clarification", id: "cl-7", label: "Rückfrage vom 12.07.2026: Bewirtung mit Übernachtung" }],
 };

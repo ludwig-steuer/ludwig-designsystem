@@ -121,6 +121,9 @@ export const Stages: Story = {
           datevMirrorEntryId: "dm-1",
         }),
         entry({ entryId: "s5", status: "reversed" }),
+        // F603: the mirror's `deriveEntryDatevStage` predates `not_in_datev`,
+        // so the row carries the stage the app derives (0278).
+        { ...entry({ entryId: "s6", status: "accepted", exportedAt: "2026-09-01T08:00:00Z" }), state: "not_in_datev" },
       ]}
     />
   ),

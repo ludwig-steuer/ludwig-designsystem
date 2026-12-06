@@ -615,6 +615,19 @@ normalerweise „im Fluss der Seite" und als zweite Möglichkeit der **Drawer**.
 | `<Entity>Picker` | — | Auswahl | Konto, Kreditor, Steuerschlüssel |
 | Status-Chip | — | Zustand | **immer** über `StatusBadge` + Registry, nie lokal |
 
+**Zustand einer Buchung als Punkt (Owner 2026-12-06, F1047, 0278):** In Listen
+und Zeilen (S, XS) steht der Zustand einer Buchung als Punkt ohne Wort,
+`StatusBadge variant="dot"`: in `CaseTimeline`, in der Zustandsspalte von
+`journalEntryColumns` (Ludwig-Seite), in `AccountEntries`, in der
+Buchungstabelle von `ClarificationCard` und in `SourceDocumentMilestones`.
+Wo eine einzelne Buchung steht (M, L, XL: `JournalEntryGrid`, `BookingReview`,
+`JournalEntryFacts`, `JournalEntryEditor`), bleibt das Wort. Den Ton bestimmt
+`dot` der Registry, nie `kind`. Hat ein Wert keinen `dot`, steht das Wort.
+Nachschlagen ohne etwas zu öffnen: `StatusDotLegend` als ruhige Zeile unter
+der Liste, überall, wo ein Punkt keinen Spaltenkopf mit (i) hat (Strang,
+Textzeile des Kontoblatts, Meilensteine). Unter Tabellen mit (i) am Kopf setzt
+sie nur der Aufrufer (Owner 2026-12-06, 0278 Nachtrag 1 und 2).
+
 **Wann ein Drawer sinnvoll ist:** wenn die Frage nach einer Entität mitten in
 der Arbeit an einer anderen auftaucht („wie sah der Beleg noch mal aus?") und
 die Antwort ohne Seitenwechsel passt — der Kontext dahinter bleibt sichtbar.

@@ -183,6 +183,9 @@ export type EntityType = "document_status" | "accounting_case" | "journal_entry"
  */
 export type StatusKind = "info" | "success" | "warning" | "danger" | "neutral";
 
+/** Ton des Punkts, der einen Zustand in Listen und Zeilen ohne Wort zeigt (F1047). */
+export type StatusDotTone = "info" | "success" | "success_strong" | "danger" | "neutral";
+
 export interface StatusDescriptor {
   /** Anzeigetext. Deutsch, knapp, ohne Satzzeichen. */
   label: string;
@@ -193,6 +196,11 @@ export interface StatusDescriptor {
    * das und was folgt daraus", nicht „wie heißt die Spalte".
    */
   description?: string;
+  /**
+   * Ton des Punkts, der den Zustand in Listen und Zeilen ohne Wort zeigt (F1047, Owner 2026-12-06). Nur an Achsen, die
+   * als Punkt erscheinen; `success_strong` ist das Dunkelgrün für ‚in DATEV‘, eine benannte Ausnahme von A7.
+   */
+  dot?: StatusDotTone;
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -1177,10 +1185,10 @@ const EVENT_KIND: Record<string, StatusDescriptor> = {
  * `origin` (woher kam die Zeile) — eigene Achsen an derselben Tabelle.
  */
 const JOURNAL_ENTRY_STATUS: Record<string, StatusDescriptor> = {
-  proposed: { label: "Vorschlag", kind: "info", description: "Buchungsvorschlag von Ludwig — wartet auf Freigabe, geht so noch nicht nach DATEV." },
-  accepted: { label: "Freigegeben", kind: "success", description: "Vom Reviewer freigegeben und bereit für den DATEV-Export." },
-  posted: { label: "Gebucht", kind: "success", description: "In DATEV festgeschrieben — nur noch stornierbar, nicht mehr änderbar." },
-  reversed: { label: "Zurückgezogen", kind: "neutral", description: "Gilt nicht mehr. Meist hat Ludwig den Vorschlag zurückgezogen oder die Kanzlei ihn abgelehnt; seltener wurde eine freigegebene Buchung vor der Festschreibung storniert." },
+  proposed: { label: "Vorschlag", kind: "info", dot: "info", description: "Buchungsvorschlag von Ludwig — wartet auf Freigabe, geht so noch nicht nach DATEV." },
+  accepted: { label: "Freigegeben", kind: "success", dot: "success", description: "Vom Reviewer freigegeben und bereit für den DATEV-Export." },
+  posted: { label: "Gebucht", kind: "success", dot: "success_strong", description: "In DATEV festgeschrieben — nur noch stornierbar, nicht mehr änderbar." },
+  reversed: { label: "Zurückgezogen", kind: "neutral", dot: "neutral", description: "Gilt nicht mehr. Meist hat Ludwig den Vorschlag zurückgezogen oder die Kanzlei ihn abgelehnt; seltener wurde eine freigegebene Buchung vor der Festschreibung storniert." },
 };
 
 /**
@@ -1197,13 +1205,20 @@ const JOURNAL_ENTRY_STATUS: Record<string, StatusDescriptor> = {
  *    (Spiegel-Kante, `entryMirroredSql`) ist der Beweis — deshalb zwei Stufen.
  *  - `posted` (Status-Achse) zählt als `in_datev`: der Wert entsteht heute
  *    nur über den DATEV-Import und heißt „ist in DATEV bereits Ist".
+ *  - F603: `not_in_datev` — übergeben, ohne Spiegel-Treffer, und der Spiegel
+ *    deckt Tag und Übergabe ab (`ludwig.mirror_supersedes_line`, Abdeckungsdatum
+ *    F600, `datev.md` R3). Davor bleibt der Satz `exported` (unterwegs).
+ *    `replaced_in_datev` — die Kanzlei hat ihn als „in DATEV ersetzt" markiert
+ *    (`datev_replaced_at`); der Status bleibt, kein Storno.
  */
 const JOURNAL_ENTRY_DATEV_STAGE: Record<string, StatusDescriptor> = {
-  proposed: { label: "Vorschlag", kind: "info", description: "Buchungsvorschlag — wartet auf Freigabe durch die Kanzlei." },
-  accepted: { label: "Freigegeben", kind: "success", description: "Von der Kanzlei freigegeben — steht für den nächsten DATEV-Export bereit." },
-  exported: { label: "Exportiert", kind: "info", description: "An DATEV übergeben, aber dort noch nicht wiedergefunden. Export ist eine Behauptung — bestätigt ist die Buchung erst mit dem Abgleich." },
-  in_datev: { label: "In DATEV bestätigt", kind: "success", description: "Im DATEV-Bestand wiedergefunden (Rückspiegelung) — der finale Zustand." },
-  reversed: { label: "Storniert", kind: "neutral", description: "Durch eine Storno-Buchung aufgehoben." },
+  proposed: { label: "Vorschlag", kind: "info", dot: "info", description: "Buchungsvorschlag — wartet auf Freigabe durch die Kanzlei." },
+  accepted: { label: "Freigegeben", kind: "success", dot: "success", description: "Von der Kanzlei freigegeben — steht für den nächsten DATEV-Export bereit." },
+  exported: { label: "Exportiert", kind: "info", dot: "success", description: "An DATEV übergeben, aber dort noch nicht wiedergefunden. Export ist eine Behauptung — bestätigt ist die Buchung erst mit dem Abgleich." },
+  not_in_datev: { label: "In DATEV nicht wiedergefunden", kind: "danger", dot: "danger", description: "An DATEV übergeben, aber im Spiegel nicht wiedergefunden, obwohl er diesen Tag abdeckt und nach der Übergabe abgerufen wurde. Die Kanzlei prüft: in DATEV nachbuchen oder als ‚in DATEV ersetzt‘ markieren." },
+  in_datev: { label: "In DATEV bestätigt", kind: "success", dot: "success_strong", description: "Im DATEV-Bestand wiedergefunden (Rückspiegelung) — der finale Zustand." },
+  replaced_in_datev: { label: "In DATEV ersetzt", kind: "neutral", dot: "neutral", description: "Die Kanzlei hat bestätigt, dass DATEV den Vorgang anders gebucht hat. Zählt nicht mehr; der Grund steht am Satz." },
+  reversed: { label: "Storniert", kind: "neutral", dot: "neutral", description: "Durch eine Storno-Buchung aufgehoben." },
 };
 
 /**

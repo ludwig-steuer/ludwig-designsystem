@@ -369,8 +369,14 @@ export function journalEntryColumns(options: JournalEntryColumnOptions = {}): Co
       header: source === "ludwig" ? "Weg nach DATEV" : "DATEV-Abgleich",
       // The (i) belongs to the head, not to every row (Z4, 0029 M3).
       headerAside: <StatusInfoButton axis={axis} />,
-      width: variant === "compact" ? "120px" : "140px",
-      cell: (e) => <StatusBadge axis={axis} status={e.state} info={false} showIcon={variant !== "compact"} />,
+      // Ludwig's side shows a dot (0278), so the head bounds the column in both
+      // variants: „Weg nach DATEV" with its (i) measures 132.9 px (story
+      // JournalEntryRow/Columns, 2026-12-06); at 120 it wrapped onto two lines
+      // (JournalEntryList/Compact). The DATEV side keeps its words and widths.
+      width: source === "ludwig" ? "136px" : variant === "compact" ? "120px" : "140px",
+      // A dot in the row where the axis carries one (0278): `mirror_match`
+      // has none, so the DATEV side keeps its words.
+      cell: (e) => <StatusBadge axis={axis} status={e.state} variant="dot" info={false} showIcon={variant !== "compact"} />,
     },
     origin: {
       key: "origin",

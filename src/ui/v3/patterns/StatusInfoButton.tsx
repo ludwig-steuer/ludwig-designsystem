@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 
 import { ActionIcon } from "../Icons";
 import { AXIS_LABEL } from "./entity-icons";
-import { StatusInfoDialog } from "./StatusInfoDialog";
+import { LegendDot, StatusInfoDialog } from "./StatusInfoDialog";
 import { axisLegend, type StatusAxis } from "@/ludwig/ui/status/status-registry";
 import { Badge } from "../primitives/Badge";
 import { Dialog } from "../primitives/Dialog";
@@ -99,7 +99,8 @@ export function StatusLegendButton({ title, parts }: { title: string; parts: rea
         <div className="v3stlegend">
           {items.map((it) => (
             <div key={`${it.axis}:${it.value}`} className="v3stlegend__row">
-              <div>
+              <div className="v3stlegend__state">
+                <LegendDot axis={it.axis} value={it.value} />
                 <Badge tone={it.kind}>{it.label}</Badge>
               </div>
               <div className="v3stlegend__text">

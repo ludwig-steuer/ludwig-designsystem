@@ -359,3 +359,45 @@ export const IconsAndDimmed: Story = {
     </div>
   ),
 };
+
+const PLACED: TimelineItem[] = [
+  {
+    id: "p1",
+    at: "2026-08-31T14:02:00Z",
+    kind: "Buchungsvorschlag",
+    actor: "Ludwig",
+    icon: <EntityIcon entity="journal-entry" size={14} />,
+    title: "6815 an 70021 vorgeschlagen",
+    right: <AmountCell value={1249.9} />,
+  },
+  {
+    id: "p2",
+    at: "2026-08-26T07:40:00Z",
+    kind: "Beleg",
+    actor: "Mandant",
+    icon: <EntityIcon entity="source-document" size={14} />,
+    title: "RE-4471 im Posteingang angekommen, Bürobedarf Meier GmbH",
+    right: <AmountCell value={-412} />,
+  },
+];
+
+/**
+ * `rightPlacement` (0278): `"edge"` keeps the right-hand slot at the edge
+ * (V3); `"inline"` sets it right behind the title — the case strand, a named
+ * exception to V3. In both, the second line begins at the title's edge, not
+ * under the icon.
+ */
+export const RightPlacement: Story = {
+  render: () => (
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-6)", maxWidth: 980 }}>
+      <div>
+        <div className="lw-overline">edge</div>
+        <Timeline entries={PLACED} showTime={false} />
+      </div>
+      <div>
+        <div className="lw-overline">inline</div>
+        <Timeline entries={PLACED} showTime={false} rightPlacement="inline" />
+      </div>
+    </div>
+  ),
+};

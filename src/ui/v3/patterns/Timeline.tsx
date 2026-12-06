@@ -87,6 +87,7 @@ export function Timeline({
   loading,
   onOpen,
   selectedId,
+  rightPlacement = "edge",
 }: {
   /** Unsorted is fine — the component sorts by `at`. */
   entries: TimelineItem[];
@@ -120,6 +121,12 @@ export function Timeline({
   onOpen?: (id: string) => void;
   /** The entry that is open next to the strand — marked, `aria-current`. */
   selectedId?: string | null;
+  /**
+   * Where `item.right` stands: at the right edge (default, V3), or right
+   * behind the title — the case strand, a named exception to V3 (owner
+   * 2026-12-06, 0278). Inline it wraps at the title's edge, never under the icon.
+   */
+  rightPlacement?: "edge" | "inline";
 }) {
   if (loading) return <Skeleton lines={4} label="Verlauf wird geladen …" />;
   if (entries.length === 0) {
@@ -172,7 +179,11 @@ export function Timeline({
     );
   }
 
-  return <div className={`v2tl${showTime ? "" : " v2tl--notime"}`}>{rows}</div>;
+  return (
+    <div className={`v2tl${showTime ? "" : " v2tl--notime"}${rightPlacement === "inline" ? " v2tl--inline" : ""}`}>
+      {rows}
+    </div>
+  );
 }
 
 function Entry({
@@ -231,12 +242,20 @@ function Entry({
             : `${showDate ? `${formatTime(item.at, "date")} ` : ""}${formatTime(item.at, "time")}`}
         </time>
       ) : null}
-      <div>
+      {/* Icon and state sign stand in a lead column of their own, so the title,
+          the second line and „Einzelheiten" begin at one edge (owner
+          2026-12-06, 0278) — before, the second line began under the icon. */}
+      <div className={`v2tl__body${item.icon || item.state ? " has-lead" : ""}`}>
+        {item.icon || item.state ? (
+          <span className="v2tl__lead">
+            {item.icon}
+            {item.state ? <StateIcon state={item.state} /> : null}
+          </span>
+        ) : null}
         <div className="v2tl__head">
-          {item.icon}
-          {item.state ? <StateIcon state={item.state} /> : null}
           {onOpen ? <TextButton onClick={() => onOpen(item.id)}>{title}</TextButton> : title}
-          {/* The right-hand end is **one** slot, pushed to the edge as a group.
+          {/* The right-hand end is **one** slot, pushed to the edge as a group
+              (with `rightPlacement="inline"` it follows the title instead).
               Before, only an `Amount` was pushed (`.v2amount { margin-left:
               auto }`), so an entry without one set its badge straight behind
               the title — no column at all (found in the acceptance of 0040).

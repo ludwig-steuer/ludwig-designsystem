@@ -61,6 +61,12 @@
   /* Semantic — desaturated, restrained. */
   --color-success:        #3F7A5A;   /* muted forest */
   --color-success-bg:     #F0F6F2;
+  /* Dark forest — only the dot of a booking state that DATEV confirmed
+     (`StatusDotTone` `success_strong`, 0278). Named exception to A7, owner
+     2026-12-06 (F1047): a second step of "done", told apart by form too.
+     8.02:1 on white, 7.40:1 on bg-soft — WCAG 1.4.11.
+     Step to the light green: 1.58 (luminance ratio, no text contrast). */
+  --color-success-strong: #265A40;
   --color-warning:        #8C601E;   /* muted amber, used sparingly — 5.52:1, 4.78:1 auf warning-bg */
   --color-warning-bg:     #F5EEE0;
   --color-danger:         #A8403C;   /* muted brick */
