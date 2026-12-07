@@ -1,35 +1,74 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import type { ReactNode } from "react";
 import type { DuoSyncState } from "@/ludwig/modules/intake";
-import { Progress, Spinner, StatusBadge, Time } from "@/ui/v3";
+import { ActionIcon, Callout, Card, CardHead, Progress, Row, StateIcon, StatusBadge, Table, Time } from "@/ui/v3";
 import { NOW, STEP_TEXT, USER } from "./fixtures";
 import { Board as StateBoard, ExtensionPopup, Single, type StateSpec } from "./Frame";
 
 const line = { display: "flex", flexWrap: "wrap", gap: "var(--space-2)", alignItems: "center" } as const;
 
-function LastLine({ state, text }: { state: DuoSyncState; text: string }) {
+/**
+ * The inset of one sync (Simon 2026-12-07): set apart from the state of the
+ * plugin by its own frame and heading — „Laufender Abgleich" or „Letzter
+ * Abgleich" — and clickable as a whole (`Row href`), so the sync is one click
+ * away after its page was closed. The last line says where the click leads.
+ */
+function RunInset({ heading, href, more, children }: { heading: string; href: string; more: string; children: ReactNode }) {
   return (
-    <div style={{ display: "grid", gap: "var(--space-1)" }}>
-      <p className="lw-ui-hint">Zuletzt abgeglichen: Musterfirma GmbH</p>
-      <p className="lw-ui-hint" style={line}>
-        <Time value={NOW} size="sm" />
-        <StatusBadge axis="duo_sync" status={state} />
-        {text ? <span>{text}</span> : null}
-      </p>
-    </div>
+    <Card>
+      <CardHead title={heading} headingLevel={2} />
+      <Table cols="minmax(0, 1fr)" priority={["primary"]}>
+        <Row href={href}>
+          <span style={{ display: "grid", gap: "var(--space-1)" }}>
+            <span style={{ display: "grid", gap: "var(--space-1)", color: "var(--color-text-muted)" }}>{children}</span>
+            <span style={line}>
+              {more}
+              <ActionIcon action="forward" />
+            </span>
+          </span>
+        </Row>
+      </Table>
+    </Card>
   );
 }
 
+function LastRun({ state, text }: { state: DuoSyncState; text: string }) {
+  return (
+    <RunInset heading="Letzter Abgleich" href="#ergebnis" more="Ergebnis ansehen">
+      <strong style={{ color: "var(--color-text)" }}>Musterfirma GmbH</strong>
+      <span style={line}>
+        <StatusBadge axis="duo_sync" status={state} info={false} />
+        <Time value={NOW} size="sm" />
+      </span>
+      <span>{text}</span>
+    </RunInset>
+  );
+}
+
+const CONNECTED = `Verbunden als ${USER.name}.`;
+
 const D1 = () => (
-  <ExtensionPopup action="Abgleich öffnen" status={`Verbunden als ${USER.name}`} detail={<LastLine state="succeeded" text="" />} />
+  <ExtensionPopup
+    action="Abgleich öffnen"
+    status={CONNECTED}
+    detail={<LastRun state="succeeded" text="12 Belege übertragen, Kontoumsätze von 2 Konten geholt" />}
+  />
 );
 
+/** The state and the way on (Simon 2026-12-07): the note's colour, the word, and the next step in one sentence. */
 const D2 = () => (
   <ExtensionPopup
-    action="Einrichten"
+    action="Plugin einrichten"
     status={
-      <p className="lw-ui-text">
-        <strong>Nicht verbunden.</strong> Richten Sie das Plugin einmal ein.
-      </p>
+      <Callout>
+        <span style={{ ...line, flexWrap: "nowrap", alignItems: "flex-start" }}>
+          <StateIcon state="info" />
+          <span>
+            <strong>Nicht verbunden.</strong> Verbinden Sie das Plugin einmal mit Ludwig, damit es Belege und
+            Kontoumsätze abgleichen kann.
+          </span>
+        </span>
+      </Callout>
     }
   />
 );
@@ -37,31 +76,35 @@ const D2 = () => (
 const D3 = () => (
   <ExtensionPopup
     action="Abgleich öffnen"
-    status={<Spinner size="sm" label="Abgleich läuft · Musterfirma GmbH" />}
+    status={CONNECTED}
     detail={
-      <>
-        <span>{STEP_TEXT.fetch}</span>
+      <RunInset heading="Laufender Abgleich" href="#abgleich" more="Abgleich ansehen">
+        <strong style={{ color: "var(--color-text)" }}>Musterfirma GmbH</strong>
+        <span style={line}>
+          <StatusBadge axis="duo_sync" status="running" info={false} />
+          <span>{STEP_TEXT.fetch}</span>
+        </span>
         <Progress done={37} total={120} size="sm" label="Beleg 37 von 120" />
-      </>
+      </RunInset>
     }
   />
 );
 
 const D4 = () => (
   <ExtensionPopup
-    action="Ergebnis ansehen"
-    status={`Verbunden als ${USER.name}`}
-    detail={<LastLine state="succeeded_with_issues" text="3 Belege nicht übertragen" />}
+    action="Abgleich öffnen"
+    status={CONNECTED}
+    detail={<LastRun state="succeeded_with_issues" text="1 Beleg nicht übertragen" />}
   />
 );
 
 const popup = "popup" as const;
 
 const POPUP_STATES: StateSpec[] = [
-  { id: "D1", title: "Popup · verbunden", uses: "ExtensionPopup, StatusBadge, Time", missing: "", surface: popup, render: () => <D1 /> },
-  { id: "D2", title: "Popup · nicht verbunden", uses: "ExtensionPopup", missing: "", surface: popup, render: () => <D2 /> },
-  { id: "D3", title: "Popup · Abgleich läuft", uses: "ExtensionPopup, Spinner, Progress", missing: "", surface: popup, render: () => <D3 /> },
-  { id: "D4", title: "Popup · letzter Abgleich mit Problemen (Vorschlag U11)", uses: "ExtensionPopup, StatusBadge, Time", missing: "", surface: popup, render: () => <D4 /> },
+  { id: "D1", title: "Popup · verbunden", uses: "ExtensionPopup, Card, CardHead, Row href, StatusBadge, Time", missing: "", surface: popup, render: () => <D1 /> },
+  { id: "D2", title: "Popup · nicht verbunden", uses: "ExtensionPopup, Callout, StateIcon", missing: "", surface: popup, render: () => <D2 /> },
+  { id: "D3", title: "Popup · Abgleich läuft", uses: "ExtensionPopup, Card, CardHead, Row href, StatusBadge, Progress", missing: "", surface: popup, render: () => <D3 /> },
+  { id: "D4", title: "Popup · letzter Abgleich mit Problemen", uses: "ExtensionPopup, Card, CardHead, Row href, StatusBadge, Time", missing: "", surface: popup, render: () => <D4 /> },
 ];
 
 const meta: Meta = {
@@ -82,7 +125,7 @@ export const Board: Story = {
   render: () => (
     <StateBoard
       title="Popup — alle Zustände"
-      lead="320 px, eine Spalte, ein Knopf. Der Knopf wechselt zu einer offenen Hauptseite, statt eine zweite zu öffnen."
+      lead="320 px, eine Spalte, ein Knopf. Der Knopf wechselt zu einer offenen Hauptseite, statt eine zweite zu öffnen. Der laufende bzw. letzte Abgleich steht als eigener, klickbarer Einschub; „Nicht verbunden“ als Hinweis mit dem nächsten Schritt (Nachtrag 9)."
       states={POPUP_STATES}
     />
   ),

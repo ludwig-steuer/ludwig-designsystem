@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | geprüft — vom Owner angenommen 2026-11-27 (über plugin-mananger: U1–U15 übernommen, die drei Punkte unter „Zu entscheiden“ gelten wie entworfen); Verhalten und Abnahme stehen in `ludwig-plugin` `docs/spec-oberflaeche-und-fehler.md`, Abschnitt „Layout-Konzept“ |
+| Status | Nachtrag 9 (Einzelansichten, Popup) vom Owner abgenommen 2026-12-07 · geprüft — vom Owner angenommen 2026-11-27 (über plugin-mananger: U1–U15 übernommen, die drei Punkte unter „Zu entscheiden“ gelten wie entworfen); Verhalten und Abnahme stehen in `ludwig-plugin` `docs/spec-oberflaeche-und-fehler.md`, Abschnitt „Layout-Konzept“ |
 | Route | keine App-Route: Erweiterungsseite `sync.html` (Hauptseite, ein Tab) und `popup.html` (etwa 320 px) im Repo `ludwig-plugin` |
 | Heute gebaut in | `ludwig-plugin/ludwig-duo-sync/` (HTML, CSS, JS ohne Framework); Neubau mit React 19 und diesem Set (Simon 2026-11-27) |
 | Entitäten | Mandant, Beleg, Bankkonto — nur als Namen und Zahlen; das Plugin zeigt keine Entitätsformen der App |
@@ -59,7 +59,7 @@ Liste trägt, keine breite Tabelle; Fußzeile „Version 0.11.0 · Datenschutz�
 | 3 | „Wie weit ist es?" | Schritte des Abgleichs mit Zählern; beim Durchgang zusätzlich „Mandant 3 von 12“ | 0265, `Progress` |
 | 4 | „Was muss ich jetzt tun?" | eine hervorgehobene Hinweisfläche, nur wenn etwas wartet | `Callout`, 0264 `ProblemCard` |
 | 5 | „Was kam heraus?" | ein Satz groß, darunter Zahlen, darunter nur die Probleme | 0269 `StatusCallout figures`, 0264 |
-| 6 | „Was genau ist gelaufen?" | eingeklappt: vollständige Tabelle und Protokoll | `Disclosure`, `DataTable`, `LogList` |
+| 6 | „Was genau ist gelaufen?" | ~~eingeklappt~~ eigene Ansichten (Nachtrag 9): vollständige Tabelle und Protokoll | ~~`Disclosure`~~ `Row href`, `DataTable`, `LogList` |
 
 Rang 1 und 2 stehen ohne Scrollen und ohne Klick. Rang 6 ist eingeklappt:
 Diese Frage stellt man nur, wenn man dem Satz nicht glaubt.
@@ -476,6 +476,120 @@ gilt auch bei 401.
 (erst der jüngste ohne Protokoll mit dem Satz, darunter die älteren);
 „Gespeicherte Daten löschen“ ohne Warnton.
 
+## Nachtrag 9 2026-12-07 — Einzelansichten im Reiter Abgleich, Popup (Owner)
+
+Simons Feedback aus der Nutzung von 0.12.0.2 (über ludwig-plugin-c2 und
+direkt): Nach einem Abgleich stand zu viel auf der Seite — Ergebnis,
+Problemkarte, Ergebnis im Einzelnen, Protokoll, Hilfe vom Support und darunter
+das ganze Startformular. **Grundsatz: Eine Ansicht zeigt eine Sache.** Wer
+tiefer will, geht hinein; jede Ansicht hat einen Weg zurück. Fehler zeigen nur
+den Zustand und einen nächsten Schritt. Entwürfe in zwei Runden, vom Owner
+abgenommen am 07.12.2026: Storybook `Seiten/DUO-Connect/Abgleich` (A4–A17,
+„Durchklicken · ein Mandant“, „Durchklicken · Durchgang“) und
+`Seiten/DUO-Connect/Popup`.
+
+**Gekippt** (dieser Nachtrag geht vor):
+
+- **U4** „Das Ergebnis bleibt stehen, bis der nächste Abgleich startet“ →
+  Nach dem Ende ersetzt das Ergebnis die Ansicht „Läuft“, ohne Formular
+  darunter. „Zurück zur Übersicht“ führt zur Übersicht; dort führt
+  **Ergebnis ansehen** an der Zeile „Zuletzt“ zurück (EA-01). Wird die Seite
+  neu geöffnet, beginnt der Reiter mit der Übersicht.
+- **Rang 5 und 6** der Fragen-Tabelle: Rang 5 ist bei Fehlern nur noch der
+  Zustand mit einem nächsten Schritt (EA-04 bis EA-07); Rang 6 ist nicht mehr
+  eingeklappt, sondern eine eigene Ansicht (EA-09 bis EA-11).
+- **Nachtrag 2, Zeile A10–A12:** „Dann die Problemkarten, dann eingeklappt
+  Ergebnis im Einzelnen und Protokoll“ → bei Fertig bleiben die Schrittzeilen
+  im Ergebnis, die Einzelheiten sind Zeilen in eigene Ansichten (EA-10); bei
+  Problemen und Abbruch stehen Schrittzeilen und Problemkarten in „Ablauf und
+  Ursache“ (EA-09).
+- **Nachtrag 2, Support-Block „am Ende des Ergebnisses“** → „Hilfe vom
+  Support“ steht nur noch in der Ansicht des Protokolls (EA-11) und in B4.
+  Melden steht im Ergebnis als nächster Schritt (EA-04).
+- **Nachtrag 7, Regeln „Knopf“:** „Erneut versuchen … einmal am
+  Ergebnissatz“ und „¹ … im Ergebnis trägt ihn der Block darunter“ → im
+  Ergebnis steht oben genau ein nächster Schritt nach dem Lösungsweg
+  (EA-04 bis EA-07); die Karten in „Ablauf und Ursache“ tragen keinen Knopf.
+  An der Stelle des Knopfs (A14, AB-13) und in C4 gilt ¹ unverändert.
+- **A5/A6 und U1:** Die Liste vor dem Durchgang ist kein Aufklapper mehr,
+  sondern eine eigene Ansicht (EA-14). U1 gilt weiter: Wer nichts abwählt,
+  klickt einmal.
+- **A8, A13 (Nachtrag 2):** Zeilen klappen nicht mehr auf. Die Zeile eines
+  beendeten Abgleichs führt in das Ergebnis dieses Mandanten (EA-15, EA-16).
+  Die Gruppen „Mit Problemen“ und „Alle übrigen“ bleiben.
+- **A10** „Erneut abgleichen“ entfällt bei Fertig.
+- **D1–D4, PO-01, PO-02** → PO-03 bis PO-07.
+
+**Ein Wort für eine Sache:** „Übersicht“ heißt jetzt die Startansicht des
+Reiters (Kopf „Abgleichen“, AB-01). Was bisher „Übersicht vor dem
+Durchgang“ hieß (A6, DU-04, DU-27), heißt **Liste vor dem Durchgang**.
+
+**Weg zurück:** Jede Ansicht unter der Übersicht hat oben links den Weg
+zurück, der sein Ziel nennt (V14), in der Form von B4 „Zurück zum Verlauf“
+(`TextButton` mit Pfeil). Ergebnisse tragen dazu **Zurück zur Übersicht** als
+Knopf, immer als letzten Knopf ihrer Zeile (Owner 2026-12-07: „zusätzlich
+Knopf unten“). Die Ansicht steht in der Adresse, die Zurück-Taste des Browsers
+tut dasselbe. Ein Klick auf den Reiter „Abgleich“ führt zur Übersicht.
+
+**Abgleich, Einzelansichten (EA)** — Form und Absprache wie Nachtrag 3 bis 8.
+‹Name›, Zahlen und Zeiten sind Beispiele.
+
+| Punkt | Fall | Satz | Knopf |
+|---|---|---|---|
+| EA-01 | Übersicht (A4, A5), Zeile „Zuletzt“ | „Zuletzt: 27.11.2026, 09:14 · ‹Marke› · 12 Belege übertragen“, am Ende der Link zum Ergebnis dieses Abgleichs | Ergebnis ansehen |
+| EA-02 | Weg zurück, oben links | „Zurück zur Übersicht“ (Ergebnis, Liste vor dem Durchgang, Ergebnis des Durchgangs) · „Zurück zum Ergebnis“ (Ablauf und Ursache; Ergebnis im Einzelnen und Protokoll nach Fertig) · „Zurück zu Ablauf und Ursache“ (Ergebnis im Einzelnen und Protokoll nach einem Problem) · „Zurück zum Durchgang“ (Ergebnis eines Mandanten aus dem Durchgang) | — |
+| EA-03 | Ergebnis, Fertig (A10, AB-09, AB-20) | „Fertig.“ und der Satz wie bisher. Fläche in der Stufe success mit dem Haken (`StatusCallout` `tone="success"`, `StateIcon done`), 1-px-Rahmen (Owner 2026-12-07: kein dickerer Rahmen). Darunter die Schrittzeilen im Endzustand, dann die Zeilen aus EA-10 | **Belege in Ludwig ansehen** (primary, öffnet Ludwig in neuem Tab; nur mit `clientUrl`, sonst entfällt er) · Zurück zur Übersicht |
+| EA-04 | Ergebnis mit Problem oder Abbruch, Lösungsweg `support` (A11, A12) | „Fertig mit Problemen.“ bzw. „Abgebrochen.“, dann der Titel der Karte und „Schreiben Sie dem Ludwig-Support.“: „**Fertig mit Problemen.** Beleg-Datei nicht abrufbar. Schreiben Sie dem Ludwig-Support.“ Unter den Knöpfen: „Ihr E-Mail-Programm öffnet sich mit allen Angaben. Das Protokoll wird dabei heruntergeladen — hängen Sie die Datei an.“ Fläche warning wie bisher | E-Mail an den Support (primary) · Angaben kopieren · Zurück zur Übersicht |
+| EA-05 | dasselbe, Lösungsweg `retry` | Titel und Schritt der Karte: „**Abgebrochen.** Ludwig ist gerade nicht erreichbar. Gleichen Sie in einigen Minuten erneut ab.“ Unter den Knöpfen: „Ein neuer Versuch überträgt nichts doppelt.“ | Erneut versuchen (primary) · Zurück zur Übersicht |
+| EA-06 | dasselbe, Lösungsweg `user` | Titel und Schritt der Karte: „**Abgebrochen.** Bei DATEV abgemeldet. Melden Sie sich in DATEV neu an (SmartCard oder SmartLogin) und gleichen Sie erneut ab.“ | der Knopf der Karte aus Nachtrag 7 (hier DATEV öffnen) als primary · Zurück zur Übersicht. Hat die Karte keinen Knopf und endet ihr Schritt mit „gleichen Sie erneut ab“ (`client_mismatch`, `popup_blocked`): Erneut versuchen |
+| EA-07 | dasselbe, mehrere Probleme | „**Fertig mit Problemen.** 2 Probleme. Schreiben Sie dem Ludwig-Support.“ — der Satz nennt die Zahl. Verlangt eines der Probleme den Lösungsweg `support`, gilt EA-04, sonst der Schritt des schwersten (Fehler vor Warnung) nach EA-05 bzw. EA-06 | wie EA-04 bzw. EA-05/EA-06 |
+| EA-08 | Ergebnis mit Problem oder Abbruch, Zeile in die nächste Ansicht | „Ablauf und Ursache“, rechts „Schritte, Protokoll“ — die ganze Zeile führt hinein | — |
+| EA-09 | Ansicht „Ablauf und Ursache“ | Kopf „Ablauf und Ursache · Musterfirma GmbH“, Unterzeile „27.11.2026, 09:14 · Abrufzeitraum 13.11.2026 bis 27.11.2026“. Darunter der Ergebnissatz ohne Zustandswort (Nachtrag 2: „11 Belege übertragen, 1 Beleg nicht übertragen …“ bzw. „Stehen geblieben bei „Neue Belege aus DATEV holen“, Beleg 37 von 120.“), die Schrittzeilen im Endzustand, je Problem die volle Karte (Nachtrag 7) mit „Technisch“, ohne Knopf, dann die Zeilen aus EA-10 | — |
+| EA-10 | Zeilen in die Einzelheiten (Fertig: im Ergebnis; Problem: in Ablauf und Ursache) | „Ergebnis im Einzelnen“ mit Zahl · „Protokoll und Hilfe vom Support“ mit Zahl | — |
+| EA-11 | Ansicht Protokoll | Kopf „Protokoll · Musterfirma GmbH“; oben der Block „Hilfe vom Support“ (Nachtrag 2), darunter das Protokoll — dieselbe Form wie B4 (U9) | Angaben kopieren · E-Mail an den Support |
+| EA-12 | Übersicht · alle, nach Abwahl (A5) | Zählzeile „8 von 10 werden abgeglichen · 2 übersprungen“ (statt DU-02, sobald abgewählt ist). Der Knopf zählt die abgehakten (Owner 2026-12-07) | „8 Mandanten abgleichen“ bzw. „1 Mandant abgleichen“; ohne Abwahl Alle Mandanten abgleichen (DU-02) |
+| EA-13 | Durchgang nach Abwahl, Kopf (A8) und Ergebnis (DU-18) | „8 Mandanten werden abgeglichen“ · „Ergebnis · 8 Mandanten“; ohne Abwahl wie bisher „Alle Mandanten werden abgeglichen“ · „Ergebnis · Alle Mandanten“ | — |
+| EA-14 | Liste vor dem Durchgang (war A6), eigene Ansicht | Link in A5 „Liste ansehen und einzelne abwählen“ (DU-03). Kopf „Liste vor dem Durchgang“, Unterzeile „10 werden abgeglichen · 2 übersprungen“; Tabelle, Gruppen und „Die Abwahl gilt nur für diesen Durchgang.“ wie DU-04 bis DU-08, DU-28. Die Abwahl gilt sofort, es gibt nichts zu speichern | — |
+| EA-15 | Durchgang (A8, A13), Zeile eines Mandanten | Fertig, Fertig mit Problemen und Abgebrochen: die ganze Zeile führt in das Ergebnis dieses Mandanten, rechts ein Pfeil. Wartet, Läuft und Übersprungen führen nirgends hin. A13 trägt in der Fläche **Zurück zur Übersicht** | — |
+| EA-16 | Ergebnis eines Mandanten aus dem Durchgang | dieselbe Ansicht wie A10–A12 (U9), Weg zurück „Zurück zum Durchgang“ | wie EA-03 bis EA-07 |
+
+Nicht in der Tabelle: AB-11 (selbst abgebrochen, neutral) und AB-20 (Fertig,
+Belegabruf abgebrochen) haben keine Karte und folgen der Form von EA-03 —
+Schrittzeilen im Ergebnis, Zeilen aus EA-10; AB-11 mit **Erneut abgleichen**
+(primary) und dem Satz daneben, AB-20 wie EA-03. DU-15 und DU-23 behalten
+ihren Knopf und bekommen **Zurück zur Übersicht** dazu.
+
+**Popup (PO)** — ersetzt D1–D4, PO-01 und PO-02 (Simon 2026-12-07: „Das eine
+ist ja die Anzeige, was los ist, aber die andere ist auch immer eine Hilfe,
+wie man jetzt hier weitergeht.“). Der laufende bzw. letzte Abgleich ist ein
+eigener Einschub (`Card` mit `CardHead`, darin eine Zeile `Row href`), damit
+er sich vom Zustand des Plugins abhebt. Der ganze Einschub ist klickbar und
+führt zu diesem Abgleich, auch wenn die Seite geschlossen war.
+
+| Punkt | Fall | Satz | Knopf |
+|---|---|---|---|
+| PO-03 | Popup, verbunden (Zustandszeile, live) | „Verbunden als Anna Berger.“ bzw. „Verbunden.“ (BP-03) | Abgleich öffnen |
+| PO-04 | Popup, Einschub während eines Abgleichs (D3) | Überschrift „Laufender Abgleich“; Mandant; Marke „Läuft“ und der laufende Schritt; Balken „Beleg 37 von 120“; letzte Zeile „Abgleich ansehen“ mit Pfeil | — (der Einschub führt zur Ansicht „Läuft“) |
+| PO-05 | Popup, Einschub nach einem Abgleich (D1, D4) | Überschrift „Letzter Abgleich“; Mandant; Marke und Zeit; Kurzergebnis („12 Belege übertragen, Kontoumsätze von 2 Konten geholt“ bzw. „1 Beleg nicht übertragen“); letzte Zeile „Ergebnis ansehen“ mit Pfeil | — (der Einschub führt zum Ergebnis; geht das nicht, „Verlauf öffnen“ wie PO-02) |
+| PO-06 | Popup, nicht verbunden (D2) | Hinweisfläche (`Callout`, Stufe Hinweis, mit Zeichen): „**Nicht verbunden.** Verbinden Sie das Plugin einmal mit Ludwig, damit es Belege und Kontoumsätze abgleichen kann.“ | **Plugin einrichten** (statt „Einrichten“: Imperativ mit Objekt, Owner 2026-12-07) |
+| PO-07 | Popup, Verbindung nicht mehr gültig | dieselbe Form in der Stufe Warnung (wie A2) mit dem Satz aus VB-02 | Neu verbinden |
+
+Der Knopf heißt in allen verbundenen Zuständen **Abgleich öffnen**; das
+Ergebnis erreicht man über den Einschub (bisher PO-02 „Ergebnis ansehen“ am
+Knopf).
+
+**Vorschlag, nicht entschieden — Verlauf und Einstellungen nach demselben
+Grundsatz** (noch nicht gebaut):
+
+- **Verlauf (B2):** Eine Mandantenzeile öffnet eine Ansicht „Abgleiche ·
+  ‹Mandant›“ mit den Abgleichen dieses Mandanten statt aufzuklappen; ein
+  Abgleich führt von dort in sein Ergebnis (dieselbe Form wie A10–A12, Weg
+  zurück „Zurück zu ‹Mandant›“). B3 (Suche) und B4 bleiben.
+- **Einstellungen (C5):** Die Diagnose wird eine eigene Ansicht mit
+  „Zurück zu den Einstellungen“ statt eines Aufklappers; die Zeile nennt, was
+  drinsteht (EI-04). Verbindung, Schritte und Meldungen sowie „Alles bereit?“
+  bleiben auf der Seite.
+
 ## Schmale Fläche
 
 - Die Hauptseite liegt oft neben dem DATEV-Fenster: halbe Bildschirmbreite
@@ -510,7 +624,7 @@ gilt auch bei 401.
 | U1 | „Übersicht vor dem Durchgang“ als eigener Schritt bricht „ein Klick startet“ (C2 Bereit) | Übersicht ist eingeklappt Teil von „Bereit · alle“ (A5/A6). Wer nichts abwählen will, klickt einmal | ja |
 | U2 | „Wartet auf DATEV-Anmeldung“ ist keine eigene Seite | Variante von Läuft: Hinweisfläche oben, Schritt zeigt „wartet auf Anmeldung“ | ja |
 | U3 | Hinweis beim ersten Belegabruf darf den Durchgang nicht anhalten | nicht blockierend, mit „Belegabruf abbrechen“; der Abgleich läuft weiter | ja |
-| U4 | Nach dem Abgleich muss man für „was war zuletzt“ nicht in den Verlauf | Zeile „Zuletzt: …“ unter dem Knopf; das Ergebnis bleibt stehen, bis der nächste Abgleich startet | ja |
+| U4 | Nach dem Abgleich muss man für „was war zuletzt“ nicht in den Verlauf | Zeile „Zuletzt: …“ unter dem Knopf; ~~das Ergebnis bleibt stehen, bis der nächste Abgleich startet~~ (abgelöst durch Nachtrag 9: das Ergebnis ist eine eigene Ansicht, „Ergebnis ansehen“ an der Zeile „Zuletzt“ führt hin) | ja |
 | U5 | Ein waagerechter Balken mit vier Abschnitten trägt die Anwendertexte nicht („Neue Belege aus DATEV holen“) und bricht unter 640 px | Schritte als Zeilen untereinander, je mit Zustand und Zähler; der Balken nur in der laufenden Zeile und als Gesamtbalken im Durchgang | ja |
 | U6 | Ausgeschaltete Belegübergabe erscheint sonst als ewig „offener“ Schritt | nur eingeschaltete Schritte zeigen; die Bereit-Zeile nennt sie, „Schritte ändern“ führt in die Einstellungen | ja |
 | U7 | Ein Problem der stillen Prüfung muss dort stehen, wo man abgleichen wollte | Problemkarte an der Stelle des Knopfs, Link „Alle Prüfpunkte ansehen“ | ja |
