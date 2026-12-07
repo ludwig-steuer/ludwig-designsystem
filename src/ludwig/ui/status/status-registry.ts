@@ -1214,7 +1214,7 @@ const JOURNAL_ENTRY_STATUS: Record<string, StatusDescriptor> = {
 const JOURNAL_ENTRY_DATEV_STAGE: Record<string, StatusDescriptor> = {
   proposed: { label: "Vorschlag", kind: "info", dot: "info", description: "Buchungsvorschlag — wartet auf Freigabe durch die Kanzlei." },
   accepted: { label: "Freigegeben", kind: "success", dot: "success", description: "Von der Kanzlei freigegeben — steht für den nächsten DATEV-Export bereit." },
-  exported: { label: "Exportiert", kind: "info", dot: "success", description: "An DATEV übergeben, aber dort noch nicht wiedergefunden. Export ist eine Behauptung — bestätigt ist die Buchung erst mit dem Abgleich." },
+  exported: { label: "Exportiert", kind: "success", dot: "success", description: "An DATEV übergeben, aber dort noch nicht wiedergefunden. Export ist eine Behauptung — bestätigt ist die Buchung erst mit dem Abgleich." },
   not_in_datev: { label: "In DATEV nicht wiedergefunden", kind: "danger", dot: "danger", description: "An DATEV übergeben, aber im Spiegel nicht wiedergefunden, obwohl er diesen Tag abdeckt und nach der Übergabe abgerufen wurde. Die Kanzlei prüft: in DATEV nachbuchen oder als ‚in DATEV ersetzt‘ markieren." },
   in_datev: { label: "In DATEV bestätigt", kind: "success", dot: "success_strong", description: "Im DATEV-Bestand wiedergefunden (Rückspiegelung) — der finale Zustand." },
   replaced_in_datev: { label: "In DATEV ersetzt", kind: "neutral", dot: "neutral", description: "Die Kanzlei hat bestätigt, dass DATEV den Vorgang anders gebucht hat. Zählt nicht mehr; der Grund steht am Satz." },

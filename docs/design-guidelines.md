@@ -167,7 +167,9 @@ hat für den Punkt des Buchungszustands eine zweite Stufe,
 `--color-success-strong`. Sie bedeutet „in DATEV bestätigt“ (`StatusDotTone`
 `success_strong`) und unterscheidet sich zusätzlich durch die Form (Punkt im
 Ring). Sie gilt nur für `StatusBadge variant="dot"`; überall sonst hat
-„erledigt“ eine Farbe.
+„erledigt“ eine Farbe. „Exportiert“ ist als Punkt und als Wort-Badge grün
+(`success`), denn übergeben gilt als erledigt; bestätigt ist erst „in DATEV
+bestätigt“ (Owner 2026-12-07).
 
 **Empfehlung (0229):** Der Owner hat am 2026-10-27 eine farbliche Markierung
 gewünscht. Das Design-System ordnet Ludwigs Empfehlung als **Hinweis** ein: das
@@ -212,7 +214,7 @@ Vorzeichen.
 | **V4 Linien, keine Streifen** | Eine Trennlinie `--color-border-subtle`; keine Zebra, keine Gitter, kein Zellrahmen. Hintergrundfarbe ist reserviert für Zeilenmarkierung (aktiv/ausgewählt/alarmiert). | Zebra-Streifen; > 9 Spalten (Antwort: eine Spalte weniger, V8). |
 | **V5 Jede Tabelle in einer Karte** | Kartenkopf nennt Inhalt + trägt Aktionen; Spaltenkopf steht immer, auch leer. Auch bei drei Zeilen. | Frei schwebende Zeilen; Leerzustand ohne Spaltenkopf. |
 | **V6 Farbe ist Signal** | Farbe nur für: *Wo klicke ich?* (Akzent) · *Erledigt/schiefgelaufen?* (semantisch) · *Wer ist am Zug?* (Staffelstab). Farbe = Kritikalitätsstufe (§3), **Rot** nur Stufe Fehler. | Bunter Chip ohne Zustand (Belegart, Kategorie); Rot für „wichtig", Löschen im Ruhezustand oder ein negatives Vorzeichen (A7). |
-| **V7 Farbe niemals allein** | Jeder Zustand zusätzlich Wort oder Form (Label, Icon, Position). **Benannte Ausnahme (Owner 2026-12-06, F1047, 0278):** In Listen und Zeilen (S, XS) steht der Zustand einer Buchung als Punkt ohne Wort (`StatusBadge variant="dot"`). Farbe ist dabei nie allein, jeder Ton hat seine Form: Ring · Punkt · Punkt im Ring · Raute · Ring mit Strich. Das Wort tragen Tooltip und `aria-label`, die Legende am Kopf und die Einzelansicht (M, L, XL). | Farbpunkt ohne Wort; farbige Zeile ohne Spalte, die dasselbe sagt. |
+| **V7 Farbe niemals allein** | Jeder Zustand zusätzlich Wort oder Form (Label, Icon, Position). **Benannte Ausnahme (Owner 2026-12-06, F1047, 0278):** In Listen und Zeilen (S, XS) steht der Zustand einer Buchung als Punkt ohne Wort (`StatusBadge variant="dot"`). Farbe ist dabei nie allein, jeder Ton hat seine Form: Ring (`info`) · Punkt (`success`) · Punkt im Ring (`success_strong`) · Raute (`danger`) · Ring mit Strich (`neutral`). Die Formen hat der Owner am 2026-12-07 bestätigt. Das Wort tragen Tooltip und `aria-label`, die Legende am Kopf und die Einzelansicht (M, L, XL). | Farbpunkt ohne Wort; farbige Zeile ohne Spalte, die dasselbe sagt. |
 | **V8 Eine Zeile, eine Frage** | Spalten folgen der Frage der Seite; Zusatz in `.v2sub` oder Detail. | Spalte, die auf 90 % der Zeilen leer ist; neunte Spalte. |
 | **V9 Zustände gehören zur Komponente** | Fünf Fälle: gefüllt · leer (nie befüllt) · leer nach Filter (mit Weg zurück) · lädt · Fehler. Drei verschiedene Leertexte (T6). | Ein Leertext für alle Fälle; Ladebalken pro Seite. |
 | **V10 Kontrast wird gemessen** | Text ≥ 4.5:1, ab 18.7 px / 14 px fett ≥ 3:1, Rahmen/Häkchen/Fokus/Icons/Diagramm ≥ 3:1 (WCAG 2.2 AA 1.4.3/1.4.11). Fokusring immer sichtbar. | Neuer Token ohne Kontrast-Kommentar; `outline: none`. |

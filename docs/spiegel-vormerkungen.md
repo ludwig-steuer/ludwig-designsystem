@@ -26,6 +26,12 @@ Owner-Wunsch F1047, denn ohne den Patch lässt sich der Punkt nicht bauen
 (Vorbild: Achse `duo_sync` am 2026-11-27). Der nächste volle Lauf bringt
 dieselben Zeilen und überschreibt den Patch ohne Unterschied.
 
+**Nachtrag 2026-12-07 (vorgezogen aus F1047 Commit C):**
+`journal_entry_datev_stage.exported` hat `kind: "success"` statt `"info"`
+(Owner 2026-12-07 über ludwig-architekt). Label, Beschreibung und `dot`
+bleiben. Die App zieht dieselbe Zeile mit Commit C nach. Bis dahin weicht der
+Spiegel in genau dieser Zeile vom App-Stand `27105f71b` ab.
+
 ## Erledigt mit dem Lauf vom 2026-10-29 (App `4fc2a63d`, E14)
 
 Owner-Ausnahme über llcto (2026-10-28: „Du bekommst Bescheid, sobald sie auf

@@ -74,8 +74,9 @@ export function StatusBadge({
   className,
 }: StatusBadgeProps) {
   const desc = resolveStatus(axis, status);
-  // The tone comes from `dot` only, never from `kind`: `exported` is `info`
-  // as a word but green as a dot (F1047).
+  // The tone comes from `dot` only, never from `kind`: the two are separate
+  // decisions in the registry, even where they agree (`exported` is green as
+  // both since owner 2026-12-07, F1047).
   const dot = variant === "dot" ? desc.dot : undefined;
   const stageDesc = axis === "document_status" ? resolveStage(stage) : null;
   const entity = AXIS_ENTITY[axis];

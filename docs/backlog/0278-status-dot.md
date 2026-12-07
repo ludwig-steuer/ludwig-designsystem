@@ -430,6 +430,21 @@ Kriterien zu Nachtrag 2:
 - [ ] Legende im Strang mit beiden Achsen heißt „Buchung“, mit einer Achse „Weg nach DATEV“ (Stories `BookingState`, `Filled`)
 - [ ] Die Fixtures tragen die Werte wie oben je Achse beschrieben (Stories `JournalEntryRow/Stages`, `ClarificationCard/InBatchReview`, `SourceDocumentMilestones/Mixed`)
 
+## Nachtrag 3 (2026-12-07, Owner über ludwig-architekt)
+
+- **Offene Frage 1 geschlossen:** Die Formen je Ton bleiben, wie gebaut:
+  `info` Ring, `success` Punkt, `success_strong` Punkt im Ring, `danger`
+  Raute, `neutral` Ring mit Strich. Vermerkt in `design-guidelines.md`, V7.
+- **„Exportiert“ auch als Wort-Badge grün:** `journal_entry_datev_stage.exported`
+  bekommt `kind: "success"` statt `"info"`. Label, Beschreibung und `dot`
+  bleiben. Im Set ist das vorgezogen als Patch-Spiegel (siehe
+  `spiegel-vormerkungen.md`); die App zieht mit F1047 Commit C nach. Der Satz
+  unter „Einordnung“ („sonst würde `exported` blau“) beschreibt den Stand
+  vom 2026-12-06. Die Regel „Ton nur aus `dot`“ bleibt, denn `kind` und `dot`
+  sind zwei Entscheide, auch wo sie übereinstimmen. Im Erklärdialog steht
+  jetzt ein grünes Badge neben dem grünen Punkt.
+- Offene Fragen 2 und 3 bleiben offen, ihre Defaults gelten.
+
 ## Abnahmekriterien
 
 Fest (gilt immer):
