@@ -1,13 +1,14 @@
 "use client";
 
 import { FileWarning } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { belegAnzeigename } from "@/ludwig/modules/source-docs/domain/beleg-name";
 
 import { Callout } from "../../primitives/Callout";
 import { Drawer, DrawerFullView } from "../../primitives/Drawer";
 import { EmptyState } from "../../primitives/EmptyState";
+import { Tabs } from "../../primitives/Nav";
 import { Skeleton } from "../../primitives/Skeleton";
 import { Card, CardHead } from "../../primitives/Table";
 import {
@@ -33,8 +34,9 @@ import { type SourceDocumentGroup } from "./SourceDocumentFacts";
  * original, and it comes first and large.
  *
  * Taken from the app's `ui/drawers/DocumentDrawer.tsx` (`BelegDrawer.tsx`
- * until F384): the zones, the four states and the
- * single way out came along. The loading did not — this drawer is handed
+ * until F384): the zones, the four states and the way out came along — since
+ * F1084 with at most one action of the caller before it, and none for a user
+ * without access to the full view. The loading did not — this drawer is handed
  * `record`, `loading` and `error` (0042), so it works in Storybook and in any
  * page, without a client scope.
  */
@@ -93,6 +95,9 @@ export function SourceDocumentDrawer({
   error,
   onOpenFull,
   provenance,
+  process,
+  links,
+  footer,
 }: {
   open: boolean;
   onClose: () => void;
@@ -104,8 +109,11 @@ export function SourceDocumentDrawer({
   loading?: boolean;
   /** Beats `loading`. */
   error?: ReactNode;
-  /** The one way out, in the foot. */
-  onOpenFull: () => void;
+  /**
+   * The way into the full view, in the foot. Optional since D1084.2: an office
+   * user without access to the full view gets no button that leads nowhere.
+   */
+  onOpenFull?: () => void;
   /**
    * Provenance and DATEV filing in the facts (0120), passed to the card.
    *
@@ -116,7 +124,31 @@ export function SourceDocumentDrawer({
    * judgement: a page whose whole job is filing may well want it here.
    */
   provenance?: boolean;
+  /**
+   * The process picture of the head, after the identifier (D1084.2) — a
+   * `ProcessBox` **without** `onOpen`: a dialog over the drawer would close
+   * with it on Escape, both listen on `window` (P33). The explanation stays in
+   * the full view.
+   */
+  process?: ReactNode;
+  /**
+   * What became of the document — `SourceDocumentMilestones`. Set, the body
+   * becomes two tabs „Beleg" | „Verlinkungen"; the tab is local state and
+   * starts on „Beleg" for every document.
+   */
+  links?: ReactNode;
+  /**
+   * One more action of the caller, before „Vollansicht öffnen" (F220, e.g.
+   * „Zurück an den Agenten"). Named exception to A10 in F1084.
+   */
+  footer?: ReactNode;
 }) {
+  // The tab belongs to the document: another `reference` starts on „Beleg"
+  // again, without an effect that resets state after the fact.
+  const [picked, setPicked] = useState<{ reference: string; tab: string } | null>(null);
+  const tab = picked?.reference === reference ? picked.tab : "document";
+  const tabbed = Boolean(links) && !error && (loading || record !== null);
+
   return (
     <Drawer
       open={open}
@@ -125,32 +157,60 @@ export function SourceDocumentDrawer({
       // drawer would open onto nothing while it loads.
       title={record ? headTitle(record.document) : "Beleg"}
       meta={
-        <span className="v2doc__ident">
-          {/* The same fallback chain as the row: what the specialization fills
-              in, else the file name, else the short id — one rule, one place. */}
-          {record ? identText(record.document) : reference}
-          {/* The state of the head is the **completion**: the axis `beleg`
-              lives at the invoice subtype and never has a value for 16 % of
-              all documents (finding L-42). */}
-          {record ? <SourceDocumentCompletion document={record.document} /> : null}
-        </span>
+        <>
+          <span className="v2doc__ident">
+            {/* The same fallback chain as the row: what the specialization fills
+                in, else the file name, else the short id — one rule, one place. */}
+            {record ? identText(record.document) : reference}
+            {/* The state of the head is the **completion**: the axis `beleg`
+                lives at the invoice subtype and never has a value for 16 % of
+                all documents (finding L-42). */}
+            {record ? <SourceDocumentCompletion document={record.document} /> : null}
+          </span>
+          {/* After the identifier, on a line of its own: the box carries the
+              phases with their words and does not fit into a meta line. */}
+          {process ? <div className="v2doc__process">{process}</div> : null}
+        </>
       }
       size="lg"
-      // Zone 5: exactly one action, and it leads into the full view. No second
-      // button, nothing that writes.
+      // Zone 5: the way into the full view, and nothing that writes. Before it
+      // at most the caller's one action (F220); without access to the full
+      // view no button at all.
       footer={
-        record ? (
-          <DrawerFullView onClick={onOpenFull} />
+        record && (footer || onOpenFull) ? (
+          <>
+            {footer}
+            {onOpenFull ? <DrawerFullView onClick={onOpenFull} /> : null}
+          </>
         ) : null
       }
     >
-      <DrawerBody
-        reference={reference}
-        record={record}
-        loading={loading}
-        error={error}
-        provenance={provenance}
-      />
+      {tabbed ? (
+        // The strip stands in loading too, so nothing jumps when the content
+        // arrives; in error and not-found there is nothing to switch between.
+        <Tabs
+          ariaLabel="Ansicht des Belegs"
+          active={tab}
+          onPick={(key) => setPicked({ reference, tab: key })}
+          items={[
+            { key: "document", label: "Beleg" },
+            { key: "links", label: "Verlinkungen" },
+          ]}
+        />
+      ) : null}
+      {/* No `tabpanel` wrapper: the body is a flex column with a gap, and the
+          set's tabs carry none elsewhere either (SourceDocumentView). */}
+      {tabbed && tab === "links" ? (
+        links
+      ) : (
+        <DrawerBody
+          reference={reference}
+          record={record}
+          loading={loading}
+          error={error}
+          provenance={provenance}
+        />
+      )}
     </Drawer>
   );
 }

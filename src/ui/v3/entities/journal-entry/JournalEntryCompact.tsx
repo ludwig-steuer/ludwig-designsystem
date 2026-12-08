@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 import type { Currency } from "@/ludwig/shared/money";
 
 import { formatAmount } from "../../format";
@@ -140,6 +142,7 @@ export function JournalEntryCell({
   currency,
   showNames = true,
   showAmount = true,
+  showTaxKey = false,
   accountHref,
 }: {
   /** The lines of the entry, exactly as they would be stored. */
@@ -153,6 +156,15 @@ export function JournalEntryCell({
    * found while building the list 0178).
    */
   showAmount?: boolean;
+  /**
+   * The tax key after the accounts — „· BU 401", with several keys
+   * „· BU 401/301" (F1084, T1084.3: what was booked for a payment, in one
+   * line). The current DATEV form through `TaxKeyCell`, the same as the card's
+   * column, so cell and card never name the key differently (F271). Lines on
+   * an automatic account are left out: there the account carries the tax, and
+   * a key on it is the conflict the card shows with its mark.
+   */
+  showTaxKey?: boolean;
   /**
    * The way to the account **drawer**, per account number (0155).
    *
@@ -205,13 +217,46 @@ export function JournalEntryCell({
     body = <>{lines.length} Zeilen</>;
   }
 
-  if (!showAmount) return <span className="v2je__cell">{body}</span>;
+  const keyed = showTaxKey ? taxKeyLines(lines) : [];
+  const taxKeys =
+    keyed.length > 0 ? (
+      <>
+        {" "}
+        <span className="v2muted">·</span> BU{" "}
+        {keyed.map((line, i) => (
+          <Fragment key={`${line.taxKey}|${line.reverseChargeCase ?? ""}`}>
+            {i > 0 ? "/" : null}
+            <TaxKeyCell taxKey={line.taxKey} reverseChargeCase={line.reverseChargeCase ?? null} />
+          </Fragment>
+        ))}
+      </>
+    ) : null;
+
+  if (!showAmount) {
+    return (
+      <span className="v2je__cell">
+        {body}
+        {taxKeys}
+      </span>
+    );
+  }
   return (
     <span className="v2je__cell">
-      {body} <span className="v2muted">·</span>{" "}
-      <AmountCell value={total} currency={currency} />
+      {body}
+      {taxKeys} <span className="v2muted">·</span> <AmountCell value={total} currency={currency} />
     </span>
   );
+}
+
+/** One line per distinct stored key (with its § 13b case), automatic accounts left out. */
+function taxKeyLines(lines: readonly JournalLine[]): JournalLine[] {
+  const seen = new Map<string, JournalLine>();
+  for (const line of lines) {
+    const key = line.taxKey?.trim();
+    if (!key || line.automaticRate != null) continue;
+    seen.set(`${key}|${line.reverseChargeCase ?? ""}`, line);
+  }
+  return [...seen.values()];
 }
 
 /**

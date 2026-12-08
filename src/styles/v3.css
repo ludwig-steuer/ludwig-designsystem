@@ -3400,7 +3400,8 @@ button.v2ibtn[aria-disabled="true"] > * { opacity: 0.5; }
 /* The original first and large (zone 2): more document on big screens without
    the core facts and foot falling out of view. */
 .v2doc__orig,
-.v2doc__origskel {
+.v2doc__origskel,
+.v2doc__frame {
   height: clamp(320px, 62vh, 900px);
   border-radius: var(--radius-lg);
 }
@@ -3469,6 +3470,9 @@ button.v2ibtn[aria-disabled="true"] > * { opacity: 0.5; }
 
 /* Id and state side by side in the head's second line. */
 .v2doc__ident { display: inline-flex; align-items: center; gap: var(--space-2); }
+/* D1084.2 — the process picture of the drawer head, a line below the
+   identifier; the box sets its own type, not the muted meta line's. */
+.v2doc__process { margin-top: var(--space-2); color: var(--color-text); }
 /* Heading above the core facts — smaller than the drawer title, so the zone is
    recognisable without opening a second level. */
 .v2doc__h {
@@ -3923,6 +3927,37 @@ button.v2ibtn[aria-disabled="true"] > * { opacity: 0.5; }
   margin: var(--space-5);
   border: none;
 }
+
+/* D1084.1 — the PDF frame with its load state (`OriginalFrame`). The wrapper
+   takes the place the bare frame had in the card; the skeleton lies over the
+   frame until the browser reports it loaded — the frame has to exist to load.
+   Below 640 px a button stands instead (`is-phone-only`, 0255). */
+.v2card > .v2doc__frame {
+  position: relative;
+  width: calc(100% - 2 * var(--space-5));
+  margin: var(--space-5);
+}
+.v2doc__frame > .v2doc__orig { display: block; border: none; }
+.v2doc__frameskel { position: absolute; inset: 0; height: auto; border-radius: var(--radius-lg); }
+/* The frame is hidden while it loads — it still loads — so nothing of a viewer
+   that paints early shows through the pulsing skeleton (acceptance H1). */
+.v2doc__frame.is-loading > .v2doc__orig { visibility: hidden; }
+/* The word in the skeleton, top left like every text (§2). */
+.v2doc__frameword {
+  position: absolute; top: var(--space-4); left: var(--space-4);
+  font-size: var(--fs-ui-sm); line-height: var(--lh-ui-sm);
+  color: var(--color-text-muted);
+}
+.v2card > .v2doc__phone { padding: var(--space-5); }
+/* The hint after 8 s. The live region stands from the start; empty it takes no room. */
+.v2card > .v2doc__slow {
+  margin: 0 var(--space-5) var(--space-5);
+  font-size: var(--fs-ui-sm); line-height: var(--lh-ui-sm);
+  color: var(--color-text-muted);
+}
+.v2card > .v2doc__slow:empty { margin: 0; }
+/* The only way out when the frame fails — 24 px, not the 15 px of its line (acceptance H3). */
+.v2doc__slow .v2link { display: inline-flex; align-items: center; min-height: 24px; }
 
 /* ── 0076 · Document data per kind ───────────────────────────────────────
    Up to three blocks: generic rows, the kind's block, the block at the group

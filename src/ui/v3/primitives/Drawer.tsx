@@ -220,6 +220,9 @@ export function DrawerFooter({ children }: { children: ReactNode }) {
  * `onClick` for a caller that routes itself.
  *
  * @when    The `footer` of an entity drawer — always, and as its only button.
+ *          Named exception (F1084): `SourceDocumentDrawer` allows the caller's
+ *          one action before it, and none for a user without access to the
+ *          full view.
  * @instead An exit that is a different verb (assign, look up) → the same button with its own `children`. A writing action → none; the drawer looks up, it does not act.
  */
 export function DrawerFullView({

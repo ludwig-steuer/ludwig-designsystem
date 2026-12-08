@@ -4,6 +4,7 @@ import { EmptyState } from "../../primitives/EmptyState";
 import { formatCount } from "../../format";
 import { pageRangeLabel } from "./SourceDocument";
 import { Link } from "../../primitives/Link";
+import { OriginalFrame } from "./OriginalFrame";
 
 /**
  * The original, as Ludwig reads it (F285). The loader in the app decides the
@@ -49,6 +50,11 @@ export type SourceDocumentOriginal =
  * looking at. Every fifth document in the data is a partial one, cut out of a
  * collection PDF (`split_page_range`, 20 %) — without that line the reader
  * sees three pages and does not know they are pages 5–7 of 24.
+ *
+ * A PDF shows its own load state (D1084.1, `OriginalFrame`): a skeleton in
+ * the frame until the browser reports it loaded, after 8 s a hint with the
+ * way into a window of its own, and below 640 px a button „Beleg öffnen"
+ * instead of the frame.
  *
  * It deliberately cannot: **load** (the caller hands over `url` or `null`),
  * **render** a PDF itself (the browser does that; whoever wants to page
@@ -150,9 +156,8 @@ export function SourceDocumentPreview({
         actions={download}
       />
       {original.kind === "pdf" ? (
-        <iframe
-          className="v2doc__orig"
-          src={original.url}
+        <OriginalFrame
+          url={original.url}
           // Without a name of its own the frame is a nameless box to a screen
           // reader — and „Vorschau" alone does not say of what.
           title={fileName ? `Vorschau von ${fileName}` : `Vorschau: ${title}`}

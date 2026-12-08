@@ -6,6 +6,9 @@ import { MonoCell } from "../../primitives/Cells";
 import { Card, CardHead, HeadRow, Row, Table } from "../../primitives/Table";
 import { Time } from "../../primitives/Time";
 import { SourceDocumentDrawer, type SourceDocumentQuickView } from "./SourceDocumentDrawer";
+import { SourceDocumentMilestones, type MilestoneEntry } from "./SourceDocumentMilestones";
+import { ProcessBox, type ProcessPicture } from "../../patterns/ProcessPicture";
+import { HOLDER } from "@/ludwig/modules/source-docs/domain/document-process";
 
 const meta: Meta<typeof SourceDocumentDrawer> = {
   title: "v3/Entitäten/Beleg/SourceDocumentDrawer",
@@ -223,4 +226,137 @@ export const InContext: Story = {
       </div>
     );
   },
+};
+
+// ── D1084.2 · process picture, two tabs, a second action (F1084) ─────────
+
+/** The document's phases — keys as in `document-process.ts`, words as on the page. */
+const PHASES = [
+  ["intake", "Eingang"],
+  ["extraction", "Auslesen"],
+  ["booking", "Buchen"],
+  ["review", "Prüfen"],
+  ["handover", "DATEV"],
+] as const;
+
+/** Booked and assigned; the firm checks — the picture of the document page, without its dialog. */
+const PICTURE: ProcessPicture = {
+  phases: PHASES.map(([key, label], i) => ({
+    key,
+    label,
+    sub: "",
+    states: [],
+    status: i < 3 ? "done" : i === 3 ? "active" : "pending",
+  })),
+  headline: "Kanzlei prüft",
+  level: "none",
+  holder: HOLDER.firm,
+  next: "Übergabe an DATEV mit dem Stapel 08-2026-Ludwig",
+};
+
+const ENTRY: MilestoneEntry = {
+  key: "je-1",
+  date: "2026-08-30",
+  currency: "EUR",
+  stage: "accepted",
+  lines: [
+    { side: "debit", accountNumber: "4930", accountName: "Bürobedarf", amount: 966.88, taxKey: "9" },
+    { side: "debit", accountNumber: "4650", accountName: "Bewirtungskosten", amount: 114.48, taxKey: "9" },
+    { side: "debit", accountNumber: "1576", accountName: "Abziehbare Vorsteuer 19 %", amount: 168.54 },
+    { side: "credit", accountNumber: "70010", accountName: "ACME GmbH", amount: 1249.9 },
+  ],
+};
+
+const LINKS = (
+  <SourceDocumentMilestones
+    milestones={[
+      { kind: "done", at: "2026-08-30", via: "booking", reason: "Buchung erzeugt" },
+      {
+        kind: "case",
+        at: "2026-08-30",
+        href: "#case=SV-2026-0118",
+        case: {
+          caseId: "c-0118",
+          caseNumber: "SV-2026-0118",
+          fiscalYear: 2026,
+          title: "ACME Rechnung RE-4471",
+          kind: "single",
+          counterpartyName: "ACME GmbH",
+          lifecycleStatus: "closed_accepted",
+        },
+      },
+      { kind: "entries", at: "2026-08-30", entries: [ENTRY] },
+      {
+        kind: "batch",
+        at: "2026-08-31",
+        batches: [{ key: "2026-0004", label: "08-2026-Ludwig", status: "review", href: "#batch=2026-0004" }],
+      },
+    ]}
+    upcoming={[{ key: "export", label: "An DATEV übergeben" }]}
+    href="#tab=history"
+    accountHref={(n) => `#account=${n}`}
+  />
+);
+
+/**
+ * Loaded, with the process picture after the identifier and the two tabs.
+ * The picture is not clickable — a dialog over the drawer would close with
+ * it on Escape. „Verlinkungen" shows what became of the document; the foot
+ * carries the caller's action before the way into the full view (F220).
+ */
+export const WithProcessAndLinks: Story = {
+  render: function Render() {
+    const [open, setOpen] = useState(true);
+    const [said, setSaid] = useState<string | null>(null);
+    const say = (what: string) => {
+      setSaid(what);
+      setOpen(false);
+    };
+    return (
+      <div style={{ minHeight: 420 }}>
+        <Button onClick={() => setOpen(true)}>Beleg ansehen</Button>
+        {said ? <p className="lw-ui-hint">{said}</p> : null}
+        <SourceDocumentDrawer
+          open={open}
+          onClose={() => setOpen(false)}
+          reference="RE-4471"
+          record={RECORD}
+          process={<ProcessBox picture={PICTURE} />}
+          links={LINKS}
+          footer={
+            <Button variant="secondary" size="sm" onClick={() => say("footer — zurück an den Agenten.")}>
+              Zurück an den Agenten
+            </Button>
+          }
+          onOpenFull={() => say("onOpenFull — die Seite würde jetzt zur Belegansicht wechseln.")}
+        />
+      </div>
+    );
+  },
+};
+
+/**
+ * Head first: opened from a list, the row already is the document — title
+ * and identifier stand at once, the tabs too, and only the body waits for the
+ * one server round trip.
+ */
+export const LoadingWithLinks: Story = {
+  render: () => (
+    <SourceDocumentDrawer
+      open
+      onClose={() => {}}
+      reference="RE-4471"
+      record={RECORD}
+      loading
+      links={<SourceDocumentMilestones milestones={[]} loading href="#tab=history" />}
+      onOpenFull={() => {}}
+    />
+  ),
+};
+
+/** Without `onOpenFull` — an office user without access to the full view: no button that leads nowhere, no foot. */
+export const WithoutFullView: Story = {
+  render: () => (
+    <SourceDocumentDrawer open onClose={() => {}} reference="RE-4471" record={RECORD} process={<ProcessBox picture={PICTURE} />} links={LINKS} />
+  ),
 };

@@ -377,3 +377,22 @@ export const Unreadable: Story = {
     </div>
   ),
 };
+
+/**
+ * D1084.1 — the blob answers late or not at all. The address answers nothing,
+ * so the frame stays in „lädt": the skeleton lies over it instead of the
+ * browser's grey area, and after 8 s the hint with the way into a window of
+ * its own appears beneath. Below 640 px the button „Beleg öffnen" stands
+ * instead of the frame (F783).
+ */
+export const PdfHanging: Story = {
+  render: () => (
+    <div style={{ maxWidth: 720 }}>
+      <SourceDocumentPreview
+        original={{ kind: "pdf", url: "http://10.255.255.1/document-RE-4471.pdf" }}
+        title="Rechnung"
+        fileName="RE-4471-ACME.pdf"
+      />
+    </div>
+  ),
+};

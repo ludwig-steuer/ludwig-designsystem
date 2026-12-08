@@ -195,6 +195,52 @@ export const WithTaxKeyLink: Story = {
   ),
 };
 
+/**
+ * The cell with `showTaxKey` (F1084, T1084.3): one key, two keys, § 13b with
+ * its case, and an automatic account. The key stands in the current DATEV
+ * form, like the card's column — „9" reads as 401. On the automatic account
+ * the account carries the tax, so the cell names no key.
+ */
+export const CellTaxKey: Story = {
+  render: () => (
+    <div style={{ maxWidth: 620, display: "grid", gap: "var(--space-3)" }}>
+      <JournalEntryCell
+        showTaxKey
+        currency="EUR"
+        lines={[
+          { side: "debit", accountNumber: "6815", accountName: "Telefon", amount: 84, taxKey: "9" },
+          { side: "credit", accountNumber: "1200", accountName: "Bank", amount: 84 },
+        ]}
+      />
+      <JournalEntryCell
+        showTaxKey
+        currency="EUR"
+        lines={[
+          { side: "debit", accountNumber: "1200", accountName: "Bank", amount: 1475.6 },
+          { side: "credit", accountNumber: "4400", accountName: "Erlöse 19 % USt", amount: 900, taxKey: "3" },
+          { side: "credit", accountNumber: "4300", accountName: "Erlöse 7 % USt", amount: 575.6, taxKey: "2" },
+        ]}
+      />
+      <JournalEntryCell
+        showTaxKey
+        currency="EUR"
+        lines={[
+          { side: "debit", accountNumber: "6300", accountName: "Fremdleistung", amount: 500, taxKey: "94", reverseChargeCase: 7 },
+          { side: "credit", accountNumber: "70044", accountName: "Beispielbau Handels GmbH", amount: 500 },
+        ]}
+      />
+      <JournalEntryCell
+        showTaxKey
+        currency="EUR"
+        lines={[
+          { side: "debit", accountNumber: "5404", accountName: "Wareneingang 19 % VSt", amount: 21.36, automaticRate: 19 },
+          { side: "credit", accountNumber: "1200", accountName: "Bank", amount: 21.36 },
+        ]}
+      />
+    </div>
+  ),
+};
+
 export const InUse: Story = {
   render: () => (
     <div style={{ maxWidth: 760, display: "grid", gap: "var(--space-5)" }}>
