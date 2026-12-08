@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import type { ReactNode } from "react";
 import type { DuoSyncState } from "@/ludwig/modules/intake";
-import { ActionIcon, Callout, Card, CardHead, Progress, Row, StateIcon, StatusBadge, Table, Time } from "@/ui/v3";
+import { ActionIcon, Callout, Card, CardHead, ClickRow, Progress, StateIcon, StatusBadge, Table, Time } from "@/ui/v3";
 import { NOW, STEP_TEXT, USER } from "./fixtures";
 import { Board as StateBoard, ExtensionPopup, Single, type StateSpec } from "./Frame";
 
@@ -10,15 +10,18 @@ const line = { display: "flex", flexWrap: "wrap", gap: "var(--space-2)", alignIt
 /**
  * The inset of one sync (Simon 2026-12-07): set apart from the state of the
  * plugin by its own frame and heading — „Laufender Abgleich" or „Letzter
- * Abgleich" — and clickable as a whole (`Row href`), so the sync is one click
+ * Abgleich" — and clickable as a whole (`ClickRow`), so the sync is one click
  * away after its page was closed. The last line says where the click leads.
  */
-function RunInset({ heading, href, more, children }: { heading: string; href: string; more: string; children: ReactNode }) {
+/** In the plugin the click switches to the open main page (or opens one) and closes the popup — no URL, so ClickRow. */
+const openMainPage = () => {};
+
+function RunInset({ heading, more, children }: { heading: string; more: string; children: ReactNode }) {
   return (
     <Card>
       <CardHead title={heading} headingLevel={2} />
       <Table cols="minmax(0, 1fr)" priority={["primary"]}>
-        <Row href={href}>
+        <ClickRow onClick={openMainPage}>
           <span style={{ display: "grid", gap: "var(--space-1)" }}>
             <span style={{ display: "grid", gap: "var(--space-1)", color: "var(--color-text-muted)" }}>{children}</span>
             <span style={line}>
@@ -26,7 +29,7 @@ function RunInset({ heading, href, more, children }: { heading: string; href: st
               <ActionIcon action="forward" />
             </span>
           </span>
-        </Row>
+        </ClickRow>
       </Table>
     </Card>
   );
@@ -34,7 +37,7 @@ function RunInset({ heading, href, more, children }: { heading: string; href: st
 
 function LastRun({ state, text }: { state: DuoSyncState; text: string }) {
   return (
-    <RunInset heading="Letzter Abgleich" href="#ergebnis" more="Ergebnis ansehen">
+    <RunInset heading="Letzter Abgleich" more="Ergebnis ansehen">
       <strong style={{ color: "var(--color-text)" }}>Musterfirma GmbH</strong>
       <span style={line}>
         <StatusBadge axis="duo_sync" status={state} info={false} />
@@ -78,7 +81,7 @@ const D3 = () => (
     action="Abgleich öffnen"
     status={CONNECTED}
     detail={
-      <RunInset heading="Laufender Abgleich" href="#abgleich" more="Abgleich ansehen">
+      <RunInset heading="Laufender Abgleich" more="Abgleich ansehen">
         <strong style={{ color: "var(--color-text)" }}>Musterfirma GmbH</strong>
         <span style={line}>
           <StatusBadge axis="duo_sync" status="running" info={false} />

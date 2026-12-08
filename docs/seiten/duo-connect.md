@@ -538,7 +538,7 @@ tut dasselbe. Ein Klick auf den Reiter „Abgleich“ führt zur Übersicht.
 |---|---|---|---|
 | EA-01 | Übersicht (A4, A5), Zeile „Zuletzt“ | „Zuletzt: 27.11.2026, 09:14 · ‹Marke› · 12 Belege übertragen“, am Ende der Link zum Ergebnis dieses Abgleichs | Ergebnis ansehen |
 | EA-02 | Weg zurück, oben links | „Zurück zur Übersicht“ (Ergebnis, Liste vor dem Durchgang, Ergebnis des Durchgangs) · „Zurück zum Ergebnis“ (Ablauf und Ursache; Ergebnis im Einzelnen und Protokoll nach Fertig) · „Zurück zu Ablauf und Ursache“ (Ergebnis im Einzelnen und Protokoll nach einem Problem) · „Zurück zum Durchgang“ (Ergebnis eines Mandanten aus dem Durchgang) | — |
-| EA-03 | Ergebnis, Fertig (A10, AB-09, AB-20) | „Fertig.“ und der Satz wie bisher. Fläche in der Stufe success mit dem Haken (`StatusCallout` `tone="success"`, `StateIcon done`), 1-px-Rahmen (Owner 2026-12-07: kein dickerer Rahmen). Darunter die Schrittzeilen im Endzustand, dann die Zeilen aus EA-10 | **Belege in Ludwig ansehen** (primary, öffnet Ludwig in neuem Tab; nur mit `clientUrl`, sonst entfällt er) · Zurück zur Übersicht |
+| EA-03 | Ergebnis, Fertig (A10, AB-09, AB-20) | „Fertig.“ und der Satz wie bisher. Fläche in der Stufe success mit dem Haken (`StatusCallout` `tone="success"`, `StateIcon done`), 1-px-Rahmen (Owner 2026-12-07: kein dickerer Rahmen). Darunter die Schrittzeilen im Endzustand, dann die Zeilen aus EA-10 | **Belege in Ludwig ansehen** (primary, öffnet den Eingang des Mandanten in Ludwig in neuem Tab, U14; nur mit `documentInboxUrl`, sonst entfällt er) · Zurück zur Übersicht |
 | EA-04 | Ergebnis mit Problem oder Abbruch, Lösungsweg `support` (A11, A12) | „Fertig mit Problemen.“ bzw. „Abgebrochen.“, dann der Titel der Karte und „Schreiben Sie dem Ludwig-Support.“: „**Fertig mit Problemen.** Beleg-Datei nicht abrufbar. Schreiben Sie dem Ludwig-Support.“ Unter den Knöpfen: „Ihr E-Mail-Programm öffnet sich mit allen Angaben. Das Protokoll wird dabei heruntergeladen — hängen Sie die Datei an.“ Fläche warning wie bisher | E-Mail an den Support (primary) · Angaben kopieren · Zurück zur Übersicht |
 | EA-05 | dasselbe, Lösungsweg `retry` | Titel und Schritt der Karte: „**Abgebrochen.** Ludwig ist gerade nicht erreichbar. Gleichen Sie in einigen Minuten erneut ab.“ Unter den Knöpfen: „Ein neuer Versuch überträgt nichts doppelt.“ | Erneut versuchen (primary) · Zurück zur Übersicht |
 | EA-06 | dasselbe, Lösungsweg `user` | Titel und Schritt der Karte: „**Abgebrochen.** Bei DATEV abgemeldet. Melden Sie sich in DATEV neu an (SmartCard oder SmartLogin) und gleichen Sie erneut ab.“ | der Knopf der Karte aus Nachtrag 7 (hier DATEV öffnen) als primary · Zurück zur Übersicht. Hat die Karte keinen Knopf und endet ihr Schritt mit „gleichen Sie erneut ab“ (`client_mismatch`, `popup_blocked`): Erneut versuchen |
@@ -548,7 +548,7 @@ tut dasselbe. Ein Klick auf den Reiter „Abgleich“ führt zur Übersicht.
 | EA-10 | Zeilen in die Einzelheiten (Fertig: im Ergebnis; Problem: in Ablauf und Ursache) | „Ergebnis im Einzelnen“ mit Zahl · „Protokoll und Hilfe vom Support“ mit Zahl | — |
 | EA-11 | Ansicht Protokoll | Kopf „Protokoll · Musterfirma GmbH“; oben der Block „Hilfe vom Support“ (Nachtrag 2), darunter das Protokoll — dieselbe Form wie B4 (U9) | Angaben kopieren · E-Mail an den Support |
 | EA-12 | Übersicht · alle, nach Abwahl (A5) | Zählzeile „8 von 10 werden abgeglichen · 2 übersprungen“ (statt DU-02, sobald abgewählt ist). Der Knopf zählt die abgehakten (Owner 2026-12-07) | „8 Mandanten abgleichen“ bzw. „1 Mandant abgleichen“; ohne Abwahl Alle Mandanten abgleichen (DU-02) |
-| EA-13 | Durchgang nach Abwahl, Kopf (A8) und Ergebnis (DU-18) | „8 Mandanten werden abgeglichen“ · „Ergebnis · 8 Mandanten“; ohne Abwahl wie bisher „Alle Mandanten werden abgeglichen“ · „Ergebnis · Alle Mandanten“ | — |
+| EA-13 | Durchgang über weniger als alle — nach Abwahl oder über „Übrige Mandanten abgleichen“ (DU-15, DU-23) —, Kopf (A8) und Ergebnis (DU-18) | Der Kopf zählt, wer abgeglichen wird: „8 Mandanten werden abgeglichen“ · „Ergebnis · 8 Mandanten“, bei einem „1 Mandant wird abgeglichen“ · „Ergebnis · 1 Mandant“; über alle wie bisher „Alle Mandanten werden abgeglichen“ · „Ergebnis · Alle Mandanten“ | — |
 | EA-14 | Liste vor dem Durchgang (war A6), eigene Ansicht | Link in A5 „Liste ansehen und einzelne abwählen“ (DU-03). Kopf „Liste vor dem Durchgang“, Unterzeile „10 werden abgeglichen · 2 übersprungen“; Tabelle, Gruppen und „Die Abwahl gilt nur für diesen Durchgang.“ wie DU-04 bis DU-08, DU-28. Die Abwahl gilt sofort, es gibt nichts zu speichern | — |
 | EA-15 | Durchgang (A8, A13), Zeile eines Mandanten | Fertig, Fertig mit Problemen und Abgebrochen: die ganze Zeile führt in das Ergebnis dieses Mandanten, rechts ein Pfeil. Wartet, Läuft und Übersprungen führen nirgends hin. A13 trägt in der Fläche **Zurück zur Übersicht** | — |
 | EA-16 | Ergebnis eines Mandanten aus dem Durchgang | dieselbe Ansicht wie A10–A12 (U9), Weg zurück „Zurück zum Durchgang“ | wie EA-03 bis EA-07 |
@@ -557,26 +557,42 @@ Nicht in der Tabelle: AB-11 (selbst abgebrochen, neutral) und AB-20 (Fertig,
 Belegabruf abgebrochen) haben keine Karte und folgen der Form von EA-03 —
 Schrittzeilen im Ergebnis, Zeilen aus EA-10; AB-11 mit **Erneut abgleichen**
 (primary) und dem Satz daneben, AB-20 wie EA-03. DU-15 und DU-23 behalten
-ihren Knopf und bekommen **Zurück zur Übersicht** dazu.
+ihren Knopf und bekommen **Zurück zur Übersicht** dazu; der Satz „Ein neuer
+Abgleich überträgt nichts doppelt.“ steht dann unter beiden Knöpfen, nicht
+daneben, wie bei EA-04 und EA-05.
 
 **Popup (PO)** — ersetzt D1–D4, PO-01 und PO-02 (Simon 2026-12-07: „Das eine
 ist ja die Anzeige, was los ist, aber die andere ist auch immer eine Hilfe,
 wie man jetzt hier weitergeht.“). Der laufende bzw. letzte Abgleich ist ein
-eigener Einschub (`Card` mit `CardHead`, darin eine Zeile `Row href`), damit
+eigener Einschub (`Card` mit `CardHead`, darin eine Zeile `ClickRow`), damit
 er sich vom Zustand des Plugins abhebt. Der ganze Einschub ist klickbar und
-führt zu diesem Abgleich, auch wenn die Seite geschlossen war.
+führt zu diesem Abgleich, auch wenn die Seite geschlossen war: Der Klick
+wechselt zur offenen Hauptseite oder öffnet sie und schließt das Popup — ein
+`href` würde das Popup selbst umleiten (`ClickRow` @when).
 
 | Punkt | Fall | Satz | Knopf |
 |---|---|---|---|
 | PO-03 | Popup, verbunden (Zustandszeile, live) | „Verbunden als Anna Berger.“ bzw. „Verbunden.“ (BP-03) | Abgleich öffnen |
 | PO-04 | Popup, Einschub während eines Abgleichs (D3) | Überschrift „Laufender Abgleich“; Mandant; Marke „Läuft“ und der laufende Schritt; Balken „Beleg 37 von 120“; letzte Zeile „Abgleich ansehen“ mit Pfeil | — (der Einschub führt zur Ansicht „Läuft“) |
-| PO-05 | Popup, Einschub nach einem Abgleich (D1, D4) | Überschrift „Letzter Abgleich“; Mandant; Marke und Zeit; Kurzergebnis („12 Belege übertragen, Kontoumsätze von 2 Konten geholt“ bzw. „1 Beleg nicht übertragen“); letzte Zeile „Ergebnis ansehen“ mit Pfeil | — (der Einschub führt zum Ergebnis; geht das nicht, „Verlauf öffnen“ wie PO-02) |
+| PO-05 | Popup, Einschub nach einem Abgleich (D1, D4) | Überschrift „Letzter Abgleich“; Mandant; Marke und Zeit; Kurzergebnis ohne Punkt („12 Belege übertragen, Kontoumsätze von 2 Konten geholt“ bzw. „1 Beleg nicht übertragen“; nach einem Abbruch ohne Zahlen entfällt es, die Marke genügt); letzte Zeile „Ergebnis ansehen“ mit Pfeil | — (der Einschub führt zum Ergebnis; geht das nicht, „Verlauf öffnen“ wie PO-02) |
 | PO-06 | Popup, nicht verbunden (D2) | Hinweisfläche (`Callout`, Stufe Hinweis, mit Zeichen): „**Nicht verbunden.** Verbinden Sie das Plugin einmal mit Ludwig, damit es Belege und Kontoumsätze abgleichen kann.“ | **Plugin einrichten** (statt „Einrichten“: Imperativ mit Objekt, Owner 2026-12-07) |
 | PO-07 | Popup, Verbindung nicht mehr gültig | dieselbe Form in der Stufe Warnung (wie A2) mit dem Satz aus VB-02 | Neu verbinden |
 
 Der Knopf heißt in allen verbundenen Zuständen **Abgleich öffnen**; das
 Ergebnis erreicht man über den Einschub (bisher PO-02 „Ergebnis ansehen“ am
 Knopf).
+
+**Offen (Owner):** PO-07 setzt voraus, dass das Popup von einer abgelaufenen
+Verbindung erfährt; heute erfährt das nur die Hauptseite. Bis Simon
+entscheidet, zeigt das Popup dann PO-03 — eine bekannte Abweichung, die
+Hauptseite zeigt beim Öffnen A2.
+
+**Korrekturen 2026-12-08** (Rückmeldung ludwig-plugin-c2 nach dem Einbau):
+EA-03 nennt `documentInboxUrl` statt `clientUrl` (`clientUrl` bleibt beim
+Nebenweg „Mandant in Ludwig ansehen“, Nachtrag 7); EA-13 gilt auch für
+„Übrige Mandanten abgleichen“ und nennt die Einzahl; der Satz unter den
+Knöpfen von DU-15 und DU-23; `ClickRow` statt `Row href` im Popup; PO-05
+nach einem Abbruch ohne Zahlen; PO-07 offen.
 
 **Vorschlag, nicht entschieden — Verlauf und Einstellungen nach demselben
 Grundsatz** (noch nicht gebaut):

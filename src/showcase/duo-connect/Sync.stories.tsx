@@ -694,11 +694,29 @@ function BatchTable({
   );
 }
 
-function BatchHead({ done, total, skipped, stopping }: { done: number; total: number; skipped: number; stopping?: boolean }) {
+/** EA-13: the head counts whom it syncs once that is fewer than all (deselected, or „Übrige Mandanten abgleichen"). */
+function batchTitle(count?: number): string {
+  if (count === undefined) return "Alle Mandanten werden abgeglichen";
+  return count === 1 ? "1 Mandant wird abgeglichen" : `${count} Mandanten werden abgeglichen`;
+}
+
+function BatchHead({
+  done,
+  total,
+  skipped,
+  stopping,
+  count,
+}: {
+  done: number;
+  total: number;
+  skipped: number;
+  stopping?: boolean;
+  count?: number;
+}) {
   return (
     <Card>
       <CardHead
-        title="Alle Mandanten werden abgeglichen"
+        title={batchTitle(count)}
         sub={`${skipped} übersprungen`}
         actions={
           stopping ? null : (
@@ -726,7 +744,8 @@ function NowBlock({ name }: { name: string }) {
   );
 }
 
-function BatchRunning({ rows, stopping }: { rows: BatchRow[]; stopping?: boolean }) {
+/** `partial`: the batch runs over fewer than all (deselected, or „Übrige Mandanten abgleichen") — the head counts (EA-13). */
+function BatchRunning({ rows, stopping, partial }: { rows: BatchRow[]; stopping?: boolean; partial?: boolean }) {
   const runnable = rows.filter((r) => r.state !== "skipped");
   const done = runnable.filter((r) => r.state !== "queued" && r.state !== "running").length;
   const current = rows.find((r) => r.state === "running");
@@ -742,7 +761,13 @@ function BatchRunning({ rows, stopping }: { rows: BatchRow[]; stopping?: boolean
           actions={<Button size="sm">Doch weitermachen</Button>}
         />
       ) : null}
-      <BatchHead done={done} total={runnable.length} skipped={rows.length - runnable.length} stopping={stopping} />
+      <BatchHead
+        done={done}
+        total={runnable.length}
+        skipped={rows.length - runnable.length}
+        stopping={stopping}
+        count={partial ? runnable.length : undefined}
+      />
       {current ? <NowBlock name={current.client.name} /> : null}
       <BatchTable rows={rows} rowHref={(r) => (ENDED.includes(r.state) ? "#view=client" : undefined)} />
     </ExtensionShell>
@@ -1338,6 +1363,7 @@ const SYNC_STATES: StateSpec[] = [
   { id: "A7b", title: "Läuft · erster Belegabruf", uses: "ExtensionShell, StatusCallout (Satz), TextButton, PhaseProgress", missing: "", surface: page, render: () => <A7b /> },
   { id: "A8", title: "Läuft · Durchgang", uses: "ExtensionShell, Progress, PhaseProgress, FilterChips (Zählzeile), Table, GroupRow, Row href, StatusBadge", missing: "", surface: page, render: () => <BatchRunning rows={BATCH_RUNNING} /> },
   { id: "A8b", title: "Läuft · Durchgang wird angehalten", uses: "ExtensionShell, StatusCallout (Satz), Button, Progress, PhaseProgress, FilterChips, Table", missing: "", surface: page, render: () => <BatchRunning rows={BATCH_RUNNING} stopping /> },
+  { id: "A8c", title: "Läuft · Durchgang über weniger als alle", uses: "wie A8; der Kopf zählt (EA-13)", missing: "", surface: page, render: () => <BatchRunning rows={BATCH_RUNNING} partial /> },
   { id: "A9", title: "Wartet auf DATEV-Anmeldung", uses: "ExtensionShell, StatusCallout (Satz), Button, PhaseProgress (gehalten)", missing: "", surface: page, render: () => <A9 /> },
   { id: "A10", title: "Ergebnis · Fertig", uses: "ExtensionShell, TextButton (zurück), StatusCallout (Satz, success, StateIcon done), Button, PhaseProgress (Endzustand), Row href", missing: "", surface: page, render: () => <A10View ways={WAYS} /> },
   { id: "A11", title: "Ergebnis · Fertig mit Problemen, melden", uses: "ExtensionShell, TextButton (zurück), StatusCallout (Satz), Button, CopyTextButton, Row href", missing: "", surface: page, render: () => <A11View ways={WAYS} /> },
@@ -1408,6 +1434,7 @@ export const A07RunningSingle = one("A7");
 export const A07bFirstFetch = one("A7b");
 export const A08RunningBatch = one("A8");
 export const A08bBatchStopping = one("A8b");
+export const A08cBatchPartial = one("A8c");
 export const A09AwaitingDatevLogin = one("A9");
 export const A10ResultOk = one("A10");
 export const A11ResultIssues = one("A11");
