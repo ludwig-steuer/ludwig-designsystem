@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Currency } from "@/ludwig/shared/money";
 import { LEVEL_ICON, type HintLevel } from "../Icons";
+import { Link } from "./Link";
 import {
   formatAmount,
   formatBoolean,
@@ -423,8 +424,10 @@ export function ErrorRow({ message, action }: { message: string; action?: ReactN
  * the document. Monospaced and left-aligned, which is what tells it apart from
  * `AmountCell`: an amount is right-aligned and never monospaced.
  *
- * @when    A key made of digits or codes in a cell.
- * @instead An amount → AmountCell. A state → DotStatus or StatusBadge.
+ * @when    An account number, tax key, DATEV code — or a foreign number read
+ *          digit by digit (Belegfeld 1, a document's own number) — in a cell.
+ * @instead Ludwig's key of a record (SV-, D-, T-, R-) → RecordKey. An amount →
+ *          AmountCell. A state → DotStatus or StatusBadge.
  */
 export function MonoCell({
   value,
@@ -439,6 +442,47 @@ export function MonoCell({
   if (value === null || value === "") return <span className="v2muted">—</span>;
   return (
     <span className={`v2mono${tone === "muted" ? " v2mono--muted" : ""}`} title={title}>
+      {value}
+    </span>
+  );
+}
+
+/**
+ * Ludwig's key of a record — `SV-2026-0074`, `SV-2026-0686/E3`, `D-48213`,
+ * `T-0261`, `R-0042`. One form everywhere (owner 2026-12-09, 0283): mono, one
+ * step smaller, tabular, never wrapped, left — what a person reads out on the
+ * phone and types into the search looks the same in every place. The colour
+ * follows the role: text alone, muted before a name (it names, the name
+ * says), the link's colour as or inside a link.
+ *
+ * @when    A record's key as a value of its own — in a cell, before a title in
+ *          a row or a heading, in a fact, as a link.
+ * @instead Account number, tax key, DATEV code, a foreign number → MonoCell.
+ *          A key inside foreign text → TextBody with `refs` (same form). A key
+ *          as a word of a label we write (a button „Zum Sachverhalt SV-…", an
+ *          overline) stays a word of it — but one that names a record before
+ *          its title is a RecordKey again.
+ */
+export function RecordKey({
+  value,
+  href,
+  tone = "neutral",
+  title,
+}: {
+  /** `null` renders the em dash, never an empty cell. */
+  value: string | null;
+  href?: string;
+  tone?: "neutral" | "muted";
+  title?: string;
+}) {
+  if (!value) return <span className="v2muted">—</span>;
+  const cls = `v3key${tone === "muted" ? " v3key--muted" : ""}`;
+  return href ? (
+    <Link href={href} className={`v2link ${cls}`} {...(title ? { title } : {})}>
+      {value}
+    </Link>
+  ) : (
+    <span className={cls} {...(title ? { title } : {})}>
       {value}
     </span>
   );

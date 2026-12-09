@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { STATUS_REGISTRY } from "@/ludwig/ui/status/status-registry";
 
 import { daysBetween, formatTime, formatTimeFull } from "../format";
+import { RecordKey } from "../primitives/Cells";
 import { Disclosure } from "../primitives/Disclosure";
 import { Skeleton } from "../primitives/Skeleton";
 import { TextButton } from "../primitives/TextButton";
@@ -31,6 +32,8 @@ export interface TimelineItem {
   at: string;
   /** What happened — one sentence, not a paragraph. */
   title: string;
+  /** The record's key before the title (`R-0042`), in the one form of keys (0283). */
+  recordKey?: string;
   /**
    * Kind of event, in the caller's words: „Beleg", „Zahlung", „Rückfrage".
    * Without it — and without `actor` — the entry has no second line.
@@ -204,7 +207,12 @@ function Entry({
   const dayOnly = DAY_ONLY.test(item.at);
   // Only the title is the target: an amount and a badge are statements, not
   // ways — and inside the button they would stand without a gap.
-  const title = <span className="v2tl__title">{item.title}</span>;
+  const title = (
+    <span className="v2tl__title">
+      {item.recordKey ? <><RecordKey value={item.recordKey} tone="muted" /> </> : null}
+      {item.title}
+    </span>
+  );
   // A kind without a word, and no actor: then the second line would repeat the
   // icon in text — the entry stays one line (0040). Axis first, prop as
   // override, raw value last: an unknown value does not vanish, it shows (L-02).

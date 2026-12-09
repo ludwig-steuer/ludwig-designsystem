@@ -11,6 +11,7 @@ import {
   DotStatus,
   ErrorRow,
   MonoCell,
+  RecordKey,
   TableLoading,
   Timestamp,
 } from "./Cells";
@@ -241,6 +242,70 @@ export const Mono: Story = {
   ),
 };
 
+
+/**
+ * Ludwig's keys in one form (owner 2026-12-09, 0283): mono, one step smaller,
+ * never wrapped, left. Alone as a value in text colour, before a title muted,
+ * as a link in the link's colour; every kind of key, and the empty value.
+ */
+export const RecordKeyRoles: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--space-4)", maxWidth: 820 }}>
+      <Card>
+        <CardHead title="Rollen" />
+        <Table cols="160px 1fr">
+          <HeadRow>
+            <span>Sachverhalt</span>
+            <span>Rolle</span>
+          </HeadRow>
+          <Row>
+            <span>
+              <RecordKey value="SV-2026-0074" />
+            </span>
+            <span>allein, als Wert</span>
+          </Row>
+          <Row>
+            <span>
+              <RecordKey value="SV-2026-0098" href="#sv-2026-0098" />
+            </span>
+            <span>als Link</span>
+          </Row>
+          <Row>
+            <span>
+              <RecordKey value={null} />
+            </span>
+            <span>leer</span>
+          </Row>
+        </Table>
+      </Card>
+      <Card>
+        <CardHead title="Vor einem Titel" />
+        <Table cols="1fr">
+          <Row>
+            <span>
+              <RecordKey value="R-0042" tone="muted" /> Zahlungszuordnung: Kontor Brandt 402,22 €
+            </span>
+          </Row>
+          <Row>
+            <span>
+              <RecordKey value="SV-2026-0686/E3" tone="muted" /> Miete Lager Dezember 2026
+            </span>
+          </Row>
+          <Row>
+            <span>
+              <RecordKey value="D-48213" tone="muted" /> Wolkenhaus S.à r.l., Rechnung WH-26-00871
+            </span>
+          </Row>
+          <Row>
+            <span>
+              <RecordKey value="T-0261" tone="muted" /> Kartenzahlung 402,22 € am 21.11.2026
+            </span>
+          </Row>
+        </Table>
+      </Card>
+    </div>
+  ),
+};
 
 /* ── 0197: value cells ──────────────────────────────────────────────────── */
 

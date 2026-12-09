@@ -92,7 +92,8 @@ export function linkRefs(text: string, refs?: TextRefs): ReactNode {
     const href = safeHref(refs.href(key));
     out.push(
       href ? (
-        <a className="v2link v3text__ref" href={href} key={idx}>
+        // The one form of keys (0283): mono, never wrapped — also in a sentence.
+        <a className="v2link v3key" href={href} key={idx}>
           {key}
         </a>
       ) : (

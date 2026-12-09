@@ -9,7 +9,7 @@ import { ProvenanceNote } from "../../patterns/Provenance";
 import type { TextRefs } from "../../primitives/Markdown";
 import { StatusBadge } from "../../patterns/StatusBadge";
 import { Banner } from "../../primitives/Banner";
-import { AmountCell, MonoCell } from "../../primitives/Cells";
+import { AmountCell, MonoCell, RecordKey } from "../../primitives/Cells";
 import { FieldList } from "../../primitives/FieldList";
 import { Link } from "../../primitives/Link";
 import { Time } from "../../primitives/Time";
@@ -156,7 +156,7 @@ export function JournalEntryFacts({
       caseHref ? (
         <CaseCell key="c" cases={[link]} href={caseHref} showState={false} />
       ) : (
-        <span key="c">{link.caseNumber ?? "—"}</span>
+        <RecordKey key="c" value={link.caseNumber ?? null} />
       ),
     ]);
   }

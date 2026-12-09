@@ -499,6 +499,7 @@ export const Deferred: Story = {
               deferredCount: 1,
               deferredBy: {
                 id: "c7",
+                number: "R-0035",
                 title: "Läuft der Mietvertrag über 2026 hinaus?",
                 href: "#sachverhalt-2026-0412",
               },

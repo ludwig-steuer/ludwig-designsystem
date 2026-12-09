@@ -66,7 +66,7 @@ Alles Folgende gilt dem produktiven Register, wenn nicht anders gesagt.
 | Bereich | Regel |
 |---|---|
 | Palette | Fünf Farben: `primary` · `accent` · `text` · `bg-soft` · `bg`; Semantik `success`/`warning`/`danger`, entsättigt. Verboten: Gold, Warmtöne, Lila, Pink, Neon, Verläufe quer durchs Spektrum. Rollen §3. |
-| Schrift | `--font-sans` (Inter) UI + Text · `--font-serif` nur editorial (Hero, Zitat) · `--font-mono` Kontonummern, BU-Schlüssel, DATEV-Codes. Beträge immer `--font-feat-tabular`. Welche Stufe für welche Rolle und welche Überschriften-Ebene: §2a. |
+| Schrift | `--font-sans` (Inter) UI + Text · `--font-serif` nur editorial (Hero, Zitat) · `--font-mono` Kontonummern, BU-Schlüssel, DATEV-Codes und **Kennungen** (SV-, SV-…/E<n>, D-, T-, R- …) — eine Form über `RecordKey`, `--fs-ui-sm`, nie umbrochen, Farbe nach Rolle: allein Text, vor einem Titel gedämpft, als Link in Linkfarbe; steht die Kennung vor Titeln einer Liste, hält eine Zeile ohne Kennung den Platz (**Owner 2026-12-09**, 0283). In einem Satz, den das Set selbst schreibt („Zum Sachverhalt SV-…“ auf einem Knopf, Overline), bleibt sie Wort des Satzes. Nennt der Satz aber einen Datensatz mit Titel („Endet mit der Antwort auf R-0041 „…““), steht die Kennung als `RecordKey` vor dem Titel. Fremde Nummern (Rechnungsnummer, Belegfeld 1) sind keine Kennungen: `MonoCell`. Im Fließtext trägt eine Kennung als Link das Linkgewicht (600), damit nicht die Farbe allein sie vom Text trennt. Beträge immer `--font-feat-tabular`. Welche Stufe für welche Rolle und welche Überschriften-Ebene: §2a. |
 | Raster | 4-px-Grundraster, 8-px-Rhythmus, Abstände nur aus `--space-*`. |
 | Rand | 1 px, nie dicker (Ausnahme aktiver Tab 2 px). `--color-border` Standard, `-strong` Tabellenblock, `-subtle` Zeile, `-control` Eingabeelement (3:1). |
 | Karte | Weiß; 1 px `--color-border` **oder** `--shadow-sm`, nie beides. Radius `--radius-md`, hervorgehoben `--radius-lg`. Kopf mit Trennlinie auf `--color-surface-head` (A3). Padding ≥ `--space-5`, Inhaltskarten `--space-6`. |
@@ -108,7 +108,7 @@ lesende Register: Login, Hilfe, Marketing, Onboarding-Erklärseiten.
 | Lesetext | `Markdown`, `ProseCard` | ui · 400 · text | `p`; Überschriften `h3`/`h4` | Begründung, Notiz, Agententext |
 | Feldlabel | `Field`, `legend` in `RadioGroup` | ui-sm · 600 · muted | `label`/`legend` | über jedem Feld (0089) |
 | Tabellenkopf | `HeadRow`, `DataTable` | ui-sm · 600 · subtle | `th scope=col` | Spaltenkopf |
-| Zahl, Mono | `.lw-numeric`, `.lw-mono`, Wertzellen | erbt | – | Beträge `tnum`; Konto, BU, DATEV-Code mono |
+| Zahl, Mono | `.lw-numeric`, `.lw-mono`, Wertzellen | erbt | – | Beträge `tnum`; Konto, BU, DATEV-Code mono (`MonoCell`); Kennungen mono (`RecordKey`, 0283) |
 | Zustandstitel | `EmptyState` | ui-md · 600 · text | `p`, kein `h` | Leerzustand — nie größer als der Kopf seiner Karte |
 
 **Überschriften-Ordnung.**
@@ -231,7 +231,7 @@ Vorzeichen.
 | **L2 Master-Detail statt Modal** | Bis drei Spalten: Schritt-Rail (sticky, Zähler + Ampel je Schritt) · Liste · Detail. Auswahl in URL `?sel=` (R8). Dialog nur für Bestätigung mit irreversibler Folge (I2). Formulare, Rückfragen, Begründungen leben im Detail. |
 | **L3 Bestehendes öffnet als Drawer** | Beleg, Sachverhalt, Kontenblatt, Partner: über der Arbeit per Search-Param, `Esc` schließt, Listenposition bleibt. Nie Seitenwechsel. |
 | **L4 Linksbündig, immer** | Auch Leerzustand und Dialog. Zentrierte Illustration = lesendes Register. |
-| **L5 DATEV-Ordnung** | Konten/Salden: `Konto \| Beschreibung \| Betrag S \| Betrag H \| Saldo`. Buchungssatz: `Datum · Umsatz · S/H · BU · Konto · Gegenkonto · Beleg · Text`. Kontonummer/BU in `--font-mono`. Keine eigene Ordnung, wo DATEV eine hat. |
+| **L5 DATEV-Ordnung** | Konten/Salden: `Konto \| Beschreibung \| Betrag S \| Betrag H \| Saldo`. Buchungssatz: `Datum · Umsatz · S/H · BU · Konto · Gegenkonto · Beleg · Text`. Kontonummer/BU in `--font-mono`; Kennungen Ludwigs ebenso, über `RecordKey` (Owner 2026-12-09). Keine eigene Ordnung, wo DATEV eine hat. |
 | **L6 Leerzustand sagt, was geprüft wurde** | Prüfschritt ohne offene Punkte: Haken `--color-success` + **ein Satz mit Zahl** („Alle 47 Bankumsätze sind zugeordnet."). Spaltenkopf bleibt. |
 | **L7 Abweichungsskala, Prüfungen im Akkordeon** | \|%\| auf der Skala §3: Debug ≤ 15 · Hinweis ≤ 50 · Warnung ≤ 100 · Fehler > 100; Schwellen in **einer** Domain-Funktion, nicht im CSS. Bestandene Prüfungen in einer Zeile („12 Prüfungen bestanden"), offene aufgeklappt. **llcto für den Owner, 2026-10-27 (0232):** Die Oberfläche sagt „Prüfung", nicht „Prüfpunkt"; die Zeile einer Gruppe nennt keine Codes, der Code steht klein an der einzelnen Prüfung. |
 
@@ -320,7 +320,7 @@ Vor der Migration und bei der Abnahme jeder Route aus §11.4:
 
 - [ ] Register bestimmt (§1); produktiv → bei 390 und 820 px bedienbar, am Desktop unverändert (L1, 0253)
 - [ ] Die **Frage der Seite** in einem Satz; jede Spalte beantwortet sie; Spalten, die > 50 % leer sind, fliegen in `.v2sub` oder Detail (V8)
-- [ ] Spaltenordnung DATEV, wo DATEV eine hat; Kontonummern/BU mono (L5)
+- [ ] Spaltenordnung DATEV, wo DATEV eine hat; Kontonummern/BU mono (L5); jede Kennung über `RecordKey` (0283)
 - [ ] Jede Tabelle in einer Karte mit Kopf + Spaltenkopf (V5); Zeilen ≤ `.v2tbl__row` (V1)
 - [ ] Jede Status-Spalte `StatusHeader` (`@/ui/v3`, 0077 — Wort + (i), Legende aus der Registry) + `StatusBadge`, jede Achse in der Registry mit State-Tabelle im Topic (Z1–Z4)
 - [ ] Fünf Zustände je Liste, drei Leertexte, Erledigt-Leerzustand mit Zahl (V9, T6, L6)

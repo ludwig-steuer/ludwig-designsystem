@@ -4,6 +4,7 @@ import { caseKindLabel } from "@/ludwig/modules/accounting-cases/domain";
 import { asCurrency } from "@/ludwig/shared/money";
 import { StatusBadge } from "../../patterns/StatusBadge";
 import { Amount } from "../../primitives/Amount";
+import { RecordKey } from "../../primitives/Cells";
 import { ActionIcon } from "../../Icons";
 import { Callout } from "../../primitives/Callout";
 import { Drawer, DrawerFullView } from "../../primitives/Drawer";
@@ -102,7 +103,7 @@ export function CaseDrawer({
             {/* The reference is what was **looked up** — not what came back.
                 Deriving it from the record would hide the one case that
                 matters: a record whose number differs from the reference. */}
-            <code>{reference}</code>
+            <RecordKey value={reference} tone="muted" />
             {record.facts.lifecycleStatus ? (
               <StatusBadge axis="accounting_case" status={record.facts.lifecycleStatus} info={false} />
             ) : null}

@@ -10,6 +10,7 @@ import type {
 import { resolveStatus } from "@/ludwig/ui/status/status-registry";
 
 import { Amount } from "../../primitives/Amount";
+import { RecordKey } from "../../primitives/Cells";
 import { Link } from "../../primitives/Link";
 import { Row } from "../../primitives/Table";
 import { Time } from "../../primitives/Time";
@@ -502,13 +503,7 @@ export function SourceDocumentRow({ document }: { document: SourceDocumentVM }) 
       {/* Rank 6 — the case, one click away. */}
       <span className="v2doc__case">
         {document.caseNumber ? (
-          document.caseHref ? (
-            <Link className="v2link" href={document.caseHref}>
-              {document.caseNumber}
-            </Link>
-          ) : (
-            document.caseNumber
-          )
+          <RecordKey value={document.caseNumber} {...(document.caseHref ? { href: document.caseHref } : {})} />
         ) : null}
       </span>
 

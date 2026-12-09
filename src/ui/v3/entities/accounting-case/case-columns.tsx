@@ -5,7 +5,7 @@ import { StatusInfoButton } from "../../patterns/StatusInfoButton";
 import { Amount } from "../../primitives/Amount";
 import { Badge } from "../../primitives/Badge";
 import { Link } from "../../primitives/Link";
-import { MonoCell } from "../../primitives/Cells";
+import { RecordKey } from "../../primitives/Cells";
 import { Time } from "../../primitives/Time";
 import { caseIdentifier, caseTitle } from "./case-title";
 import { asCurrency } from "@/ludwig/shared/money";
@@ -148,7 +148,7 @@ export function caseColumns({
       // `caseIdentifier`, not the raw number: a case without one still has to
       // be nameable, and the em dash would say „none" — it has an identity,
       // it just has no number (acceptance 0096, M6).
-      cell: (c) => <MonoCell value={caseIdentifier(c)} />,
+      cell: (c) => <RecordKey value={caseIdentifier(c)} />,
     },
     amount: {
       key: "amount",

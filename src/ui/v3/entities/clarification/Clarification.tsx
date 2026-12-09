@@ -6,6 +6,7 @@ import type {
 } from "@/ludwig/modules/accounting-cases/domain";
 import type { ClarificationSeverity } from "@/ludwig/modules/invoices/domain/invoice";
 
+import { RecordKey } from "../../primitives/Cells";
 import { Disclosure } from "../../primitives/Disclosure";
 import { EmptyState } from "../../primitives/EmptyState";
 import { Time } from "../../primitives/Time";
@@ -135,6 +136,7 @@ export function ClarificationCell({
   const target = href ?? clarification.href ?? undefined;
   const body = (
     <>
+      {clarification.number ? <RecordKey value={clarification.number} tone="muted" /> : null}
       {/* One line, cut with an ellipsis; the whole question is in the hover. */}
       <span className="v2cl__clamp" title={clarification.title}>
         {clarification.title}
@@ -195,15 +197,7 @@ export function ClarificationRow({
     <div className="v2cl__row">
       {showCase && (c.caseNumber || c.caseTitle) ? (
         <div className="v2cl__case">
-          {c.caseNumber ? (
-            c.href ? (
-              <Link className="v2link" href={c.href}>
-                {c.caseNumber}
-              </Link>
-            ) : (
-              <span className="v2main">{c.caseNumber}</span>
-            )
-          ) : null}
+          {c.caseNumber ? <RecordKey value={c.caseNumber} {...(c.href ? { href: c.href } : {})} /> : null}
           {c.caseTitle ? <span className="v2sub">{c.caseTitle}</span> : null}
         </div>
       ) : null}
@@ -214,7 +208,7 @@ export function ClarificationRow({
           the badges around. The whole of it stays in the hover.
         */}
         {/* Before the title: down a list the keys form a column (0282). */}
-        {c.number ? <span className="v3clnum">{c.number}</span> : null}
+        {c.number ? <RecordKey value={c.number} tone="muted" /> : null}
         {onOpen ? (
           <button type="button" className="v2link v2rowlink v2cl__clamp v2cl__open" title={c.title} onClick={onOpen}>
             {c.title}
@@ -445,6 +439,7 @@ export function toTodoItem(c: ClarificationVM): TodoItem | null {
     id: c.id,
     state: TODO_STATE[c.state],
     title: c.title,
+    ...(c.number ? { recordKey: c.number } : {}),
     sub: AUDIENCE_LABEL[c.audience],
     blocking: c.severity === "required",
   };

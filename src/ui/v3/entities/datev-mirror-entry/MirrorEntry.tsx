@@ -2,7 +2,7 @@ import type { Currency } from "@/ludwig/shared/money";
 
 import { EntityIcon } from "../../Icons";
 import { StatusBadge } from "../../patterns/StatusBadge";
-import { AmountCell, MonoCell } from "../../primitives/Cells";
+import { AmountCell, MonoCell, RecordKey } from "../../primitives/Cells";
 import { EmptyState } from "../../primitives/EmptyState";
 import { Link } from "../../primitives/Link";
 import { Time } from "../../primitives/Time";
@@ -188,7 +188,7 @@ export function MirrorEntryRow({
   return (
     <div className="v3mir__row">
       <div className="v3mir__head">
-        {showCase && entry.caseNumber ? <span className="v2sub">{entry.caseNumber}</span> : null}
+        {showCase && entry.caseNumber ? <RecordKey value={entry.caseNumber} tone="muted" /> : null}
         {target ? <Link href={target}>{title}</Link> : title}
         {/* Right-aligned as a group: the state must not move with the length
             of the text, and down a list it becomes a column one can scan. */}

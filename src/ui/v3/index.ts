@@ -179,6 +179,7 @@ export {
   TableLoading,
   ErrorRow,
   MonoCell,
+  RecordKey,
   type CellTone,
 } from "./primitives/Cells";
 export { RawRecord, RawValue, type RawFormat } from "./primitives/RawRecord";

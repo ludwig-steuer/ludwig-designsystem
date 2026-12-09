@@ -4,7 +4,7 @@ import type { Currency } from "@/ludwig/shared/money";
 
 import { formatCount } from "../../format";
 
-import { AmountCell, ErrorRow, MonoCell, TableLoading } from "../../primitives/Cells";
+import { AmountCell, ErrorRow, MonoCell, RecordKey, TableLoading } from "../../primitives/Cells";
 import { EmptyState } from "../../primitives/EmptyState";
 import { HeadRow, Row, Table, EmptyRow } from "../../primitives/Table";
 import { Time } from "../../primitives/Time";
@@ -12,7 +12,6 @@ import { EntityIcon } from "../../Icons";
 import { StatusBadge, StatusDotLegend } from "../../patterns/StatusBadge";
 import { StatusInfoButton, StatusLegendButton } from "../../patterns/StatusInfoButton";
 import { columnsMinWidth, type ColumnDef } from "../../patterns/DataTable";
-import { Link } from "../../primitives/Link";
 import { SourceDocumentRefCell } from "../source-document/SourceDocumentRefCell";
 import { TaxKeyCell } from "../journal-entry/TaxKey";
 import { AccountCell } from "./Account";
@@ -388,16 +387,9 @@ export function accountEntryColumns({
       key: "case",
       header: "Sachverhalt",
       width: "112px",
-      cell: (e) =>
-        !e.caseNumber ? (
-          <span className="v2muted">—</span>
-        ) : caseHref && e.caseId ? (
-          <Link href={caseHref(e.caseId)} className="v3cell-link v2mono">
-            {e.caseNumber}
-          </Link>
-        ) : (
-          <MonoCell value={e.caseNumber} />
-        ),
+      cell: (e) => (
+        <RecordKey value={e.caseNumber ?? null} {...(caseHref && e.caseId ? { href: caseHref(e.caseId) } : {})} />
+      ),
     },
     batchId: {
       key: "batchId",

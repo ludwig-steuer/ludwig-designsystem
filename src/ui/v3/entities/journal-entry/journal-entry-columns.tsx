@@ -6,7 +6,7 @@ import type { ColumnDef } from "../../patterns/DataTable";
 import { ProvenanceMark } from "../../patterns/Provenance";
 import { StatusBadge } from "../../patterns/StatusBadge";
 import { StatusInfoButton } from "../../patterns/StatusInfoButton";
-import { AmountCell, MonoCell } from "../../primitives/Cells";
+import { AmountCell, MonoCell, RecordKey } from "../../primitives/Cells";
 import { Link } from "../../primitives/Link";
 import { Time } from "../../primitives/Time";
 import { CaseCell } from "../accounting-case/CaseCell";
@@ -403,7 +403,7 @@ export function journalEntryColumns(options: JournalEntryColumnOptions = {}): Co
       width: "104px",
       cell: (e) => {
         if (!e.case) return <span className="v2muted">—</span>;
-        if (!caseHref || !e.case.id) return <span className="v2mono">{e.case.number ?? "—"}</span>;
+        if (!caseHref || !e.case.id) return <RecordKey value={e.case.number ?? null} />;
         return (
           <CaseCell
             cases={[

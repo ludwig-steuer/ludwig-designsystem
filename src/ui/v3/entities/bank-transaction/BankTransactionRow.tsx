@@ -1,4 +1,5 @@
 import { Amount } from "../../primitives/Amount";
+import { RecordKey } from "../../primitives/Cells";
 import { StatusBadge } from "../../patterns/StatusBadge";
 import { resolveEventBookingState } from "./derive";
 import { caseIdentifier, caseTitle } from "../accounting-case/case-title";
@@ -82,7 +83,7 @@ function SplitRows({ transaction }: { transaction: BankTransactionRowData }) {
       <td className="v2btxrow__split" colSpan={999}>
         {transaction.cases.map((c) => (
           <div className="v2btxrow__splitrow" key={c.caseId}>
-            <span>{caseIdentifier(c)}</span>
+            <RecordKey value={caseIdentifier(c)} />
             <span className="v2btxrow__splittitle">{caseTitle(c)}</span>
             {/* The state of this case's event, here and not only in the row:
                 from three cases on the row condenses (0193), and „which one

@@ -7,6 +7,7 @@ const KRAUSE = "Tom Krause";
 export const ITEMS: ThreadItem[] = [
   {
     id: "q1",
+    number: "R-0031",
     title: "Gehört die Rechnung zu diesem Mandanten?",
     question: "Die Rechnung ist an „Muster GmbH“ adressiert. Ist das der Mandant?",
     state: "answered",
@@ -30,6 +31,7 @@ export const ITEMS: ThreadItem[] = [
   },
   {
     id: "q2",
+    number: "R-0033",
     title: "Liegt die Teilnehmerliste vor?",
     question: "Für die Bewirtung fehlt die Teilnehmerliste. Liegt sie vor?",
     state: "answered",
@@ -43,6 +45,7 @@ export const ITEMS: ThreadItem[] = [
   },
   {
     id: "q3",
+    number: "R-0036",
     title: "Welcher Steuersatz gilt für die Übernachtung?",
     question: "Die Übernachtung ist mit 19 % ausgewiesen. Gilt 7 %?",
     state: "deferred",
@@ -56,6 +59,7 @@ export const ITEMS: ThreadItem[] = [
   },
   {
     id: "q4",
+    number: "R-0038",
     title: "Bewirtung oder Reisekosten? Beleg nennt beides",
     state: "open",
     severity: "required",

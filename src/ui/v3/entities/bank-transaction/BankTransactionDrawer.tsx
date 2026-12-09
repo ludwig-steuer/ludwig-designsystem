@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { ActionIcon } from "../../Icons";
 import { Callout } from "../../primitives/Callout";
+import { RecordKey } from "../../primitives/Cells";
 import { Drawer, DrawerFullView } from "../../primitives/Drawer";
 import { EmptyState } from "../../primitives/EmptyState";
 import { FieldListHead } from "../../primitives/FieldList";
@@ -106,7 +107,7 @@ export function BankTransactionDrawer({
           <span className="v2btxd__meta">
             {/* What was **looked up**, not what came back: with a record the
                 two can differ, and only the reference says what was asked. */}
-            <code>{reference}</code>
+            <RecordKey value={reference} tone="muted" />
             <Amount value={record.amount} currency={record.currency} size="sm" />
             {/* The word stands **visibly**, not in a `title`: a bare date does
                 not say which of the two it is (finding L-61), and a `title`

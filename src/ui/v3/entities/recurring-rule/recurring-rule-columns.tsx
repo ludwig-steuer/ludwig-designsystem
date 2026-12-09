@@ -12,7 +12,7 @@ import type { PreviewAccount } from "@/ludwig/modules/recurring-rules/domain/boo
 import { formatCount } from "../../format";
 import type { ColumnDef } from "../../patterns/DataTable";
 import { StatusBadge } from "../../patterns/StatusBadge";
-import { AmountCell, MonoCell } from "../../primitives/Cells";
+import { AmountCell, MonoCell, RecordKey } from "../../primitives/Cells";
 import { Time } from "../../primitives/Time";
 import { AccountCell } from "../account/Account";
 import { CaseCell } from "../accounting-case/CaseCell";
@@ -407,7 +407,7 @@ function Case({
     <CaseCell cases={[link]} href={href} showState={false} />
   ) : (
     <>
-      <code className="v2rrrow__caseno">{caseIdentifier(link)}</code>
+      <RecordKey value={caseIdentifier(link)} tone="muted" />
       <span className="v2trunc">{caseTitle(link)}</span>
     </>
   );

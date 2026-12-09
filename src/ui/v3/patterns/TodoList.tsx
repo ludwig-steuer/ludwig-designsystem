@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 
 import { ActionIcon } from "../Icons";
+import { RecordKey } from "../primitives/Cells";
 import { useHotkeys } from "./Hotkeys";
 import { StateIcon, type StateKind } from "./Review";
 
@@ -28,6 +29,8 @@ export interface TodoItem {
   id: string;
   state: StateKind;
   title: string;
+  /** The record's key before the title (`R-0042`), in the one form of keys (0283). */
+  recordKey?: string;
   sub?: string;
   /** The number block on the right — amount, quantity, balance. Right-aligned, tabular. */
   right?: React.ReactNode;
@@ -156,7 +159,10 @@ export function TodoList({
         <StateIcon state={it.state} />
       </span>
       <span style={{ minWidth: 0 }}>
-        <span className="v2lp__title">{it.title}</span>
+        <span className="v2lp__title">
+          {it.recordKey ? <><RecordKey value={it.recordKey} tone="muted" /> </> : null}
+          {it.title}
+        </span>
         {it.sub ? <span className="v2lp__sub">{it.sub}</span> : null}
       </span>
       {it.right ? <span className="v2todo__right">{it.right}</span> : null}

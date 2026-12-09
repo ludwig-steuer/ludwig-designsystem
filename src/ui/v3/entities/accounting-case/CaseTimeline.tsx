@@ -136,6 +136,8 @@ export interface CaseTimelineClarification {
   id: string;
   type: ClarificationType;
   title: string;
+  /** Its key `R-0042` (contract v1), before the title in the one form of keys (0283). */
+  number?: string;
   /** `created_at` — the strand shows the day, the detail the time. */
   raisedAt: string;
   answeredAt?: string | null;
@@ -320,6 +322,7 @@ export function CaseTimeline({
       at: calendarDay(c.raisedAt),
       ...(outOfFocus(c.id) ? { dim: true } : {}),
       title: c.title,
+      ...(c.number ? { recordKey: c.number } : {}),
       icon: lead(null, <KindIcon of={MessageCircleQuestionMark} label={word} />),
       right: (
         <>

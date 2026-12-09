@@ -82,6 +82,8 @@ const COMMENT: ClarificationVM = {
 };
 
 const ALL = [OPEN_REQUIRED, OPEN_CLIENT, DEFERRED, ANSWERED, COMMENT];
+/** With their keys (contract v1); the note gets none (F1091). */
+const NUMBERED: ClarificationVM[] = ALL.map((c, i) => (c.type === "comment" ? c : { ...c, number: `R-${String(38 + i).padStart(4, "0")}` }));
 
 export const Filled: Story = {
   render: () => (
@@ -101,7 +103,7 @@ export const WithNumber: Story = {
     <Card>
       <CardHead title="Rückfragen" sub="Sachverhalt SV-2026-0184" />
       <ClarificationList
-        clarifications={ALL.map((c, i) => (c.type === "comment" ? c : { ...c, number: `R-${String(38 + i).padStart(4, "0")}` }))}
+        clarifications={NUMBERED}
       />
     </Card>
   ),
@@ -171,8 +173,9 @@ export const Preview: Story = {
       <CardHead title="Begründung der Buchung" sub="worauf sie sich stützt" />
       <div style={{ padding: "var(--space-4)", display: "grid", gap: "var(--space-2)" }}>
         <span className="v2sub">Quellen</span>
-        <ClarificationCell clarification={ANSWERED} href="#" />
-        <ClarificationCell clarification={OPEN_REQUIRED} />
+        {/* With its key (contract v1) in the one form of keys (0283). */}
+        <ClarificationCell clarification={{ ...ANSWERED, number: "R-0041" }} href="#" />
+        <ClarificationCell clarification={{ ...OPEN_REQUIRED, number: "R-0038" }} />
       </div>
     </Card>
   ),
@@ -187,14 +190,14 @@ export const InFrame: Story = {
   render: function Frames() {
     const [selected, setSelected] = useState<string | null>("c1");
     return (
-      <div style={{ display: "grid", gap: "var(--space-6)" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--space-6)" }}>
         <Card>
           <CardHead title="Als Posten" sub="TodoList über toTodoItem" />
           <TodoList
             groups={[
               {
                 label: "Rückfragen",
-                items: ALL.map(toTodoItem).filter((i) => i !== null),
+                items: NUMBERED.map(toTodoItem).filter((i) => i !== null),
               },
             ]}
             selectedId={selected}
@@ -206,10 +209,11 @@ export const InFrame: Story = {
           <CardHead title="Im Strang" sub="CaseTimeline — ohne den Kommentar" />
           <CaseTimeline
             events={[]}
-            clarifications={ALL.map((c) => ({
+            clarifications={NUMBERED.map((c) => ({
               id: c.id,
               type: c.type,
               title: c.title,
+              ...(c.number ? { number: c.number } : {}),
               raisedAt: c.raisedAt,
               answeredAt: c.answeredAt ?? null,
               deferredUntil: c.deferredUntil ?? null,
@@ -220,7 +224,7 @@ export const InFrame: Story = {
         </Card>
         <Card>
           <CardHead title="In der Liste" sub="hier steht der Kommentar" />
-          <ClarificationList clarifications={ALL} />
+          <ClarificationList clarifications={NUMBERED} />
         </Card>
       </div>
     );

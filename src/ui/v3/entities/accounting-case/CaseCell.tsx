@@ -1,5 +1,5 @@
 import { StatusBadge } from "../../patterns/StatusBadge";
-import { AmountCell } from "../../primitives/Cells";
+import { AmountCell, RecordKey } from "../../primitives/Cells";
 import { Link } from "../../primitives/Link";
 import { caseIdentifier, caseTitle, type CaseLink } from "./case-title";
 
@@ -88,12 +88,10 @@ export function CaseCell({
           {layout === "number" ? (
             // The identifier **is** the link here: without a title there would
             // be no way left, because in the other layouts the title carries it.
-            <Link href={href(c.caseId)} className="v2case__link">
-              <code className="v2case__no">{caseIdentifier(c)}</code>
-            </Link>
+            <RecordKey value={caseIdentifier(c)} href={href(c.caseId)} />
           ) : (
             <>
-              <code className="v2case__no">{caseIdentifier(c)}</code>
+              <RecordKey value={caseIdentifier(c)} tone="muted" />
               <Link href={href(c.caseId)} className="v2case__link" title={caseTitle(c)}>
                 {caseTitle(c)}
               </Link>

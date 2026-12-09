@@ -7,6 +7,7 @@ import {
 } from "./derive";
 import { caseIdentifier } from "../accounting-case/case-title";
 import type { ColumnDef } from "../../patterns/DataTable";
+import { RecordKey } from "../../primitives/Cells";
 import { Link } from "../../primitives/Link";
 import { ActionIcon } from "../../Icons";
 import { Badge } from "../../primitives/Badge";
@@ -417,7 +418,7 @@ function EventStateCell({ transaction }: { transaction: BankTransactionRowData }
             {/* With several cases the badge alone would not say which event
                 it belongs to — and „which one" is the whole point of rank 7. */}
             {transaction.cases.length > 1 ? (
-              <span className="v2btxrow__statefor">{caseIdentifier(c)}</span>
+              <RecordKey value={caseIdentifier(c)} tone="muted" />
             ) : null}
             <StatusBadge axis="event_booking" status={state.value} info={false} />
           </span>

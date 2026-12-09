@@ -4,6 +4,7 @@ import type { CaseListItem } from "@/ludwig/modules/accounting-cases/domain";
 import { asCurrency } from "@/ludwig/shared/money";
 
 import { Amount } from "../../primitives/Amount";
+import { RecordKey } from "../../primitives/Cells";
 import { Link } from "../../primitives/Link";
 import { Card, CardHead } from "../../primitives/Table";
 import { StatusBadge } from "../../patterns/StatusBadge";
@@ -113,7 +114,7 @@ export function CaseCard({
             ) : null}
           </span>
         }
-        sub={caseIdentifier(c)}
+        sub={<RecordKey value={caseIdentifier(c)} tone="muted" />}
         actions={aside}
       />
       <div className="v2casecard__body">

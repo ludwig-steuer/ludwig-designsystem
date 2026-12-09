@@ -12,7 +12,7 @@ import type { RationaleSourceKind } from "@/ludwig/modules/accounting-cases/doma
 import type { Actor } from "@/ludwig/modules/audit-log/domain/types";
 
 import type { Currency } from "@/ludwig/shared/money";
-import { AmountCell } from "../../primitives/Cells";
+import { AmountCell, RecordKey } from "../../primitives/Cells";
 import { Callout } from "../../primitives/Callout";
 import { Disclosure } from "../../primitives/Disclosure";
 import { Link } from "../../primitives/Link";
@@ -288,7 +288,7 @@ export interface ClarificationDetailVM {
    * instead of showing a bare day. The link leads to the case page, where the
    * question lives; a clarification has no view of its own.
    */
-  deferredBy?: { id: string; title: string; href?: string } | null;
+  deferredBy?: { id: string; title: string; href?: string; /** Its key `R-…` (0283). */ number?: string } | null;
   /** What the question rests on, by kind (0214). Given, it replaces the flat `sources` list. */
   evidence?: ClarificationEvidence | null;
   /**
@@ -509,7 +509,7 @@ function Evidence({ e, select }: { e: ClarificationEvidence; select: Select }) {
               {cases.map((x) => (
                 <Row key={x.id}>
                   <Pick kind="case" row={x} select={select}>
-                    <span className="v2mono">{x.number}</span>
+                    <RecordKey value={x.number} />
                   </Pick>
                   <span className="v2trunc" title={x.title ?? undefined}>{x.title ?? "—"}</span>
                 </Row>
@@ -664,7 +664,16 @@ function EvidencePanel({ e, select }: { e: ClarificationEvidence; select: Select
     {
       kind: "case",
       label: "Sachverhalt",
-      items: g.cases.map((x) => ({ row: x, main: x.title ? `${x.number} · ${x.title}` : x.number })),
+      items: g.cases.map((x) => ({
+        row: x,
+        main: x.title ? (
+          <>
+            <RecordKey value={x.number} tone="muted" /> {x.title}
+          </>
+        ) : (
+          <RecordKey value={x.number} />
+        ),
+      })),
     },
     {
       kind: "document",
@@ -1066,7 +1075,7 @@ export function ClarificationCard({
           under it (0242, owner 2026-11-02): running text, not a muted lead —
           it is what to decide, not an introduction. */}
       <h2 className="lw-ui-section v2clc__q" ref={headingRef} tabIndex={-1}>
-        {c.number ? <><span className="v3clnum">{c.number}</span> </> : null}
+        {c.number ? <><RecordKey value={c.number} tone="muted" /> </> : null}
         {c.title}
       </h2>
       {c.question && c.question.trim() !== c.title.trim() ? (
@@ -1091,7 +1100,7 @@ export function ClarificationCard({
       {showTitle ? (
         <>
           <h3 className="v2clc__title">
-            {c.number ? <><span className="v3clnum">{c.number}</span> </> : null}
+            {c.number ? <><RecordKey value={c.number} tone="muted" /> </> : null}
             {c.title}
           </h3>
           <div className="v2clc__badges">
@@ -1164,6 +1173,7 @@ export function ClarificationCard({
           {c.deferredBy ? (
             <p className="v2clc__deferby">
               Endet mit der Antwort auf{" "}
+              {c.deferredBy.number ? <><RecordKey value={c.deferredBy.number} tone="muted" /> </> : null}
               {c.deferredBy.href ? (
                 <Link className="v2link" href={c.deferredBy.href}>
                   „{c.deferredBy.title}"

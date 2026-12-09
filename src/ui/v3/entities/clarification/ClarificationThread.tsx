@@ -1,3 +1,4 @@
+import { RecordKey } from "../../primitives/Cells";
 import { Disclosure } from "../../primitives/Disclosure";
 import { Time } from "../../primitives/Time";
 import { StatusBadge } from "../../patterns/StatusBadge";
@@ -28,6 +29,7 @@ function Line({ c, current }: { c: ThreadItem; current: boolean }) {
       <Time value={c.raisedAt} format="date" size="sm" />
       {isComment ? null : <StatusBadge axis="clarification" status={c.state} info={false} />}
       <span className="v3clt__title" title={c.title}>
+        {c.number ? <><RecordKey value={c.number} tone="muted" /> </> : null}
         {c.title}
       </span>
       {current ? <span className="v3clt__current">aktuell</span> : null}

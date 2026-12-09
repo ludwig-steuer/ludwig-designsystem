@@ -3069,6 +3069,8 @@ button.v2ibtn[aria-disabled="true"] > * { opacity: 0.5; }
 .v3mir__row { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 /* Text left, the number block right — it must not move with the text length. */
 .v3mir__head { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+/* Narrow: key and text first, the state group on its own line (0283 M3). */
+@media (max-width: 639.98px) { .v3mir__head { flex-wrap: wrap; } }
 /* Amount and badge each keep their column, even when one is empty: otherwise
    the numbers of the rows spread over the width of the widest badge — measured
    in the acceptance of 0040, where ten amounts ended across 86 px. The widest
@@ -3100,8 +3102,6 @@ button.v2ibtn[aria-disabled="true"] > * { opacity: 0.5; }
 /* The UI register like `.v2mk`, so `measure` means the same 68ch in both modes
    (measured: 686 px at an inherited 16 px before). Line height stays the place's. */
 .v3text--plain { font-size: var(--fs-ui); white-space: pre-line; overflow-wrap: anywhere; }
-/* A key is one word: `SV-2026-0686/E3` does not break at its hyphen (0281 H3). */
-.v3text__ref { white-space: nowrap; }
 .v3text--plain.v3text--measure,
 .v3text--measure :is(.v2mk__p, .v2mk__list, .v2mk__h, .v2mk__quote) { max-width: var(--content-measure); }
 .v2mk__p { margin: 0 0 11px; font-size: inherit; line-height: inherit; }
@@ -3184,6 +3184,28 @@ button.v2ibtn[aria-disabled="true"] > * { opacity: 0.5; }
   color: var(--color-text);
 }
 .v2mono--muted { color: var(--color-text-muted); }
+
+/* --- RecordKey (0283, owner 2026-12-09) — one form for every key ----------
+   SV-, SV-…/E<n>, D-, T-, R-: what gets read out on the phone and typed into
+   the search. Mono like an account (read character by character), one step
+   smaller than its line, normal weight even in a heading, never wrapped,
+   never shrunk. Text #2D2D2D (13,8:1 on white), muted #5C5C5C (6,7:1), link
+   accent-700 (5,5:1). The step is `--fs-ui-sm`, fixed. */
+.v3key {
+  font-family: var(--font-mono); font-size: var(--fs-ui-sm); font-weight: 400;
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap; flex: none;
+  color: var(--color-text);
+}
+.v3key--muted { color: var(--color-text-muted); }
+/* As a link, or inside one: the link's colour, whatever the link's role. */
+a.v3key { color: var(--color-accent-700); }
+a .v3key { color: inherit; }
+/* In running text a link needs a second cue besides its colour (link against
+   text 2,5:1, WCAG G183): the weight every link in text has (`.v2link` 600),
+   as refs had before 0283 (0283 M2). In cells and rows the key link stays 400
+   like every cell link (`.v3cell-link`) — there is no text around it. */
+:is(.v3text, .v2mk) a.v3key { font-weight: 600; }
 
 /* --- Amount (0032) and Time (0033) — the value building blocks ------------- */
 .v2amount {
@@ -3542,16 +3564,14 @@ button.v2ibtn[aria-disabled="true"] > * { opacity: 0.5; }
   gap: var(--space-2);
   flex: none;
 }
-/* The question's key `R-0042` before its title (0282): plain like `SV-…` in
-   rows, muted (#5C5C5C on white 6,7:1), one word. Normal figures — tabular
-   ones widen the hyphen in Inter (0281 H4, 0282 H1). */
-.v3clnum { flex: none; color: var(--color-text-muted); font-weight: 400; font-variant-numeric: normal; white-space: nowrap; }
-/* In the row the key is a column: a slot of 4em holds `R-0042` (3,9em at most)
-   so every title starts at one edge; a row without key in a numbered list —
-   a note gets none (F1091) — keeps the slot empty (0282 M1, like 0278). */
-.v2cl__head > .v3clnum,
-.v2cl:has(.v2cl__head > .v3clnum) .v2cl__head:not(:has(> .v3clnum))::before { min-width: 4em; }
-.v2cl:has(.v2cl__head > .v3clnum) .v2cl__head:not(:has(> .v3clnum))::before { content: ""; flex: none; }
+/* In the row the key `R-0042` is a column (0282 M1, 0283): six mono characters
+   hold it, so every title starts at one edge; a row without key in a numbered
+   list — a note gets none (F1091) — keeps the slot empty (like 0278). */
+.v2cl__head > .v3key { min-width: 6ch; }
+.v2cl:has(.v2cl__head > .v3key) .v2cl__head:not(:has(> .v3key))::before {
+  content: ""; flex: none; min-width: 6ch;
+  font-family: var(--font-mono); font-size: var(--fs-ui-sm);
+}
 /* One line, the rest in the `title` hover — questions are longer than the column. */
 .v2cl__clamp { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 
@@ -4276,6 +4296,14 @@ button.v2ibtn[aria-disabled="true"] > * { opacity: 0.5; }
 .v2case__one--inline { flex-wrap: nowrap; }
 .v2case__one--inline > *:not(.v2case__link) { flex-shrink: 0; }
 .v2case__one--stacked { flex-wrap: wrap; }
+/* Layout `number`: the key is the link and takes the cell's width, as the
+   name link did — the whole cell stays the target, 24 px high (0283 M6); the
+   state chip stays at the cell's edge. Grown into the row's padding like
+   `.v2purp__info`, so the row keeps its height. */
+.v2case__one--number > a.v3key {
+  flex: 1 1 auto; display: inline-flex; align-items: center;
+  min-height: var(--space-6); margin-block: calc(-1 * var(--space-1));
+}
 .v2case__link {
   color: var(--color-text); text-decoration: none; font-weight: 500;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -4283,11 +4311,6 @@ button.v2ibtn[aria-disabled="true"] > * { opacity: 0.5; }
   flex: 1 1 auto; min-width: 8ch;
 }
 .v2case__link:hover { text-decoration: underline; }
-/* The number never wraps — it is what gets said on the phone. */
-.v2case__no {
-  font-family: var(--font-mono); font-size: var(--fs-ui-xs);
-  color: var(--color-text-muted); white-space: nowrap;
-}
 .v2case__amt { margin-left: auto; }
 /* "offen" is a statement, not a missing value — a word in a muted pill, never a dash. */
 .v2case__none {
@@ -4336,7 +4359,6 @@ button.v2ibtn[aria-disabled="true"] > * { opacity: 0.5; }
 
 /* --- CaseDrawer (0098) — the case beside the work ------------------------- */
 .v2cdr__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-.v2cdr__meta code { font-family: var(--font-mono); font-size: var(--fs-ui-xs); }
 .v2cdr__facts { padding: var(--space-4) var(--space-5) var(--space-5); }
 /* The limit stands muted and as a sentence — not an error, but the answer to
    where the rest is (zone 4). */
@@ -4426,7 +4448,6 @@ button.v2ibtn[aria-disabled="true"] > * { opacity: 0.5; }
    track needed 187 px for the longest state, paid by every row, while multiple
    allocations are 4 %. Stacked, only those 4 % pay a line (187 → 150 px). */
 .v2btxrow__state { display: grid; justify-items: start; }
-.v2btxrow__statefor { font-size: var(--fs-ui-xs); color: var(--color-text-subtle); }
 /* A counter, not a state: no badge but the number with its word — the
    `klaerung` axis is an urgency per clarification, the row a count per case. */
 .v2btxrow__clar { font-size: var(--fs-ui-sm); color: var(--color-text-muted); }
@@ -4817,10 +4838,6 @@ button.v2oil__side:focus-visible { outline: 2px solid var(--color-focus); outlin
 /* The case without a link: number and title side by side, the title gives way.
    `min-width: 0` on the flex child, or the track clips instead of shortening. */
 .v2rrrow__case { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
-.v2rrrow__caseno {
-  font-family: var(--font-mono); font-size: var(--fs-ui-xs);
-  color: var(--color-text-muted); white-space: nowrap;
-}
 /* Date and amount of the last payment side by side — two values, one answer. */
 .v2rrrow__last { display: flex; align-items: baseline; gap: var(--space-2); }
 

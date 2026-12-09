@@ -11,7 +11,7 @@ import { resolveStatus } from "@/ludwig/ui/status/status-registry";
 import { Badge } from "../../primitives/Badge";
 import { EmptyState } from "../../primitives/EmptyState";
 import { Input } from "../../primitives/Form";
-import { TableLoading } from "../../primitives/Cells";
+import { RecordKey, TableLoading } from "../../primitives/Cells";
 import { HeadRow, Table, rowCells } from "../../primitives/Table";
 import type {
   DocumentNumberSourceLabels,
@@ -178,7 +178,7 @@ export function DocumentNumberRegister({
                     <span className="v2mono">
                       {e.accountNumber ?? <span className="v2muted">—</span>}
                     </span>
-                    <span>{e.caseNumber ?? <span className="v2muted">—</span>}</span>
+                    <RecordKey value={e.caseNumber ?? null} />
                     <span className="v2dnr__state">
                       {stateLabel?.[e.state] ?? DOCUMENT_NUMBER_STATE_LABEL[e.state] ?? e.state}
                     </span>
