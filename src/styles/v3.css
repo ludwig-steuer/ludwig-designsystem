@@ -3542,6 +3542,16 @@ button.v2ibtn[aria-disabled="true"] > * { opacity: 0.5; }
   gap: var(--space-2);
   flex: none;
 }
+/* The question's key `R-0042` before its title (0282): plain like `SV-…` in
+   rows, muted (#5C5C5C on white 6,7:1), one word. Normal figures — tabular
+   ones widen the hyphen in Inter (0281 H4, 0282 H1). */
+.v3clnum { flex: none; color: var(--color-text-muted); font-weight: 400; font-variant-numeric: normal; white-space: nowrap; }
+/* In the row the key is a column: a slot of 4em holds `R-0042` (3,9em at most)
+   so every title starts at one edge; a row without key in a numbered list —
+   a note gets none (F1091) — keeps the slot empty (0282 M1, like 0278). */
+.v2cl__head > .v3clnum,
+.v2cl:has(.v2cl__head > .v3clnum) .v2cl__head:not(:has(> .v3clnum))::before { min-width: 4em; }
+.v2cl:has(.v2cl__head > .v3clnum) .v2cl__head:not(:has(> .v3clnum))::before { content: ""; flex: none; }
 /* One line, the rest in the `title` hover — questions are longer than the column. */
 .v2cl__clamp { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 

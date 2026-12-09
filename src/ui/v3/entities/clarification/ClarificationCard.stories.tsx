@@ -618,6 +618,131 @@ const StepFrame = ({ children, picked }: { children: React.ReactNode; picked?: s
 );
 
 /**
+ * The example of the clarification contract v1 (0282): the number before the
+ * title, two options each with what follows from it, a context with a table
+ * (amounts right, `---:`) and the recommendation with its why.
+ */
+const CONTRACT_V1: ClarificationVM & ClarificationDetailVM = {
+  id: "q-contract-v1",
+  number: "R-0042",
+  title: "Zahlungszuordnung: Kontor Brandt 402,22 €",
+  state: "open",
+  severity: "required",
+  type: "question",
+  audience: "accounting",
+  raisedAt: "2026-12-09T08:41:00+01:00",
+  raisedBy: { kind: "agent", id: null, label: null },
+  question: "Welche Rechnung gleicht die Zahlung T-0261 über 402,22 EUR aus?",
+  context: [
+    "Die Zahlung nennt die Rechnungsnummer 20260007. Zwei offene Posten passen:",
+    "",
+    "| Sachverhalt | Rechnung | Datum | Betrag |",
+    "|---|---|---|---:|",
+    "| SV-2026-0074 | 20260007 | 03.11.2026 | 402,22 EUR |",
+    "| SV-2026-0098 | 20260007-1 | 17.11.2026 | 402,22 EUR |",
+  ].join("\n"),
+  text: "",
+  answerKind: "single_choice",
+  answerOptions: ["Mit der Rechnung aus SV-2026-0074 ausgleichen", "Mit der Rechnung aus SV-2026-0098 ausgleichen"],
+  answerOptionMeanings: {
+    "Mit der Rechnung aus SV-2026-0074 ausgleichen": "Die Zahlung gleicht den Posten in SV-2026-0074 aus; SV-2026-0098 bleibt offen.",
+    "Mit der Rechnung aus SV-2026-0098 ausgleichen": "Die Zahlung gleicht den Posten in SV-2026-0098 aus; SV-2026-0074 bleibt offen.",
+  },
+  recommendedOption: "Mit der Rechnung aus SV-2026-0074 ausgleichen",
+  recommendation: "Rechnungsnummer und Datum passen nur zu diesem Posten.",
+  allowFreeText: true,
+  questionType: "agent_clarification",
+  sourceModule: "booking-module",
+};
+
+/** Contract v1 in the step form: number, meanings under the options, table, recommendation (0282). */
+export const ContractV1: Story = {
+  name: "Vertrag v1",
+  render: () => (
+    <StepFrame picked={null}>
+      <ClarificationCard
+        variant="step"
+        mode="answer"
+        refs={STORY_REFS}
+        clarification={CONTRACT_V1}
+        submitLabel="Speichern und weiter"
+        onAnswer={async () => {}}
+        onAskClient={async () => {}}
+        onResolve={async () => {}}
+        onDefer={async () => {}}
+      />
+    </StepFrame>
+  ),
+};
+
+const NO_RECOMMENDATION: ClarificationVM & ClarificationDetailVM = {
+  ...CONTRACT_V1,
+  id: "q-contract-v1-none",
+  number: "R-0043",
+  question: "Welche Rechnung gleicht die Zahlung T-0262 über 402,22 EUR aus?",
+  context: [
+    "Die Zahlung nennt weder Rechnungsnummer noch Datum. Zwei offene Posten passen im Betrag:",
+    "",
+    "| Sachverhalt | Rechnung | Datum | Betrag |",
+    "|---|---|---|---:|",
+    "| SV-2026-0074 | 20260007 | 03.11.2026 | 402,22 EUR |",
+    "| SV-2026-0098 | 20260007-1 | 17.11.2026 | 402,22 EUR |",
+  ].join("\n"),
+  recommendedOption: null,
+  recommendation: null,
+  noRecommendation: "Beide Posten passen im Betrag, und die Zahlung nennt nichts, das sie unterscheidet.",
+};
+
+/**
+ * Contract v1 without a recommendation (0282): „Keine Empfehlung" with its
+ * reason where the recommendation would stand — under the options in the step
+ * form, above the facts in the card, also once answered.
+ */
+export const NoRecommendation: Story = {
+  name: "Ohne Empfehlung",
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--space-6)" }}>
+      <StepFrame>
+        <ClarificationCard
+          variant="step"
+          mode="answer"
+          refs={STORY_REFS}
+          clarification={NO_RECOMMENDATION}
+          submitLabel="Speichern und weiter"
+          onAnswer={async () => {}}
+          onResolve={async () => {}}
+          onDefer={async () => {}}
+        />
+      </StepFrame>
+      <Card>
+        <CardHead title="Rückfrage" sub="beantwortet" />
+        <div style={{ padding: "var(--space-4)" }}>
+          <ClarificationCard
+            mode="read"
+            refs={STORY_REFS}
+            clarification={{
+              ...NO_RECOMMENDATION,
+              id: "q-contract-v1-none-read",
+              state: "answered",
+              answeredAt: "2026-12-09T10:02:00+01:00",
+              history: [
+                { kind: "raised", at: NO_RECOMMENDATION.raisedAt, by: { kind: "agent", id: null, label: null } },
+                {
+                  kind: "answered",
+                  at: "2026-12-09T10:02:00+01:00",
+                  by: { kind: "user", id: "u-1", label: "Petra Lindner" },
+                  text: "Mit der Rechnung aus SV-2026-0098 ausgleichen",
+                },
+              ],
+            }}
+          />
+        </div>
+      </Card>
+    </div>
+  ),
+};
+
+/**
  * Keys in question and context are links (0281), the context is Markdown: the
  * table stands as a table and may be wider than the running text, which keeps
  * the reading measure.

@@ -247,6 +247,20 @@ export interface ClarificationDetailVM {
   answerKind: ClarificationAnswerKind | "document_upload";
   /** The option text **is** the value (rule S13). */
   answerOptions?: readonly string[];
+  /**
+   * What happens after each choice (contract v1, 0282), one sentence under
+   * the option. Keyed like `recommendedOption`: the option text, or
+   * `"yes"`/`"no"` for `yes_no`. An option without an entry shows none.
+   */
+  answerOptionMeanings?: Readonly<Record<string, string>>;
+  /**
+   * Why the asker recommends no option (contract v1, 0282). Stands where the
+   * recommendation would: „Keine Empfehlung · <sentence>". Never together with
+   * `recommendedOption`/`recommendation` — given both, the recommendation wins.
+   * Only with options — the contract refuses it without; the card shows what
+   * it is given and does not check the contract a second time.
+   */
+  noRecommendation?: string | null;
   allowFreeText?: boolean;
   /**
    * Who asked, and who answered. Both optional: the table carries neither the
@@ -941,7 +955,11 @@ export function ClarificationCard({
     c.answerKind === "yes_no" ? YES_NO : (c.answerOptions ?? []).map((label) => ({ id: label, label }));
   const recommendedId =
     c.recommendedOption && choices.some((o) => o.id === c.recommendedOption) ? c.recommendedOption : null;
-  const options = choices.map((o) => ({ ...o, recommended: o.id === recommendedId }));
+  const options = choices.map((o) => ({
+    ...o,
+    recommended: o.id === recommendedId,
+    ...(c.answerOptionMeanings?.[o.id] ? { hint: c.answerOptionMeanings[o.id] } : {}),
+  }));
   // The word of the recommendation where no row can carry the mark (read mode).
   const recommendedWord = choices.find((o) => o.id === c.recommendedOption)?.label ?? c.recommendedOption;
   const preselected =
@@ -979,6 +997,12 @@ export function ClarificationCard({
   ) : c.recommendation ? (
     <Callout tone="soft">
       <strong>Empfehlung:</strong> {c.recommendation}
+    </Callout>
+  ) : c.noRecommendation ? (
+    // The same form as „Empfehlung: X · why" (0282): no recommendation is a
+    // statement too, not a gap.
+    <Callout tone="soft">
+      <strong>Keine Empfehlung</strong> · {c.noRecommendation}
     </Callout>
   ) : null;
   // In the step form it sits right under the options — nothing between the
@@ -1042,6 +1066,7 @@ export function ClarificationCard({
           under it (0242, owner 2026-11-02): running text, not a muted lead —
           it is what to decide, not an introduction. */}
       <h2 className="lw-ui-section v2clc__q" ref={headingRef} tabIndex={-1}>
+        {c.number ? <><span className="v3clnum">{c.number}</span> </> : null}
         {c.title}
       </h2>
       {c.question && c.question.trim() !== c.title.trim() ? (
@@ -1065,7 +1090,10 @@ export function ClarificationCard({
     <header className="v2clc__head">
       {showTitle ? (
         <>
-          <h3 className="v2clc__title">{c.title}</h3>
+          <h3 className="v2clc__title">
+            {c.number ? <><span className="v3clnum">{c.number}</span> </> : null}
+            {c.title}
+          </h3>
           <div className="v2clc__badges">
             {isComment ? (
               <StatusBadge axis="clarification_type" status="comment" info={false} />

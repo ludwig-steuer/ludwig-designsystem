@@ -4,7 +4,7 @@
 |---|---|
 | Status | in Specs — 0059 · 0060 · 0061 |
 | GLOSSARY | `### Clarification question` — englisch `clarification question`, Ordner `entities/clarification/` |
-| Anzeigename | `title`, „Thema: Partner Betrag“, ≤ 70 — keine Kennung; die Spalte selbst, keine Funktion; Stand F624 (App `docs/topics/web-ui.md` R27, DS 0244) |
+| Anzeigename | `title`, „Thema: Partner Betrag“, ≤ 70; die Spalte selbst, keine Funktion; Stand F624 (App `docs/topics/web-ui.md` R27, DS 0244). Seit Rückfragen-Vertrag v1 (Owner 2026-12-09, DS 0282) dazu die Kennung `number` „R-0042“ vor dem Titel, je Mandant fortlaufend, nur für Fragen |
 | Tabelle | `ludwig.client_accounting_case_clarification` (vormals `client_invoice_clarifications`), keine Subtypen |
 | Typen | `src/ludwig/modules/accounting-cases/domain/case.ts` — `CLARIFICATION_STATES`, `clarificationState()`, `CLARIFICATION_TYPES`; `modules/invoices/domain/invoice.ts` — `ClarificationSeverity`, `ClarificationAnswerKind` |
 | Status-Achsen | `STATUS_REGISTRY.klaerung` (Schwere) · `.klaerung_status` (offen/zurückgestellt/beantwortet, abgeleitet) · `.klaerung_typ` (Frage/Kommentar) |
@@ -108,6 +108,9 @@ Die Klärung hat **keine eigene Historie**: `platform_audit_events` kennt kein
 | Empfehlung (`recommendation`) | Spalte | Erklärung | 10 % | — | Agent | 11 | M | p90 183 Zeichen · benennt bei Choice-Fragen eine Option wörtlich → `ChoicePrompt.defaultOptionId` |
 | Fakten (`facts_json`) | Spalte `[{label,value,source?}]` | Erklärung | **7 %** nicht leer | — | Agent | 12 | M | „damit niemand suchen muss" (Spaltenkommentar) · `FieldList` |
 | Quellen (`sources_json`) | Spalte `RationaleSource[]` | Erklärung | **31 %** nicht leer | `RationaleSources` (Konto-/Belegverweise) | Agent | 13 | M | Füllgrad · `rationale-source.ts` |
+| Nummer (`number`, Vertrag v1) | Spalte, von Ludwig vergeben | Identität | ab Vertrag v1 jede Frage, keine Notiz | — | Server | 1, nach der Überschrift: sie steht davor, benennt aber nur | XS | DS 0282: vor dem Titel in Zeile, Karte, Schrittform |
+| Bedeutung je Option (`answer_option_details[].meaning`, Vertrag v1) | Spalte | Erklärung | ab Vertrag v1 jede Option | — | Agent | 11, nach der Empfehlung | M (beim Antworten) | DS 0282: unter dem Knopf der Option, `answerOptionMeanings` |
+| Keine Empfehlung (`no_recommendation`, Vertrag v1) | Spalte | Erklärung | ab Vertrag v1 genau eines: Empfehlung oder dies | — | Agent | 11, an Stelle der Empfehlung | M | DS 0282: „Keine Empfehlung · Satz“ im Empfehlungskasten |
 | Antwort (`answer_payload`, `answered_at`) | Spalte | Erklärung · Zeit | 56 % | `RueckfragenListe`, `ClarificationsBanner`, Portal | Nutzer · Agent | 14 | S (Datum) · M (Text) | Antwortdauer p50 **10 Stunden**, p90 1,7 Tage |
 | Antwortende (`answered_by` → Anzeigename) | Spalte | Verantwortung | **6 %** | `RueckfragenListe` (`authorName`) | Server | 15 | M | Füllgrad — der Agent beantwortet ohne User |
 | Fragesteller (Person) | `abgeleitet: fehlt → Befund B7` — nur im Audit `case.clarification_raised` | Verantwortung | 403 Ereignisse, 3 mit User | — | Server | 15 | M | Audit-Verteilung · **keine Spalte `created_by`** |

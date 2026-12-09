@@ -92,6 +92,21 @@ export const Filled: Story = {
   ),
 };
 
+/**
+ * Contract v1 (0282): the key before the title; down the list the keys form a
+ * column. A note gets no key (F1091) — its title keeps the edge of the others.
+ */
+export const WithNumber: Story = {
+  render: () => (
+    <Card>
+      <CardHead title="Rückfragen" sub="Sachverhalt SV-2026-0184" />
+      <ClarificationList
+        clarifications={ALL.map((c, i) => (c.type === "comment" ? c : { ...c, number: `R-${String(38 + i).padStart(4, "0")}` }))}
+      />
+    </Card>
+  ),
+};
+
 export const States: Story = {
   render: () => (
     <Card>

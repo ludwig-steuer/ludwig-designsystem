@@ -57,6 +57,13 @@ export interface ClarificationVM {
   id: string;
   /** Rank 1. Missing in 1 % of the rows — the caller substitutes, not the row. */
   title: string;
+  /**
+   * The question's key, `R-0042` (contract v1, 0282): per client, never
+   * reused. Stands before the title in row, card and step form, set like
+   * `SV-…` in rows — plain text, muted. One field for row and card: the card
+   * takes `ClarificationVM & ClarificationDetailVM`.
+   */
+  number?: string;
   state: ClarificationState;
   severity: ClarificationSeverity;
   /** A comment gets no answer and no severity — it is context, not work. */
@@ -206,6 +213,8 @@ export function ClarificationRow({
           The title is cut to one line — a question runs long and would push
           the badges around. The whole of it stays in the hover.
         */}
+        {/* Before the title: down a list the keys form a column (0282). */}
+        {c.number ? <span className="v3clnum">{c.number}</span> : null}
         {onOpen ? (
           <button type="button" className="v2link v2rowlink v2cl__clamp v2cl__open" title={c.title} onClick={onOpen}>
             {c.title}
