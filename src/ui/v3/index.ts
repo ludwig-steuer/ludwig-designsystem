@@ -750,6 +750,7 @@ export {
   ClarificationCell,
   ClarificationRow,
   ClarificationList,
+  AUDIENCE_LABEL,
   sortForCase,
   toTodoItem,
   type ClarificationVM,
