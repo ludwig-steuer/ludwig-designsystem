@@ -206,3 +206,14 @@ Textzeile je Wert:
 
 `pnpm typecheck`, `check:classes`, `check:language`, `check:when` und
 `pnpm build` grün. Abnahme durch einen anderen Agenten steht aus.
+
+## Nachtrag 2026-12-09 — Lesebreite für Sätze (0280, Owner)
+
+Bei `values="prose"` ist jeder Wert ein Satz. Deshalb steht jede Wertzelle
+jetzt höchstens bei `--content-measure` (68ch), also derselben Lesebreite wie
+`lw-ui-text`. Die Liste selbst bleibt so breit wie bisher, ebenso die
+Label-Spalte. Anlass war die Einschätzung des Judge in `BookingReview`, die
+auf breiten Bildschirmen über die ganze Breite lief. In schmalen Spalten
+(Drawer, Seitenspalte) greift das Maß nicht. Abnahme in
+`0280-rules-folded-reading-measure.md`.
+

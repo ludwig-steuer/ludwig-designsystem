@@ -208,6 +208,8 @@ export function aiSourcesToProvenance(sources: readonly AiSource[]): ProvenanceS
     ...(s.quote ? { quote: s.quote } : {}),
     ...(s.href ? { href: s.href } : {}),
     ...(s.onOpen ? { onOpen: s.onOpen } : {}),
+    // Rules fold into one line wherever an entry's sources stand (0280, owner 2026-12-09).
+    ...(s.art === "rule" ? { group: "Regeln" } : {}),
   }));
 }
 

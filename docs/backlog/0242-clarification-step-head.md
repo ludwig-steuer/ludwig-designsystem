@@ -218,3 +218,16 @@ hat keiner der beiden Texte ein Maß. In der Story ist die Spalte 774 px breit,
 das sind etwa 91 statt 68 Zeichen. Wird die Fragenspalte in der App breiter,
 werden die Zeilen von Frage und Kontext gemeinsam länger. Ein Maß gehört dann
 an die Spalte, nicht an einen der beiden Texte.
+
+## Nachtrag 2026-12-09 — Frage und Kontext bei der Lesebreite (Owner, 0280)
+
+Owner-Wunsch aus der Abnahme auf Staging (über ludwig-architekt): Der Text der
+Frage bekommt die Lesebreite für Fließtext, die Karte bleibt so breit wie
+heute. Die lokale Regel `.v2clc__head > .lw-ui-text { max-width: none }` aus
+dem Nachtrag vom 2026-11-03 entfällt. Frage, Kontext und Text
+(`.v2clc__question`, `.v2clc__prose`) stehen jetzt alle bei
+`--content-measure`. In der Schrittform bleibt die gemeinsame Kante so
+erhalten. In der Kartenform ist die Frage fett, und `ch` richtet sich nach dem
+Schriftgewicht. Ihre Kante liegt dort etwa 26 px weiter rechts (gemessen in
+der Abnahme von 0280). Kriterien und Abnahme stehen in
+`0280-rules-folded-reading-measure.md`.

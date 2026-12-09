@@ -70,6 +70,9 @@ const CONTEXT: JournalEntryFactsContext = {
 const SOURCES: AiSource[] = [
   { key: "1", art: "document", label: "Rechnung RE-4471", quote: "Bürobedarf, Lieferung August 2026" },
   { key: "2", art: "history", label: "14 Buchungen desselben Kreditors, zuletzt 22.07.2026" },
+  // Rules fold into „Regeln" at the end (0280).
+  { key: "3", art: "rule", label: "booking_type.supplier_invoice@3" },
+  { key: "4", art: "rule", label: "counterparty.hard_key_invoice@1" },
 ];
 
 const caseHref = (caseId: string) => `#case=${caseId}`;

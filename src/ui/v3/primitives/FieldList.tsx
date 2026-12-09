@@ -54,8 +54,9 @@ export function FieldList({
   split?: boolean;
   /**
    * `prose`: every value is a sentence — left, normal weight, one label column
-   * for all rows. It drops `split` and `layout="row"`: sentences in two
-   * columns or in a facts line are not a case.
+   * for all rows, each value at most `--content-measure` wide (0280,
+   * 2026-12-09) while the list keeps its width. It drops `split` and
+   * `layout="row"`: sentences in two columns or in a facts line are not a case.
    */
   values?: "data" | "prose";
   empty?: string;

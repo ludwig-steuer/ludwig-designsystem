@@ -232,6 +232,31 @@ export const Rows: Story = {
 };
 
 /**
+ * `group` (0280): sources with the same word fold into one line with their
+ * count, after the open ones. Left: open sources plus one group. Middle: only
+ * a group. Right: two groups, each its own line, in the order they first
+ * occur.
+ */
+export const SourceGroups: Story = {
+  render: () => {
+    const rule = (key: string, label: string): ProvenanceSource => ({ key, kind: kind("rule"), label, group: "Regeln" });
+    const law = (key: string, label: string): ProvenanceSource => ({ key, kind: kind("law"), label, group: "Gesetze" });
+    const rules = [rule("r1", "booking_type.supplier_invoice@3"), rule("r2", "counterparty.hard_key_invoice@1"), rule("r3", "account.vendor_history@2")];
+    return (
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "var(--space-6)" }}>
+        <ProvenanceRows provenance={{ sources: [...SOURCES, ...rules] }} />
+        <ProvenanceRows provenance={{ sources: rules }} />
+        <ProvenanceRows
+          provenance={{
+            sources: [SOURCES[0]!, ...rules, law("l1", "§ 15 UStG: Vorsteuerabzug"), law("l2", "§ 14 UStG: Pflichtangaben der Rechnung")],
+          }}
+        />
+      </div>
+    );
+  },
+};
+
+/**
  * `assessment`: eine **zweite Stimme** zur Begründung — am Buchungssatz die
  * Einschätzung des Judge. Sie steht direkt unter „Begründung" und sieht genauso
  * aus: gekürzt und aufklappbar (Owner 2026-09-21). Das Wort gibt der

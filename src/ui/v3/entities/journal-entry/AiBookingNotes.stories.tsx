@@ -146,6 +146,9 @@ export const Box: Story = {
  * Aggregation über viele Sätze, „Regel" trägt in **47 von 47** Fällen keine
  * Id, „Gesetz" ist ein Zitat, und „Web" kommt im Bestand nicht vor.
  *
+ * Die Regel steht eingeklappt am Ende, in der Zeile „Regeln" mit ihrer Zahl
+ * (0280, Owner 2026-12-09) — in dieser und in jeder anderen Box.
+ *
  * **Warum sieben statt fünf:** bis heute hieß alles drei „Beleg" — das
  * Dokument, die Lieferantenhistorie und die Rückfrage. „Beleg · Kreditor
  * 70003, 14 Buchungen, zuletzt 22.06." behauptet ein Dokument, wo eine
@@ -193,6 +196,8 @@ export const SourceKinds: Story = {
  * Beleg **neben** der Arbeit auf, statt von ihr weg zu springen — die halb
  * geprüfte Buchung darf nicht verlorengehen. Welcher Drawer sich öffnet, weiß
  * der Aufrufer; die Komponente kennt keine Entität.
+ *
+ * Die Regel „Präzedenz“ steht in beiden Boxen eingeklappt unter „Regeln“ (0280).
  */
 export const Sources: Story = {
   render: function Aufschlagen() {

@@ -56,10 +56,22 @@ const CHECKS_PAYMENT: CheckItem[] = [
 ];
 
 const RATIONALE = "Bürobedarf Meier GmbH liefert seit 2024 Büromaterial; die letzten drei Rechnungen stehen auf 4930 Bürobedarf.";
-const JUDGE = "Steuerschlüssel von 8 auf 9 korrigiert: die Rechnung weist 19 % aus.";
+const JUDGE =
+  "Steuerschlüssel von 8 auf 9 korrigiert: die Rechnung weist 19 % aus, nicht 7 %. Konto 4930 Bürobedarf passt zu den Vorbuchungen und zum Leistungsinhalt; Gegenkonto, Betrag und Belegdatum stimmen mit der Rechnung überein. Der Satz kann nach der Korrektur ohne weitere Rückfrage freigegeben werden.";
 const SOURCES = [
   { key: "doc", art: "document" as const, label: "Rechnung RE-4471", quote: "Nettobetrag 1.240,00 € · USt 19 % 235,60 €" },
   { key: "hist", art: "history" as const, label: "Vorbuchungen Bürobedarf Meier GmbH", quote: "3 × 4930 Bürobedarf, zuletzt 18.07.2026" },
+  // Rule sources as the app writes them (staging, 2026-12-09): a code per
+  // rule, seven or eight per entry. They fold into „Regeln" (0280).
+  ...[
+    "booking_type.supplier_invoice@3",
+    "counterparty.hard_key_invoice@1",
+    "account.vendor_history@2",
+    "tax_key.vat_rate_from_document@1",
+    "period.invoice_date@1",
+    "amount.net_gross_check@2",
+    "cost_center.none@1",
+  ].map((code) => ({ key: code, art: "rule" as const, label: code })),
 ];
 
 const DOCUMENT = (
@@ -95,6 +107,7 @@ export const ListCompact: Story = {
             status: "proposed",
             confidence: "yellow",
             rationale: RATIONALE,
+            sources: SOURCES,
             verdict: "adjust",
             judgeReasoning: JUDGE,
             checks: CHECKS_WITH_FINDING,

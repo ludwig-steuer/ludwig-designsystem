@@ -47,6 +47,13 @@ export interface ProvenanceSource {
    * it, and then `href` or plain text stands there.
    */
   onOpen?: (() => void) | undefined;
+  /**
+   * The word of a folded group — „Regeln". Sources with the same word stand
+   * after the open ones, folded into one line with their count (0280, owner
+   * 2026-12-09: rule codes say nothing to the reader and pushed the document
+   * out of sight). Without it the source stays open.
+   */
+  group?: string;
 }
 
 export interface Provenance {
@@ -236,12 +243,31 @@ export function ProvenanceNote({
  * the row „Quellen" in `ProvenanceRows`, for a surface that names it with its
  * own heading (0232: the section „Begründung" of `BookingReview`).
  *
+ * Sources with a `group` fold into one line per group, after the open ones.
+ *
  * @when    The sources of a reason under a heading of their own; the sources
  *          of one fact, with the place inside them (`locator`).
  * @instead Origin, rule, reason and sources together as label/value rows →
  *          ProvenanceRows. Many facts, each with its sources → FactTable.
  */
 export function ProvenanceSources({ sources }: { sources: readonly ProvenanceSource[] }) {
+  const groups = new Map<string, ProvenanceSource[]>();
+  for (const s of sources) if (s.group) groups.set(s.group, [...(groups.get(s.group) ?? []), s]);
+  if (groups.size === 0) return <SourceList sources={sources} />;
+  const open = sources.filter((s) => !s.group);
+  return (
+    <>
+      {open.length > 0 ? <SourceList sources={open} /> : null}
+      {[...groups].map(([word, items]) => (
+        <Disclosure key={word} summary={word} count={items.length} tone="quiet">
+          <SourceList sources={items} />
+        </Disclosure>
+      ))}
+    </>
+  );
+}
+
+function SourceList({ sources }: { sources: readonly ProvenanceSource[] }) {
   return (
     <ul className="v3prov__sources">
       {sources.map((s) => (

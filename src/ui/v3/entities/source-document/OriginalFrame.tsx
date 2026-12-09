@@ -33,6 +33,9 @@ const noSubscribe = () => () => {};
  * 403/404, and `onLoad` fires on the error page of an expired signature too.
  * The time limit is the honest error path; a real one would fetch the file
  * and hand a blob URL to the frame, which needs CORS at the blob host.
+ *
+ * @when    Inside `SourceDocumentPreview`, for an original of kind `pdf`.
+ * @instead A document with its facts and the original → SourceDocumentPreview.
  */
 export function OriginalFrame({ url, title }: { url: string; title: string }) {
   // Keyed on the URL: another document starts over, without an effect that
