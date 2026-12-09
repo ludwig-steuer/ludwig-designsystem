@@ -16,7 +16,7 @@ type Story = StoryObj<typeof PaymentAccountDrawer>;
 const ACCOUNT: PaymentAccountRowData = {
   id: "pa-1210",
   displayName: "Commerzbank Geschäftskonto",
-  iban: "DE40 7534 0090 0770 7920 00",
+  iban: "DE36 7534 0090 1234 5678 90",
   expectsStatements: true,
   autoAssignPaymentMethod: null,
   txCount: 251,

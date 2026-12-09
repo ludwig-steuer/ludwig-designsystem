@@ -112,9 +112,9 @@ export const STATEMENT_004: BankTransactionFactsData[] = [
     postingDate: "2026-04-13",
     amount: 24989.27,
     counterpartyName: "Fakir Technology Consultants GmbH",
-    counterpartyIban: "DE91 1001 0123 4994 2504 19",
+    counterpartyIban: "DE89 1001 0123 9876 5432 10",
     counterpartyBic: "QNTODEB2XXX",
-    purpose: "TRANSFER / Interner Übertrag / DE91100101234994250419",
+    purpose: "TRANSFER / Interner Übertrag / DE89100101239876543210",
     matchStage: "exact",
     cases: [
       assignment({

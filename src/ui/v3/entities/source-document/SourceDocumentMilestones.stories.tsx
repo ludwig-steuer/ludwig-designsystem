@@ -141,11 +141,11 @@ export const ManyEntries: Story = {
   },
 };
 
-// Staging, Willems 10160 — statement 17a577a8, Münchner Bank.
+// Shaped like a staging statement; account number and IBAN are invented.
 const STATEMENT_IMPORT: DocumentMilestone = {
   kind: "import",
   at: "2026-09-09",
-  account: { name: "Münchner Bank 107555539", iban: "DE30701900000107555539", href: "#payment-account=107555539" },
+  account: { name: "Münchner Bank 1234567", iban: "DE65701900000001234567", href: "#payment-account=1234567" },
   period: { from: "2026-07-01", to: "2026-07-31" },
   balance: { opening: 53125.09, closing: 56666.67, currency: "EUR" },
   count: 145,

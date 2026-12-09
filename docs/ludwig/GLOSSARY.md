@@ -1790,7 +1790,7 @@ Konsolidierung auf eine Beleg-Detail-Log wiegt schwerer als die Trennung, und
 - German: `Onboarding-Review`, `Onboarding-Freigabe`
 - Definition: Manual confirmation step after the automated onboarding pipeline. `platform_clients.onboarding_state='review'` (between `processing` and `ready`): the pipeline finished with green readiness, but the Mandant stays non-bookable until a human confirms in the admin wizard (Mandanten-Technikansicht, tab "Onboarding"). v1 scope: assign DATEV bank connections (`platform_clients.datev_bank_accounts`, from the DATEVconnect master-data API — no `fibu_account` there, learnings.md L8) to the ledger-derived bank payment accounts; confirming writes `client_payment_accounts.iban` and opens the gate (`ready` + `onboarding_completed_at`).
 - Data type: state (`platform_clients.onboarding_state`) + workflow (`completeOnboardingReview`).
-- Example: After the bridge onboards DATEV client 10160, the admin confirms `DE30…5539 → Konto 1200` and releases the Mandant.
+- Example: After the bridge onboards DATEV client 10160, the admin confirms `DE65…4567 → Konto 1200` and releases the Mandant.
 - Notes: The dev seeder (`apps/web/scripts/seed-onboarding.ts`) skips the review (self-confirms). Proposal logic is deterministic and refuses to guess (`proposeBankAccountLinks`); history-based calibration is F63.
 
 ### Onboarding backfill (Stammdaten-Lerning aus Belegen)
