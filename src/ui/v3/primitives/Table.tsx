@@ -207,7 +207,7 @@ export function Table({
           {s.children}
         </tbody>
       ))}
-      {foot ? <tfoot className="v2tbl__body v2tbl__foot">{foot}</tfoot> : null}
+      {foot ? <tfoot className="v2tbl__body">{foot}</tfoot> : null}
     </table>
   );
   if (!minWidth) return body;

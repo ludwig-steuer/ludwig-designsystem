@@ -184,7 +184,7 @@ function Counts({ vm }: { vm: ClientYearVM }): ReactNode {
 export function ClientYearPage({ vm }: { vm: ClientYearVM }) {
   const p = vm.profile;
   return (
-    <div className="v2stack cy-page">
+    <div className="v2stack">
       {/* Rank 0 — who is it: the profile in the head as one line of words (F312 idea 1, owner: smaller). */}
       <EntityHeader
         icon={<EntityIcon entity="client" />}

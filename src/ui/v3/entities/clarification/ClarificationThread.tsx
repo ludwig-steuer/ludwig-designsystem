@@ -55,7 +55,7 @@ function Steps({ c }: { c: ThreadItem }) {
       <p className="v3clt__q">{c.question ?? c.title}</p>
       {steps.length === 0 ? <p className="v2muted">Noch keine Antwort.</p> : null}
       {steps.map((e, i) => (
-        <div key={`${e.kind}-${e.at}-${i}`} className="v3clt__step">
+        <div key={`${e.kind}-${e.at}-${i}`}>
           <span className="v3clt__stephead">
             <strong>{STEP[e.kind as keyof typeof STEP]}</strong>
             {e.kind === "deferred" && c.deferredUntil ? (
@@ -97,7 +97,7 @@ export function ClarificationThread({
 }) {
   if (items.length === 0) return null;
   return (
-    <section className="v3clt" aria-label="Verlauf der Rückfragen">
+    <section aria-label="Verlauf der Rückfragen">
       <Disclosure summary="Verlauf" count={items.length} defaultOpen={defaultOpen}>
         <ol className="v3clt__list">
           {/* In the order the app hands in — oldest first (E2). */}
