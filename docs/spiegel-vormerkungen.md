@@ -12,7 +12,28 @@ gebraucht wird, kommt bis zum nächsten Lauf hierher.
 
 ## Offen
 
-Nichts.
+- Vor dem nächsten vollen Lauf: L-395 in der App (Prüf-KI, Sätze 0289) — sonst dreht der Lauf die vorgezogenen Zeilen unten zurück.
+
+## Vorgezogen ohne Lauf, 2026-12-09 (Owner direkt, 0289)
+
+Zwei Owner-Entscheide vom 2026-12-09 ändern sichtbare Texte, die im Spiegel
+stehen. Sie sind hier vorgezogen; die App zieht sie mit L-395 nach, bis dahin
+weicht der Spiegel in genau diesen Zeilen ab. **Ein voller Lauf vorher würde
+sie zurückdrehen** — er wartet, bis die App sie hat.
+
+- `src/ludwig/ui/status/status-registry.ts`: „Judge“ heißt in jedem Label und
+  jeder Beschreibung „Prüf-KI“ (Achsen `review_reason`, `judge`,
+  `agent_run_phase`, Zweitprüfungs-Hinweise, `run_gate`-Übergabe,
+  `AXIS_LABEL.judge`, Feldbedeutung `review_tab`, Vorsteuer `allowed`).
+  Nicht geändert: `JUDGE_STEP_HANDOVER_NOTE` — der Server schreibt die Notiz,
+  die Erkennung hängt an ihrem Wortlaut. Dazu die neuen Sätze von
+  `judge_flag`, `judge_adjust` und `judge_note` (0289, Owner-Entscheid 2).
+- `src/ludwig/core/accounting/pruefpunkte.ts`: Frage, Kurzwort und die vier
+  Texte von P-JUDGE.
+- `src/ludwig/modules/accounting-cases/domain/review/review-score.ts`:
+  `adjust_text_only` und `confirm_with_note` sagen „Hinweis der Prüf-KI“.
+- `src/ludwig/modules/agent-runs/domain/run-report.ts`: Zeile „Rückgaben der
+  Prüf-KI“.
 
 ## Patch ohne Lauf, 2026-12-06 (App `27105f71b`, F1047 Commit A)
 

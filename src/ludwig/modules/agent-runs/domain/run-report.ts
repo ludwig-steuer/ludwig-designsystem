@@ -247,7 +247,7 @@ export function runReportFigures(view: RunReportView): [string, string][] {
     ["Vorgeschlagene Buchungen", COUNT.format(f.bookings)],
     ["Sachverhalte", `${COUNT.format(f.casesCreated)} angelegt · ${COUNT.format(f.casesTouched)} bearbeitet`],
     ["Offene Klärungen", COUNT.format(f.openClarifications)],
-    ["Judge-Rückgaben", judgeReturnsText(f.judgeReturns) || "keine"],
+    ["Rückgaben der Prüf-KI", judgeReturnsText(f.judgeReturns) || "keine"],
     ["Werkzeugfehler", `${COUNT.format(f.toolErrors)}${errorRate}`],
     ["Auffälligkeiten", `${COUNT.format(f.findingErrors)} Fehler · ${COUNT.format(f.findingWarnings)} ${f.findingWarnings === 1 ? "Warnung" : "Warnungen"}`],
     ["Dauer", minutes(f.durationMin)],

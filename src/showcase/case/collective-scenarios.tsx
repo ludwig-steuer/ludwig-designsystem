@@ -125,7 +125,7 @@ export const clientBatch: CaseScenario = {
       {
         key: "accept",
         title: "508 Buchungen aus dem Mandantenstapel warten auf Abnahme.",
-        hint: "Gebucht hat der Mandant selbst — kein Agent, kein Judge. Abgenommen wird in der Stapelabnahme, nicht zeilenweise hier.",
+        hint: "Gebucht hat der Mandant selbst — kein Agent, keine Prüf-KI. Abgenommen wird in der Stapelabnahme, nicht zeilenweise hier.",
         state: "open",
         ways: ["Zur Stapelabnahme"],
       },
@@ -189,7 +189,7 @@ export const recurringWithRule: CaseScenario = {
     approval: {
       caption: "Abgrenzung 12/2026 vom Regelwerk",
       lines: rent("Miete 12/2026"),
-      hint: "Das Regelwerk bittet um einen Blick (needs_review) — es ist der einzige Hinweis an dieser Buchung. Keine Begründung, keine Quellen, kein Judge: die Erklärung ist die Regel.",
+      hint: "Das Regelwerk bittet um einen Blick (needs_review) — es ist der einzige Hinweis an dieser Buchung. Keine Begründung, keine Quellen, keine Prüf-KI: die Erklärung ist die Regel.",
     },
     facts: {
       title: "Regel",

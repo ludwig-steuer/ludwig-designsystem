@@ -274,7 +274,7 @@ export const WithVerdict: Story = {
         provenance={{
           ...PROPOSAL,
           assessment: {
-            label: "Einschätzung des Judge",
+            label: "Einschätzung der Prüf-KI",
             text:
               "Konto und Steuerschlüssel passen zur Präzedenz: derselbe Kreditor wurde in den letzten sechs Monaten vierzehnmal auf 6815 gebucht, jedes Mal mit BU 9. Die Rechnung nennt Schreibwaren und Toner; nichts davon spricht für Anlagevermögen. Keine Beanstandung.",
           },

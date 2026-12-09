@@ -653,7 +653,7 @@ export const judgeFlagged: CaseScenario = {
     totalAmount: 1428,
   }),
   today: TODAY,
-  signal: { kicker: "Nächster Schritt", title: "Der Judge beanstandet den Vorschlag — bitte prüfen.", action: "Prüfen", tone: "warning" },
+  signal: { kicker: "Nächster Schritt", title: "Die Prüf-KI beanstandet den Vorschlag — bitte prüfen.", action: "Prüfen", tone: "warning" },
   timelineSub: "ein Beleg",
   events: [
     event("ev-f-doc", "document_received", "2026-08-01", "Rechnung WS-88120 eingegangen", 1428, "proposed", { bookingState: "proposed" }),
@@ -663,14 +663,14 @@ export const judgeFlagged: CaseScenario = {
     points: [
       {
         key: "judge",
-        title: "Der Judge beanstandet den Vorschlag.",
+        title: "Die Prüf-KI beanstandet den Vorschlag.",
         hint: "BU-Schlüssel 9 auf dem Automatikkonto 4540 — die Vorsteuer entstünde doppelt.",
         state: "warning",
         ways: ["Vorschlag ändern"],
       },
     ],
     approval: {
-      caption: "Vorschlag vom 01.08. — vom Judge beanstandet",
+      caption: "Vorschlag vom 01.08. — von der Prüf-KI beanstandet",
       lines: [
         line("debit", "4540", "Kfz-Reparaturen", 1428, "Werkstattrechnung WS-88120", { taxKey: "9", automaticRate: 19 }),
         line("credit", "71733", "Beispiel-Autohaus GmbH", 1428, "WS-88120"),
@@ -720,7 +720,7 @@ export const judgeAdjusted: CaseScenario = {
     points: [],
     emptyText: "Nichts offen außer der Freigabe darunter.",
     approval: {
-      caption: "Vorschlag vom 03.08. — vom Judge angepasst",
+      caption: "Vorschlag vom 03.08. — von der Prüf-KI angepasst",
       lines: [
         line("debit", "4970", "Nebenkosten des Geldverkehrs", 59.5, "Kontoführung Juli"),
         line("credit", "71021", "Testbank eG", 59.5, "Entgeltaufstellung Juli"),
@@ -730,7 +730,7 @@ export const judgeAdjusted: CaseScenario = {
   details: {
     "ev-j-doc": {
       title: "Entgeltaufstellung Juli",
-      sub: "03.08.2026 · Vorschlag, vom Judge angepasst",
+      sub: "03.08.2026 · Vorschlag, von der Prüf-KI angepasst",
       lines: [
         line("debit", "4970", "Nebenkosten des Geldverkehrs", 59.5, "Kontoführung Juli"),
         line("credit", "71021", "Testbank eG", 59.5, "Entgeltaufstellung Juli"),

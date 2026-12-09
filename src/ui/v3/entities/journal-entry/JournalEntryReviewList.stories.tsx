@@ -88,15 +88,15 @@ function reasonsFor(i: number, kind: string, taxKey: string | null, checks: Chec
   const yellow = checks.find((c) => c.state === "yellow");
   // A red check may come as `danger` from the registry — the cell shows it as warning (A7).
   if (red) out.push({ points: 100, r: { code: `check_red:${red.code}`, label: CHECK_WORD[red.code] ?? red.code, kind: "danger", detail: red.reason } });
-  if (verdict === "flag") out.push({ points: 100, r: { code: "judge_flag", label: "Beanstandet", kind: "warning", detail: "Judge: Konto 4930 passt nicht zur Leistung — eher 4980 (Betriebsbedarf)." } });
+  if (verdict === "flag") out.push({ points: 100, r: { code: "judge_flag", label: "Beanstandet", kind: "warning", detail: "Prüf-KI: Konto 4930 passt nicht zur Leistung — eher 4980 (Betriebsbedarf)." } });
   if (kind !== "recurring" && confidenceFor(i) === "red") out.push({ points: 100, r: { code: "confidence_red", label: "Ludwig unsicher", kind: "warning", detail: "Ludwig: 38 %" } });
   if (taxKey === "94") out.push({ points: 60, r: { code: "reverse_charge", label: "§13b", kind: "info", detail: "BU 94 · Sachverhalt 7: sonstige EU-Leistung" } });
   if (taxKey === "91") out.push({ points: 60, r: { code: "special_tax_key", label: "Sonderschlüssel", kind: "info", detail: "BU 91 · Innergemeinschaftlicher Erwerb 7 %" } });
-  if (verdict === "adjust") out.push({ points: 60, r: { code: "judge_adjust", label: "Korrigiert", kind: "info", detail: "Judge: Steuerschlüssel von 8 auf 9 korrigiert." } });
+  if (verdict === "adjust") out.push({ points: 60, r: { code: "judge_adjust", label: "Korrigiert", kind: "info", detail: "Prüf-KI: Steuerschlüssel von 8 auf 9 korrigiert." } });
   if (!red && yellow) out.push({ points: 50, r: { code: `check_yellow:${yellow.code}`, label: CHECK_WORD[yellow.code] ?? yellow.code, kind: "info", detail: yellow.reason } });
   const c = confidenceFor(i);
   if (kind !== "recurring" && (c === "orange" || c === "yellow")) out.push({ points: c === "orange" ? 30 : 25, r: { code: "confidence_low", label: "Ludwig nicht ganz sicher", kind: "info", detail: c === "orange" ? "Ludwig: 62 %" : "Ludwig: 78 %" } });
-  if (verdict === "confirm_with_note") out.push({ points: 15, r: { code: "judge_note", label: "Hinweis vom Judge", kind: "info", detail: "Judge: Leistungszeitraum steht nur im Freitext." } });
+  if (verdict === "confirm_with_note") out.push({ points: 15, r: { code: "judge_note", label: "Hinweis der Prüf-KI", kind: "info", detail: "Prüf-KI: Leistungszeitraum steht nur im Freitext." } });
   return out.sort((a, b) => b.points - a.points).map((x) => x.r);
 }
 

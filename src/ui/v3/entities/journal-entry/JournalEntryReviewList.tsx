@@ -15,7 +15,7 @@ import {
 } from "../../patterns/DataTable";
 import { Badge } from "../../primitives/Badge";
 import { Link } from "../../primitives/Link";
-import { AmountCell } from "../../primitives/Cells";
+import { AmountCell, RecordKey } from "../../primitives/Cells";
 import type { ColumnPriority } from "../../primitives/Table";
 import { Time } from "../../primitives/Time";
 import { caseTitle } from "../accounting-case/case-title";
@@ -66,6 +66,13 @@ export interface ProposalRow {
   firstTime?: boolean;
   /** How often exactly this booking was made before — „So gebucht": 0 „erstmals", n „n×" (0218). */
   priorSameBookings?: number | null;
+  /**
+   * The case's number, formatted (`SV-2026-0686`, `formatCaseNumber`) — small
+   * under the name, so a case can be named without opening it (0289, owner
+   * 2026-12-09). Under, not before: the column is about 180 px at 1280 px, and
+   * a leading key would take half of it (named exception to 0284).
+   */
+  caseNumber?: string | null;
   /**
    * The review reasons, strongest first, resolved by the app from the registry
    * axis `review_reason` (F355 / 0218): the column „Prüfgrund" shows the first
@@ -257,6 +264,7 @@ export function proposalReviewColumns(options: ProposalColumnOptions = {}): Colu
           <span className="v3prop__name" title={nameOf(p)}>
             {nameOf(p)}
           </span>
+          {p.caseNumber ? <RecordKey value={p.caseNumber} tone="muted" /> : null}
         </span>
       ),
     },

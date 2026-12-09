@@ -267,7 +267,7 @@ export function AiBookingNotesBody({
           // 2026-09-21). It used to be a block of its own with an overline and
           // the full text, so the two read as two different things.
           ...(judgeReasoning
-            ? { assessment: { label: "Einschätzung des Judge", text: judgeReasoning } }
+            ? { assessment: { label: "Einschätzung der Prüf-KI", text: judgeReasoning } }
             : {}),
           ...(sources.length > 0 ? { sources: aiSourcesToProvenance(sources) } : {}),
         }}

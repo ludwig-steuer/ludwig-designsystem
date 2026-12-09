@@ -84,7 +84,7 @@ export const PRUEFPUNKT_FRAGE: Record<PruefpunktCode, string> = {
   "P-KASSE": "Bleibt der Kassenbestand positiv?",
   "P-FX": "Ist die Fremdwährung umgerechnet?",
   "P-STORNO": "Ist dieser Satz ein Storno und trägt einen Grund?",
-  "P-JUDGE": "Was sagt der Judge zu diesem Satz?",
+  "P-JUDGE": "Was sagt die Prüf-KI zu diesem Satz?",
 };
 
 /**
@@ -116,7 +116,7 @@ export const PRUEFPUNKT_KURZWORT: Record<PruefpunktCode, string> = {
   "P-FX": "Fremdwährung",
   "P-STORNO": "Storno ohne Grund",
   // Nie Prüfgrund — das Judge-Urteil hat eigene Codes (judge_*); nur, damit jeder Code ein Wort hat.
-  "P-JUDGE": "Judge",
+  "P-JUDGE": "Prüf-KI",
 };
 
 /** Wohin springt, wer den Punkt klären will. Leer = klärt sich hier. */
@@ -688,19 +688,19 @@ export function derivePruefpunkte(input: PruefpunktInput): Pruefpunkt[] {
         "P-JUDGE",
         "red",
         [input.judgeReasoning, input.judgeCriteria.join(", ")].filter(Boolean).join(" · ") ||
-          "Der Judge hat den Satz beanstandet.",
+          "Die Prüf-KI hat den Satz beanstandet.",
       ),
     );
   } else if (input.judgeVerdict === "adjust") {
-    out.push(p("P-JUDGE", "yellow", input.judgeReasoning ?? "Der Judge hat den Satz korrigiert."));
+    out.push(p("P-JUDGE", "yellow", input.judgeReasoning ?? "Die Prüf-KI hat den Satz korrigiert."));
   } else if (input.judgeVerdict === "confirm_with_note") {
     out.push(p("P-JUDGE", "yellow", input.judgeReasoning ?? "Bestätigt mit Hinweis."));
   } else if (input.judgeVerdict === "confirm") {
-    out.push(p("P-JUDGE", "green", input.judgeReasoning ?? "Judge bestätigt."));
+    out.push(p("P-JUDGE", "green", input.judgeReasoning ?? "Prüf-KI bestätigt."));
   } else if (input.origin === "client_import") {
     out.push(p("P-JUDGE", "green", "Vom Mandanten selbst gebucht — kein Vorschlag von Ludwig."));
   } else {
-    out.push(p("P-JUDGE", "open", "Kein Judge-Verdikt — ungeprüft ist nicht dasselbe wie unauffällig."));
+    out.push(p("P-JUDGE", "open", "Kein Urteil der Prüf-KI — ungeprüft ist nicht dasselbe wie unauffällig."));
   }
 
   return out;

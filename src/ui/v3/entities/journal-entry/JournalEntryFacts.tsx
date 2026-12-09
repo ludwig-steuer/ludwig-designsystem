@@ -216,7 +216,7 @@ export function JournalEntryFacts({
       ) : null}
       {entry.repairedFrom ? (
         <Banner tone="neutral" title="Ersetzt einen beanstandeten Satz.">
-          {entry.repairedFrom.judgeComment ?? "Der Judge hat den Vorgänger beanstandet."}
+          {entry.repairedFrom.judgeComment ?? "Die Prüf-KI hat den Vorgänger beanstandet."}
           {entry.repairedFrom.violatedCriteria.length > 0
             ? ` Kriterien: ${entry.repairedFrom.violatedCriteria.join(", ")}.`
             : null}

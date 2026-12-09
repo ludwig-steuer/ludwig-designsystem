@@ -5,6 +5,8 @@ import type { CheckItem } from "../../patterns/Review";
 import { Button } from "../../primitives/Button";
 import { ExpandableRow } from "../../primitives/ExpandableRow";
 import { FieldList } from "../../primitives/FieldList";
+import { MenuItem, OverflowMenu } from "../../primitives/OverflowMenu";
+import type { TechnicalField } from "../../primitives/TechnicalFields";
 import { STORY_REFS } from "../../primitives/text-refs-fixtures";
 import { Card, CardHead, HeadRow, Table } from "../../primitives/Table";
 import { BookingReview, type BookingReviewEntry } from "./BookingReview";
@@ -59,21 +61,52 @@ const CHECKS_PAYMENT: CheckItem[] = [
 const RATIONALE = "Bürobedarf Meier GmbH liefert seit 2024 Büromaterial; die letzten drei Rechnungen stehen auf 4930 Bürobedarf.";
 const JUDGE =
   "Steuerschlüssel von 8 auf 9 korrigiert: die Rechnung weist 19 % aus, nicht 7 %. Konto 4930 Bürobedarf passt zu den Vorbuchungen und zum Leistungsinhalt; Gegenkonto, Betrag und Belegdatum stimmen mit der Rechnung überein. Der Satz kann nach der Korrektur ohne weitere Rückfrage freigegeben werden.";
+/** The rules as the app writes them (staging, 2026-12-09) — code and plain name. */
+const RULES = [
+  ["booking_type.supplier_invoice@3", "Eingangsrechnung erkannt"],
+  ["counterparty.hard_key_invoice@1", "Gegenpartei über die Rechnung zugeordnet"],
+  ["account.vendor_history@2", "Konto wie die Vorbuchungen"],
+  ["tax_key.vat_rate_from_document@1", "Steuerschlüssel aus dem Steuersatz des Belegs"],
+  ["period.invoice_date@1", "Buchungsmonat aus dem Rechnungsdatum"],
+  ["amount.net_gross_check@2", "Netto, Steuer und Brutto stimmen"],
+  ["cost_center.none@1", "Keine Kostenstelle nötig"],
+] as const;
 const SOURCES = [
   { key: "doc", art: "document" as const, label: "Rechnung RE-4471", quote: "Nettobetrag 1.240,00 € · USt 19 % 235,60 €" },
   { key: "hist", art: "history" as const, label: "Vorbuchungen Bürobedarf Meier GmbH", quote: "3 × 4930 Bürobedarf, zuletzt 18.07.2026" },
-  // Rule sources as the app writes them (staging, 2026-12-09): a code per
-  // rule, seven or eight per entry. They fold into „Regeln" (0280).
-  ...[
-    "booking_type.supplier_invoice@3",
-    "counterparty.hard_key_invoice@1",
-    "account.vendor_history@2",
-    "tax_key.vat_rate_from_document@1",
-    "period.invoice_date@1",
-    "amount.net_gross_check@2",
-    "cost_center.none@1",
-  ].map((code) => ({ key: code, art: "rule" as const, label: code })),
+  // Rules with their plain name; the code stands under „Technisch" (0289).
+  ...RULES.map(([code, label]) => ({ key: code, art: "rule" as const, label })),
 ];
+
+/** What „Technisch" holds for an entry: module with version, rule codes, the entry's ID (0289). */
+const TECHNICAL: TechnicalField[] = [
+  { label: "journal_entry.id", value: "5b0c9e2a-41f7-4d1e-9a3b-7f2e8d61c4a0", meaning: "Kennung des Satzes in Ludwig." },
+  { label: "booking_module", value: "booker-v4 4.0.0", meaning: "Das Buchungsmodul, das den Satz vorgeschlagen hat." },
+  ...RULES.map(([code, label], i) => ({ label: `rules[${i}]`, value: code, meaning: label })),
+];
+
+/** The decision on the case, as the step's single view words it (0289, owner 2026-12-09). */
+const DECISION = (
+  <>
+    <Button variant="primary" size="sm">
+      Übernehmen
+    </Button>
+    <Button variant="secondary" size="sm">
+      Mit Hinweis übernehmen
+    </Button>
+    <Button variant="secondary" size="sm">
+      Zurück an Ludwig
+    </Button>
+    <Button variant="secondary" size="sm">
+      Bearbeiten
+    </Button>
+    <OverflowMenu>
+      <MenuItem>Klärung an Mandant</MenuItem>
+      <MenuItem>Zurückstellen</MenuItem>
+      <MenuItem tone="danger">Ablehnen</MenuItem>
+    </OverflowMenu>
+  </>
+);
 
 const DOCUMENT = (
   <FieldList
@@ -89,8 +122,11 @@ const DOCUMENT = (
 );
 
 /**
- * Liste, kompakt — wie im Aufklapper von T3: Satz, Begründung, Prüfungen mit
- * Befund, Judge. Der Satz hat Belege, `show={{ evidence: false }}` schaltet sie ab.
+ * Liste, kompakt — wie im Aufklapper von Schritt 3 (0289): oben der Befund,
+ * eröffnet mit dem Prüfgrund der Zeile („Belegnummer“), darin das Urteil der
+ * Prüf-KI mit ihrem ganzen Text und die rote Prüfung. Darunter die Buchung mit
+ * Kennung; Begründung, bestandene Prüfungen und „Technisch“ zu. Zuletzt die
+ * Entscheidung.
  */
 export const ListCompact: Story = {
   render: () => (
@@ -98,9 +134,12 @@ export const ListCompact: Story = {
       <BookingReview
         {...HREFS}
         show={{ evidence: false }}
+        reason={{ code: "check_red:P-BELEG", label: "Belegnummer", kind: "warning", detail: "RE-4417 statt RE-4471" }}
+        actions={DECISION}
         entries={[
           {
             id: "je-1",
+            entryKey: "SV-2026-0686/E1",
             lines: INVOICE_LINES,
             currency: "EUR",
             kindLabel: "Aufwand",
@@ -112,6 +151,7 @@ export const ListCompact: Story = {
             verdict: "adjust",
             judgeReasoning: JUDGE,
             checks: CHECKS_WITH_FINDING,
+            technical: TECHNICAL,
             evidence: DOCUMENT,
           },
         ]}
@@ -132,9 +172,11 @@ export const WithRefs: Story = {
         {...HREFS}
         refs={STORY_REFS}
         show={{ evidence: false }}
+        reason={{ code: "judge_adjust", label: "Korrigiert", kind: "info" }}
         entries={[
           {
             id: "je-1",
+            entryKey: "SV-2026-0686/E1",
             lines: INVOICE_LINES,
             currency: "EUR",
             kindLabel: "Aufwand",
@@ -204,7 +246,9 @@ export const ListFull: Story = {
 
 /**
  * Fall-Ansicht, voll und bearbeitbar: der Editor steht im Slot und bearbeitet
- * den Satz; Beleg & USt rechts; „Diesen Satz ablehnen" unter den Blöcken.
+ * den Satz; Beleg & USt rechts; „Diesen Satz ablehnen" unter den Blöcken. Die
+ * Zahlung steht unter „Weitere Buchungen des Sachverhalts“ offen — die
+ * Fall-Ansicht bearbeitet jeden Satz (0289).
  */
 export const CaseEditable: Story = {
   render: function Render() {
@@ -213,9 +257,12 @@ export const CaseEditable: Story = {
       <div style={{ maxWidth: 1246 }}>
         <BookingReview
           lines="full"
+          caseKind={{ label: "Aufwand mit Zahlung", description: "Rechnung und Zahlung in einem Sachverhalt." }}
+          reason={{ code: "check_red:P-BELEG", label: "Belegnummer", kind: "warning" }}
           entries={[
             {
               id: "je-1",
+              entryKey: "SV-2026-0686/E1",
               lines: INVOICE_LINES,
               currency: "EUR",
               kindLabel: "Aufwand",
@@ -249,6 +296,16 @@ export const CaseEditable: Story = {
                 />
               ),
             },
+            {
+              id: "je-pay",
+              entryKey: "SV-2026-0686/E2",
+              lines: PAYMENT_LINES,
+              currency: "EUR",
+              kindLabel: "Zahlung",
+              status: "proposed",
+              confidence: "green",
+              checks: CHECKS_PAYMENT,
+            },
           ]}
         />
       </div>
@@ -256,15 +313,54 @@ export const CaseEditable: Story = {
   },
 };
 
-/** Routinefall: keine Begründung, Judge bestätigt ohne Satz — es bleiben Kopf, Satz und Prüfungen. */
+/**
+ * Ohne Urteil der Prüf-KI (`show.judge = false`), etwa in einer Sicht für den
+ * Mandanten: derselbe Satz wie „Liste, kompakt“, der Befund nennt nur noch die
+ * rote Prüfung; kein „Prüf-KI:“, kein Text der Prüf-KI, auch nicht in den Falten.
+ */
+export const JudgeHidden: Story = {
+  render: () => (
+    <div style={{ maxWidth: 1180, background: "var(--color-bg-soft)", padding: "var(--space-5)" }}>
+      <BookingReview
+        {...HREFS}
+        show={{ evidence: false, judge: false }}
+        reason={{ code: "check_red:P-BELEG", label: "Belegnummer", kind: "warning", detail: "RE-4417 statt RE-4471" }}
+        entries={[
+          {
+            id: "je-1",
+            entryKey: "SV-2026-0686/E1",
+            lines: INVOICE_LINES,
+            currency: "EUR",
+            kindLabel: "Aufwand",
+            status: "proposed",
+            confidence: "yellow",
+            rationale: RATIONALE,
+            sources: SOURCES,
+            verdict: "adjust",
+            judgeReasoning: JUDGE,
+            checks: CHECKS_WITH_FINDING,
+          },
+        ]}
+      />
+    </div>
+  ),
+};
+
+/**
+ * Routinefall: kein Prüfgrund, die Prüf-KI bestätigt — kein Befund, kein Kasten.
+ * Es bleiben die Buchung, „Prüf-KI: Bestätigt“ mit ihrem Satz und die
+ * bestandenen Prüfungen, alles zu, und die Entscheidung.
+ */
 export const RoutineCase: Story = {
   render: () => (
     <div style={{ maxWidth: 1180, background: "var(--color-bg-soft)", padding: "var(--space-5)" }}>
       <BookingReview
         {...HREFS}
+        actions={DECISION}
         entries={[
           {
             id: "je-1",
+            entryKey: "SV-2026-0702/E1",
             lines: INVOICE_LINES,
             currency: "EUR",
             kindLabel: "Aufwand",
@@ -272,7 +368,7 @@ export const RoutineCase: Story = {
             confidence: "green",
             rationale: null,
             verdict: "confirm",
-            judgeReasoning: null,
+            judgeReasoning: "Wie die drei Vorbuchungen dieser Gegenpartei; Beleg, Betrag und Steuersatz stimmen.",
             checks: CHECKS_PASSED,
           },
         ]}
@@ -282,18 +378,19 @@ export const RoutineCase: Story = {
 };
 
 /**
- * „Aufwand mit Zahlung" (P58) in beiden Formen (§3a): oben ein Sachverhalt mit zwei
- * Sätzen — Rechnung („Aufwand") und Zahlung („Zahlung"), die Satzarten des Sachverhalts
- * einmal darüber (`caseKind`) —, jeder vollständig mit eigenen Prüfungen;
- * darunter ein Einzelsatz, der Aufwand direkt an die Bank bucht, mit allen vier
- * Zeilen einschließlich des § 13b-Steuerpaars.
+ * „Aufwand mit Zahlung" (P58), zwei Formen. Oben ein Sachverhalt mit zwei
+ * Sätzen: die Rechnung ist die Buchung der Zeile, die Zahlung steht zu unter
+ * „Weitere Buchungen des Sachverhalts“ — Satzart, Kennung, Konten, Betrag,
+ * Zustand —, daneben die Satzarten des Sachverhalts. Darunter ein Einzelsatz,
+ * der Aufwand direkt an die Bank bucht, mit allen vier Zeilen einschließlich
+ * des § 13b-Steuerpaars.
  */
 export const ExpenseWithPayment: Story = {
   render: () => {
     const twoEntries: BookingReviewEntry[] = [
-      { id: "je-inv", lines: INVOICE_LINES, currency: "EUR", kindLabel: "Aufwand", status: "proposed", checks: CHECKS_WITH_FINDING },
-      // Already accepted: a state other than „Vorschlag" stands as a StatusBadge beside the head (0232).
-      { id: "je-pay", lines: PAYMENT_LINES, currency: "EUR", kindLabel: "Zahlung", status: "accepted", checks: CHECKS_PAYMENT },
+      { id: "je-inv", entryKey: "SV-2026-0686/E1", lines: INVOICE_LINES, currency: "EUR", kindLabel: "Aufwand", status: "proposed", confidence: "green", checks: CHECKS_PASSED },
+      // Already accepted: a state other than „Vorschlag" stands as a StatusBadge in its line (0232).
+      { id: "je-pay", entryKey: "SV-2026-0686/E2", lines: PAYMENT_LINES, currency: "EUR", kindLabel: "Zahlung", status: "accepted", confidence: "green", checks: CHECKS_PAYMENT },
     ];
     return (
       <div style={{ display: "grid", gap: "var(--space-6)", maxWidth: 1180 }}>
@@ -302,14 +399,17 @@ export const ExpenseWithPayment: Story = {
             {...HREFS}
             caseKind={{ label: "Aufwand mit Zahlung", description: "Rechnung und Zahlung in einem Sachverhalt." }}
             entries={twoEntries}
+            actions={DECISION}
           />
         </div>
         <div style={{ background: "var(--color-bg-soft)", padding: "var(--space-5)" }}>
           <BookingReview
             {...HREFS}
+            reason={{ code: "reverse_charge", label: "§13b", kind: "info", detail: "BU 94 · Sachverhalt 7" }}
             entries={[
               {
                 id: "je-ftc",
+                entryKey: "SV-2026-0711/E1",
                 lines: REVERSE_CHARGE_BANK_LINES,
                 currency: "EUR",
                 // One entry with expense and bank account: its Satzart is „Aufwand" (GLOSSARY).
@@ -416,10 +516,10 @@ const FOLDOUT_NOT_CHECKABLE = [
 ] as const;
 
 /**
- * Im Aufklapper der Liste (0232, Owner 2026-10-27): drei Abschnitte mit
- * Gruppenkopf als weiße Kästen im grauen Aufklapper — Buchung, Begründung mit
- * Quellen, Prüfungen. Keine Badges ohne Namen; die Begründung voll, die
- * Prüfungen in einer Zeile ohne Codes.
+ * Im Aufklapper der Liste (0232, 0289): weiße Kästen im grauen Aufklapper.
+ * Ohne Befund steht oben die Buchung; Begründung mit Quellen, 13 bestandene
+ * und 11 nicht prüfbare Prüfungen je eine Zeile, zu. Die Entscheidung direkt
+ * darunter.
  */
 export const InFoldout: Story = {
   render: () => (
@@ -453,6 +553,7 @@ export const InFoldout: Story = {
               entries={[
                 {
                   id: "je-foldout",
+                  entryKey: "SV-2026-0655/E1",
                   lines: FOLDOUT_LINES,
                   currency: "EUR",
                   kindLabel: "Aufwand",
@@ -469,18 +570,10 @@ export const InFoldout: Story = {
                     ...FOLDOUT_PASSED.map(([code, question]) => ({ code, question, reason: "Erfüllt.", state: "green" as const })),
                     ...FOLDOUT_NOT_CHECKABLE.map(([code, question]) => ({ code, question, reason: "Am Beleg nicht vermerkt.", state: "open" as const })),
                   ],
-                  actions: (
-                    <>
-                      <Button variant="primary" size="sm">
-                        Buchung übernehmen
-                      </Button>
-                      <Button variant="secondary" size="sm">
-                        Buchung ablehnen
-                      </Button>
-                    </>
-                  ),
+                  technical: TECHNICAL.slice(0, 2),
                 },
               ]}
+              actions={DECISION}
             />
           </ExpandableRow>
         </Table>

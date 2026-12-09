@@ -252,7 +252,7 @@ const NOT_CHECKABLE: CheckItem[] = [
   ["P-LEISTUNG", "Liegt der Leistungszeitraum in dieser Periode?", "Kein Leistungszeitraum am Beleg."],
   ["P-REGEL-BETRAG", "Entspricht der Betrag der hinterlegten Regel?", "Für diesen Sachverhalt greift keine Regel."],
   ["P-VORMONAT", "Wurde im Vormonat gleich gebucht?", "Im Vormonat gab es hier keine Buchung."],
-  ["P-JUDGE", "Was sagt der Judge zu diesem Satz?", "Kein Judge-Verdikt — ungeprüft ist nicht dasselbe wie unauffällig."],
+  ["P-JUDGE", "Was sagt die Prüf-KI zu diesem Satz?", "Kein Urteil der Prüf-KI — ungeprüft ist nicht dasselbe wie unauffällig."],
 ].map(([code, question, reason]) => ({ code: code!, question: question!, reason: reason!, state: "open" as const }));
 
 /**

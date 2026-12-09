@@ -99,8 +99,8 @@ const VERDICT_LABEL: Record<keyof typeof REVIEW_SCORING.verdict, string> = {
   missing: "Nicht gegengeprüft",
   flag: "Beanstandet",
   adjust: "Korrigiert",
-  adjust_text_only: "Hinweis vom Judge",
-  confirm_with_note: "Hinweis vom Judge",
+  adjust_text_only: "Hinweis der Prüf-KI",
+  confirm_with_note: "Hinweis der Prüf-KI",
   confirm: "Bestätigt",
 };
 

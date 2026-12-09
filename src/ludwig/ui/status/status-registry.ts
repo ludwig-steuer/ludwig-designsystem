@@ -1112,16 +1112,16 @@ const EXPECTATION_KIND: Record<string, StatusDescriptor> = {
 const REVIEW_REASON: Record<string, StatusDescriptor> = {
   check_red: { label: "Prüfung rot", kind: "warning", description: "Eine Prüfung ist rot — der Satz ist so nicht richtig. Das Wort in der Zeile nennt die Prüfung." },
   general_reversal: { label: "Generalumkehr", kind: "warning", description: "Hebt eine Buchung auf, die schon in DATEV steht. Wird mit dem Sachverhalt freigegeben; ein Fall mit Generalumkehr steht immer in „Bitte anschauen“ (F348)." },
-  judge_flag: { label: "Beanstandet", kind: "warning", description: "Der Judge hat den Vorschlag beanstandet." },
-  judge_missing: { label: "Nicht gegengeprüft", kind: "warning", description: "Für diesen Vorschlag gibt es noch kein Judge-Urteil." },
+  judge_flag: { label: "Beanstandet", kind: "warning", description: "Die Prüf-KI hält die Buchung für falsch. Geben Sie sie an Ludwig zurück oder korrigieren Sie sie selbst." },
+  judge_missing: { label: "Nicht gegengeprüft", kind: "warning", description: "Für diesen Vorschlag gibt es noch kein Urteil der Prüf-KI." },
   confidence_red: { label: "Ludwig unsicher", kind: "warning", description: "Ludwig ist sich bei diesem Vorschlag unsicher (Konfidenz rot)." },
   reverse_charge: { label: "§13b", kind: "info", description: "Umkehr der Steuerschuld — Schlüssel und Sachverhalt wollen geprüft sein." },
   special_tax_key: { label: "Sonderschlüssel", kind: "info", description: "Ein besonderer Steuerschlüssel (z. B. innergemeinschaftlicher Erwerb) ist gesetzt." },
   tax_sensitive: { label: "Steuerlich heikel", kind: "info", description: "Eine steuerlich heikle Prüfung (GWG, Privatanteil, USt-IdNr.) ist auffällig. Das Wort in der Zeile nennt sie." },
-  judge_adjust: { label: "Korrigiert", kind: "info", description: "Der Judge hat den Vorschlag korrigiert." },
+  judge_adjust: { label: "Korrigiert", kind: "info", description: "Die Prüf-KI hat Buchungstext, Belegfeld oder Kostenstelle geändert; fachlich ist die Buchung in Ordnung." },
   check_yellow: { label: "Prüfung gelb", kind: "info", description: "Eine Prüfung ist auffällig. Das Wort in der Zeile nennt die Prüfung." },
   confidence_low: { label: "Ludwig nicht ganz sicher", kind: "info", description: "Ludwig ist sich nicht ganz sicher (Konfidenz gelb oder orange)." },
-  judge_note: { label: "Hinweis vom Judge", kind: "info", description: "Der Judge hat bestätigt, aber einen Hinweis hinterlassen oder nur den Text angepasst." },
+  judge_note: { label: "Hinweis der Prüf-KI", kind: "info", description: "Richtig gebucht. Ein Punkt ist zu prüfen; zählt er für diesen Mandanten nicht, übernehmen Sie die Buchung." },
   first_time: { label: "Erstmals so gebucht", kind: "info", description: "Noch keine gleiche Buchung bei dieser Gegenpartei. Steht nur, wenn sonst kein Grund vorliegt — dann erklärt er „Bitte anschauen“." },
 };
 
@@ -1129,7 +1129,7 @@ const REVIEW_TAB: Record<string, StatusDescriptor> = {
   needs_review: { label: "Bitte anschauen", kind: "warning", description: "Score ab 50: beanstandet, unsicher oder steuerlich heikel." },
   likely_correct: { label: "Wahrscheinlich richtig", kind: "success", description: "Bestätigt, unauffällig oder schon mehrfach so gebucht." },
   parked: { label: "Geparkt (Klärung)", kind: "info", description: "Auf dem Klärungskonto des Mandanten geparkt (Einstellung „Umgang mit Klärungsfällen“) — Konto und Steuer sind offen; übernehmen, wenn Betrag, Datum und Gegenkonto stimmen." },
-  client_batch: { label: "Mandantenstapel", kind: "info", description: "Vom Mandanten selbst gebucht (Stapel-Import) — nicht von Ludwig vorgeschlagen, kein Judge-Verdikt." },
+  client_batch: { label: "Mandantenstapel", kind: "info", description: "Vom Mandanten selbst gebucht (Stapel-Import) — nicht von Ludwig vorgeschlagen, kein Urteil der Prüf-KI." },
 };
 
 /**
@@ -1241,7 +1241,7 @@ const JOURNAL_ENTRY_ORIGIN: Record<string, StatusDescriptor> = {
   manual: { label: "Manuell", kind: "neutral", description: "Von Hand erfasst — oder ein Vorschlag, den jemand korrigiert hat." },
   recurring_rule: { label: "Regelwerk", kind: "info", description: "Vom Regelwerk wiederkehrender Buchungen erzeugt. Wird nicht nach DATEV exportiert." },
   system_reversal: { label: "Generalumkehr", kind: "neutral", description: "Vom Server abgeleitete Gegenbuchung, die eine bereits an DATEV übergebene Buchung aufhebt (F263/F268). Wird mit dem Sachverhalt freigegeben und als DATEV-Generalumkehr exportiert." },
-  client_import: { label: "Mandantenstapel", kind: "info", description: "Aus dem Buchungsstapel des Mandanten importiert (F69) — er hat in seiner eigenen Software gebucht, die Kanzlei nimmt ab. Kein Vorschlag von Ludwig, kein Judge-Verdikt." },
+  client_import: { label: "Mandantenstapel", kind: "info", description: "Aus dem Buchungsstapel des Mandanten importiert (F69) — er hat in seiner eigenen Software gebucht, die Kanzlei nimmt ab. Kein Vorschlag von Ludwig, kein Urteil der Prüf-KI." },
 };
 
 /**
@@ -1277,10 +1277,10 @@ const CONFIDENCE: Record<string, StatusDescriptor> = {
  *    Wer „letztes Verdikt" braucht, muss anders lesen.
  */
 const JUDGE_VERDICT: Record<string, StatusDescriptor> = {
-  confirm: { label: "Bestätigt", kind: "success", description: "Der Judge hält den Vorschlag für richtig." },
+  confirm: { label: "Bestätigt", kind: "success", description: "Die Prüf-KI hält den Vorschlag für richtig." },
   confirm_with_note: { label: "Bestätigt mit Hinweis", kind: "info", description: "Richtig gebucht, aber die Abnahme soll einen Punkt prüfen — keine Reparaturpflicht." },
-  adjust: { label: "Angepasst", kind: "info", description: "Der Judge hat Buchungstext, Belegfeld oder Kostenstelle korrigiert — fachlich ist der Satz in Ordnung." },
-  flag: { label: "Beanstandet", kind: "warning", description: "Der Judge hat Zweifel — bitte selbst prüfen." },
+  adjust: { label: "Angepasst", kind: "info", description: "Die Prüf-KI hat Buchungstext, Belegfeld oder Kostenstelle korrigiert — fachlich ist der Satz in Ordnung." },
+  flag: { label: "Beanstandet", kind: "warning", description: "Die Prüf-KI hat Zweifel — bitte selbst prüfen." },
 };
 
 /**
@@ -1553,10 +1553,10 @@ const AGENT_RUN_STATE: Record<string, StatusDescriptor> = {
 const AGENT_RUN_PHASE: Record<string, StatusDescriptor> = {
   documents: { label: "Belege", kind: "neutral", description: "Beleg-Schritt: Ludwig liest und repariert die Belege im Reparatur-Korb, bevor gebucht wird." },
   booking: { label: "Buchen", kind: "neutral", description: "Buchungs-Schritt: Ludwig bildet Sachverhalte und schlägt Buchungen für den Stapel des Laufs vor." },
-  review: { label: "Prüfung", kind: "neutral", description: "Zweitprüfung: der Judge urteilt über jeden Vorschlag, bevor die Kanzlei abnimmt." },
-  repair: { label: "Reparatur", kind: "neutral", description: "Ludwig schlägt die vom Judge zurückgegebenen Sätze neu vor — höchstens einmal je Lauf." },
-  review_after_repair: { label: "Nachprüfung", kind: "neutral", description: "Der Judge prüft die reparierten Sätze. Bleiben Rückgaben offen, endet der Lauf (Reparatur-Zyklus verbraucht)." },
-  final_review: { label: "End-Gate", kind: "neutral", description: "Der zweite Judge der Kanzlei prüft alle Sätze des Laufs blind als letzte Prüfung. Seine Rückgaben repariert der nächste Lauf." },
+  review: { label: "Prüfung", kind: "neutral", description: "Zweitprüfung: die Prüf-KI urteilt über jeden Vorschlag, bevor die Kanzlei abnimmt." },
+  repair: { label: "Reparatur", kind: "neutral", description: "Ludwig schlägt die von der Prüf-KI zurückgegebenen Sätze neu vor — höchstens einmal je Lauf." },
+  review_after_repair: { label: "Nachprüfung", kind: "neutral", description: "Die Prüf-KI prüft die reparierten Sätze. Bleiben Rückgaben offen, endet der Lauf (Reparatur-Zyklus verbraucht)." },
+  final_review: { label: "End-Gate", kind: "neutral", description: "Die zweite Prüf-KI der Kanzlei prüft alle Sätze des Laufs blind als letzte Prüfung. Ihre Rückgaben repariert der nächste Lauf." },
 };
 
 /**
@@ -1573,8 +1573,8 @@ const AGENT_RUN_STOP_REASON: Record<string, StatusDescriptor> = {
   run_failed: { label: "Schritt gescheitert", kind: "danger", description: "Ein Schritt des Laufs ist fehlgeschlagen, z. B. weil bei der Übernahme kein Stapel bei Ludwig lag." },
   superseded: { label: "Abgelöst", kind: "neutral", description: "Ein direkter Start (run_start) oder die Übernahme durch die Kanzlei hat den Lauf beendet." },
   stalled: { label: "Nie übernommen", kind: "warning", description: "Ein Schritt wurde nie gestartet — sein Token lief ab, bevor der Runner ihn übernahm." },
-  no_judge_model: { label: "Kein Judge-Modell", kind: "warning", description: "Keine Zweitprüfung: der Aufgabe judge ist kein Modell zugeordnet (Admin → Agentenläufe → Einstellungen)." },
-  judge_not_allowed: { label: "Judge nicht freigegeben", kind: "warning", description: "Keine Zweitprüfung: das zugeordnete judge-Backend ist für diesen Mandanten nicht freigegeben (externe Backends nur für Testmandanten)." },
+  no_judge_model: { label: "Kein Modell für die Prüf-KI", kind: "warning", description: "Keine Zweitprüfung: der Prüf-KI ist kein Modell zugeordnet (Admin → Agentenläufe → Einstellungen)." },
+  judge_not_allowed: { label: "Prüf-KI nicht freigegeben", kind: "warning", description: "Keine Zweitprüfung: das Backend der Prüf-KI ist für diesen Mandanten nicht freigegeben (externe Backends nur für Testmandanten)." },
   retry_exhausted: { label: "Wiederholung gescheitert", kind: "danger", description: "Technischer Abbruch, auch die Wiederholung scheiterte: ein Schritt brach technisch ab und sein Wiederholungs-Schritt in derselben Phase ebenfalls. Die Admins haben eine Mail; „Erneut versuchen\" startet einen neuen Lauf am Datenstand." },
 };
 
@@ -1599,7 +1599,7 @@ const AGENT_RUN_STOP_REASON: Record<string, StatusDescriptor> = {
  */
 const RUN_GATE: Record<string, StatusDescriptor> = {
   passed: { label: "Bestanden", kind: "success", description: "Ludwig hat im Schritt gearbeitet und ihn grün verlassen." },
-  auto_passed: { label: "Automatisch grün", kind: "success", description: "Vom Server abgehakt, ohne Arbeit in diesem Schritt: aus den Daten erfüllt, durch eine Ausnahme am Stapel gedeckt oder — 4a/4b im Buchen- und Reparatur-Schritt — an den Judge-Schritt des Laufs übergeben. Die Notiz sagt, welches." },
+  auto_passed: { label: "Automatisch grün", kind: "success", description: "Vom Server abgehakt, ohne Arbeit in diesem Schritt: aus den Daten erfüllt, durch eine Ausnahme am Stapel gedeckt oder — 4a/4b im Buchen- und Reparatur-Schritt — an die Prüf-KI des Laufs übergeben. Die Notiz sagt, welches." },
   blocked: { label: "Blockiert", kind: "danger", description: "Übergang abgelehnt — das Gate war zu diesem Zeitpunkt rot. Zweimal dasselbe Gate = Eskalation an den Menschen. Kein Endzustand: wird das Gate grün, geht es weiter." },
   overridden: { label: "Ausnahme", kind: "warning", description: "Mit begründeter Ausnahme passiert; jeder offene Fall musste exakt benannt werden." },
   unresolved: { label: "Beim Abschluss rot", kind: "danger", description: "Beim Lauf-Abschluss war das Gate noch rot — der Lauf ist ein unvollständiger Abschluss, kein Durchlauf." },
@@ -1613,9 +1613,9 @@ const RUN_GATE: Record<string, StatusDescriptor> = {
  */
 const JUDGE_STEP_HANDOVER_NOTE = "Übergabe an den Judge-Schritt";
 const RUN_GATE_JUDGE_STEP_HANDOVER: StatusDescriptor = {
-  label: "An Judge-Schritt übergeben",
+  label: "An die Prüf-KI übergeben",
   kind: "success",
-  description: "Kein Arbeits-Gate in diesem Schritt: der Judge-Schritt des Laufs prüft die offenen Sätze nach step_finish.",
+  description: "Kein Arbeits-Gate in diesem Schritt: die Prüf-KI des Laufs prüft die offenen Sätze nach step_finish.",
 };
 
 /** F500 — ist diese Step-Log-Zeile die Übergabe an den Judge-Schritt? */
@@ -1631,7 +1631,7 @@ export function resolveRunGateStatus(gateResult: string | null, gateNote: string
 
 /** F500 — Tooltip der Übergabe-Zeile mit der offenen Zahl. */
 export function judgeStepHandoverHint(openCount: number | null | undefined): string {
-  return `${openCount ?? "?"} Sätze offen — der Judge-Schritt dieses Laufs prüft sie nach step_finish.`;
+  return `${openCount ?? "?"} Sätze offen — die Prüf-KI dieses Laufs prüft sie nach step_finish.`;
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -2378,7 +2378,7 @@ const INPUT_TAX_RULE: Record<string, StatusDescriptor> = {
  * Veranlassung und Pflichtangaben im Detail prüft keine Regel.
  */
 const INPUT_TAX_VERDICT: Record<string, StatusDescriptor> = {
-  allowed: { label: "Abzug möglich", kind: "success", description: "Alle aus den Belegdaten prüfbaren Regeln sind bestanden; betriebliche Veranlassung und Pflichtangaben im Detail bleiben Sache von Playbook, Judge und Abnahme." },
+  allowed: { label: "Abzug möglich", kind: "success", description: "Alle aus den Belegdaten prüfbaren Regeln sind bestanden; betriebliche Veranlassung und Pflichtangaben im Detail bleiben Sache von Playbook, Prüf-KI und Abnahme." },
   needs_facts: { label: "Fakten klären", kind: "warning", description: "Mindestens ein Pflicht-Fakt ist nicht ermittelbar; vor einer Vorsteuer-Zeile klären, im Zweifel keine Vorsteuer ziehen." },
   forbidden: { label: "Abzug gesperrt", kind: "danger", description: "Mindestens eine Regel ist verletzt; der Buchungs-Submit blockt vorsteuerwirksame Schlüssel für diesen Beleg." },
 };
@@ -3343,7 +3343,7 @@ export const AXIS_LABEL: Record<StatusAxis, string> = {
   fact_open_point_reason: "Offener Punkt",
   fact_source_kind: "Quellenart",
   journal_entry_origin_method: "Entscheidungsweg",
-  judge: "Judge",
+  judge: "Prüf-KI",
   export_case: "DATEV-Export",
   export_bucket: "DATEV-Export",
   run_outcome: "Buchungslauf",
@@ -3439,7 +3439,7 @@ export const AXIS_SOURCE: Record<StatusAxis, string> = {
   expectation_maturity: "berechnet aus client_accounting_case_expectation.due_date / escalation_level / resolved_at",
   case_account_balance: "abgeleitet — gate/stay-Einstufung des Kontos und sein Saldo im Sachverhalt (domain/case.ts caseAccountBalance, keine Spalte)",
   expectation_kind: "client_accounting_case_expectation.kind",
-  review_tab: "abgeleitet — Summe aus Tragweite, Judge-Urteil, Konfidenz, schlechtester Prüfung und Präzedenz; ab 50 bitte anschauen (domain/review-score.ts, keine Spalte)",
+  review_tab: "abgeleitet — Summe aus Tragweite, Urteil der Prüf-KI, Konfidenz, schlechtester Prüfung und Präzedenz; ab 50 bitte anschauen (domain/review-score.ts, keine Spalte)",
   review_reason: "abgeleitet — stärkster Grund des Prüfbedarf-Scores, bei Gleichstand nach Rangfolge (domain/review-reason.ts topReviewReason, keine Spalte)",
   journal_entry: "client_journal_entry.status",
   journal_entry_datev_stage: "abgeleitet — status + exported_at + datev_mirror_entry_id (keine Spalte)",
