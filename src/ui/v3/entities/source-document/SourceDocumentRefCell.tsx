@@ -1,4 +1,5 @@
 import { EntityIcon } from "../../Icons";
+import { RecordKey } from "../../primitives/Cells";
 import { Link } from "../../primitives/Link";
 
 /**
@@ -12,6 +13,11 @@ import { Link } from "../../primitives/Link";
  *  - **number, no document** — the number muted; `full` adds „ohne Beleg"
  *    under it, `compact` keeps it in the title;
  *  - **nothing** — „ohne Beleg", muted.
+ *
+ * A linked document's key `D-…` (0284) is what a text names it by: without a
+ * number it is the text in place of „Beleg"; beside a number it stands under
+ * it in both variants (0284 M2) — a key in a `title` is found by no search,
+ * no keyboard and no touch. Belegfeld 1 stays first: it is the DATEV column.
  *
  * Sign and link tell linked from not linked — not the colour alone.
  */
@@ -27,6 +33,7 @@ export function SourceDocumentRefCell({
   documentId,
   documentHref,
   name,
+  shortRef,
   variant = "full",
 }: {
   /** Belegfeld 1 as stored — the DATEV document number. */
@@ -38,21 +45,34 @@ export function SourceDocumentRefCell({
   variant?: "compact" | "full";
   /** The document's own name — file or form — readable on hover beside Belegfeld 1 (0211, hint ll-dev 10). */
   name?: string | null;
+  /** The linked document's key `D-…` (0284). */
+  shortRef?: string | null;
 }) {
   const text = number?.trim() || null;
   if (documentId) {
+    const key = shortRef?.trim() || null;
+    const label = text ?? key;
     const body = (
       <>
         <EntityIcon entity="source-document" size={14} />
-        <span className={text ? "v2mono" : undefined}>{text ?? "Beleg"}</span>
+        {!text && key ? <RecordKey value={key} /> : <span className={text ? "v2mono" : undefined}>{text ?? "Beleg"}</span>}
       </>
     );
-    return documentHref ? (
-      <Link href={documentHref(documentId)} className="v3docref v3docref--link" title={[text ? `Beleg ${text} ansehen` : "Beleg ansehen", name].filter(Boolean).join("\n")}>
+    const hover = [label ? `Beleg ${label} ansehen` : "Beleg ansehen", name].filter(Boolean).join("\n");
+    const cell = documentHref ? (
+      <Link href={documentHref(documentId)} className="v3docref v3docref--link" title={hover}>
         {body}
       </Link>
     ) : (
-      <span className="v3docref" title={name ?? undefined}>{body}</span>
+      <span className="v3docref" title={name || undefined}>{body}</span>
+    );
+    return text && key ? (
+      <span className="v3docref v3docref--stack">
+        {cell}
+        <RecordKey value={key} tone="muted" />
+      </span>
+    ) : (
+      cell
     );
   }
   if (!text) return <span className="v2muted">ohne Beleg</span>;

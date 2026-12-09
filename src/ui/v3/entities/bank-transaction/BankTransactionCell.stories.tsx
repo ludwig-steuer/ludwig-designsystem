@@ -15,6 +15,7 @@ export default meta;
 type Story = StoryObj<typeof BankTransactionCell>;
 
 const OUT: BankTransactionCellData = {
+  shortRef: "T-0261",
   postingDate: "2026-08-26",
   amount: -1249.9,
   currency: "EUR",

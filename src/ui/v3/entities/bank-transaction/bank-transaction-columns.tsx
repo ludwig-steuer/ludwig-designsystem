@@ -165,7 +165,12 @@ export function bankTransactionColumns({
       cell: (t) => {
         const text = derivePurposeParts(t.purpose, t.sepaTags).text.trim();
         const name = t.counterpartyName ?? (text || "ohne Namen");
-        const head = <span className="v2main v2trunc" title={name}>{name}</span>;
+        const head = (
+          <span className="v2main v2trunc" title={name}>
+            <RecordKey lead value={t.shortRef ?? null} />
+            {name}
+          </span>
+        );
         return (
           <span className="v3btxpay">
             {rowHref ? (
@@ -207,12 +212,17 @@ export function bankTransactionColumns({
         // — V1 asks for one row height (acceptance 0101, M2).
         const nameCell = (
           <span className="v2trunc" title={name}>
+            {/* The key inside the link that carries the name (0284 M4). */}
             {rowHref ? (
               <Link className="v2rowlink" href={rowHref(t)}>
+                <RecordKey lead value={t.shortRef ?? null} />
                 {body}
               </Link>
             ) : (
-              body
+              <>
+                <RecordKey lead value={t.shortRef ?? null} />
+                {body}
+              </>
             )}
           </span>
         );

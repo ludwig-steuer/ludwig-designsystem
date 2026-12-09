@@ -145,6 +145,7 @@ const ROWS: ProposalRow[] = Array.from({ length: 40 }, (_, i) => {
     taxKey,
     documentNumber: i % 5 === 3 ? null : `RE-2026-${String(800 + i)}`,
     documentId: i % 4 === 1 ? null : `doc-${i}`,
+    documentShortRef: i % 4 === 1 ? null : `D-${String(300 + i).padStart(4, "0")}`,
     verdict: VERDICTS[i % 5]!,
     confidence: confidenceFor(i),
     kindLabel: kind.label,

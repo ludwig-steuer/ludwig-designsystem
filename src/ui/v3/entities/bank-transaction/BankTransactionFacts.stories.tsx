@@ -30,6 +30,7 @@ const CASE = (over: Partial<CaseAssignment> = {}): CaseAssignment => ({
 
 const FULL: BankTransactionDetailData = {
   id: "bt-1",
+  shortRef: "T-0261",
   postingDate: "2026-08-26",
   valueDate: "2026-08-27",
   amount: -1249.9,

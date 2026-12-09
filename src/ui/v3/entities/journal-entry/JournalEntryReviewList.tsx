@@ -86,6 +86,8 @@ export interface ProposalRow {
   /** Belegfeld 1 and the linked document (`source_doc_id`) — the document cell of 0211. */
   documentNumber?: string | null;
   documentId?: string | null;
+  /** Its key `D-…` (0284) — what a text names the document by. */
+  documentShortRef?: string | null;
   verdict?: JudgeVerdict | null;
   confidence?: ConfidenceLevel | null;
   /** The word of the entry kind — from the app's registry; only in the flat view. */
@@ -329,6 +331,7 @@ export function proposalReviewColumns(options: ProposalColumnOptions = {}): Colu
         <SourceDocumentRefCell
           number={p.documentNumber ?? null}
           documentId={p.documentId ?? null}
+          shortRef={p.documentShortRef ?? null}
           variant={variant}
           {...(documentHref ? { documentHref } : {})}
         />

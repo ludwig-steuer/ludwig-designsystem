@@ -48,6 +48,7 @@ const RECORD: SourceDocumentQuickView = {
   // than the list it stands next to.
   document: {
     id: "3f2b9c14-0a77-4d2e-9f01-6b8c5e2a1d40",
+    shortRef: "D-0412",
     fileName: "RE-4471.pdf",
     sourceDocType: "invoice",
     classDocumentForm: "commercial_invoice",

@@ -85,6 +85,12 @@ export type SourceDocumentDetail =
 
 export interface SourceDocumentVM {
   id: string;
+  /**
+   * `client_source_docs.short_ref`, „D-0412": per client, never reused, NOT
+   * NULL in the database. Optional here until the app's mapper fills it
+   * (0284, finding L-391); without it every form stays as it was.
+   */
+  shortRef?: string | null;
   /** F639 (L-378): Kurztitel eines Belegs ohne Rechnungsauslese — gesetzt ist er der Name (`belegAnzeigename`). */
   title?: string | null;
   /**

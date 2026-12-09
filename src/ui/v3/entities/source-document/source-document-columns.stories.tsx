@@ -27,6 +27,7 @@ const listHref = (p: { sort?: string; dir?: string; page?: number }) =>
 const DOCS: SourceDocumentVM[] = [
   {
     id: "d1",
+    shortRef: "D-0412",
     fileName: "RE-4471-Bürobedarf-Meier.pdf",
     sourceDocType: "invoice",
     classDocumentForm: "commercial_invoice",
@@ -47,6 +48,7 @@ const DOCS: SourceDocumentVM[] = [
   },
   {
     id: "d2",
+    shortRef: "D-0413",
     fileName: "Kontoauszug-2026-08-Commerzbank.pdf",
     sourceDocType: "bank_statement_pdf",
     classDocumentForm: "bank_statement",
@@ -63,6 +65,7 @@ const DOCS: SourceDocumentVM[] = [
   },
   {
     id: "d3",
+    shortRef: "D-0414",
     fileName: "Mietvertrag-Bueroflaeche-2026.pdf",
     sourceDocType: "contract",
     classDocumentForm: "contract",

@@ -3215,6 +3215,20 @@ a .v3key { color: inherit; }
    as refs had before 0283 (0283 M2). In cells and rows the key link stays 400
    like every cell link (`.v3cell-link`) — there is no text around it. */
 :is(.v3text, .v2mk) a.v3key { font-weight: 600; }
+/* Before a name (`lead`, 0284): one gap, one slot, one tone. Six mono
+   characters hold `D-0412`, so every name of a list starts at one edge; a row
+   without key keeps the slot empty, and only where the list holds a key at all
+   (like `.v2cl`) — a list without keys stays as it was. Inside the link that
+   carries the name the key keeps its tone, like the row's other text.
+   Inline, not inline-block (0284 R2 M1): Chrome draws the focus ring of an
+   inline link around its text fragments only, and an inline-block child lies
+   outside that outline. Six mono characters are six `ch` on their own; the
+   `min-width` holds where a flex parent blockifies the key, the empty slot
+   is the one that needs the box. */
+.v3key--lead { min-width: 6ch; margin-right: var(--space-2); }
+a .v3key--lead { color: var(--color-text-muted); }
+.v3key--slot { display: none; }
+:is(.v2tbl, ul, ol):has(.v3key--lead:not(.v3key--slot)) .v3key--slot { display: inline-block; }
 
 /* --- Amount (0032) and Time (0033) — the value building blocks ------------- */
 .v2amount {
@@ -3976,6 +3990,8 @@ a .v3key { color: inherit; }
 /* When the cell is a link the id belongs to it — the set one too, or an invoice
    number would look different from the file name next to it. */
 .v2doc__cell.v2link .v2mono { color: inherit; }
+/* The cell's own gap is the gap after the key (0284): no second one. */
+.v2doc__cell > .v3key--lead { margin-right: 0; }
 
 /* ── 0075 · SourceDocumentPreview — the original in its frame ───────────────
    The preview's height lives on `.v2doc__orig` (0052), which makes it the `md`
@@ -4444,16 +4460,62 @@ a .v3key { color: inherit; }
    and the row paints into the next column. */
 .v2btx__top { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); min-width: 0; }
 /* Ellipsis **and** floor — the 0095 mistake: without both the name wraps, the
-   row grows, and from 240 px it stands outside its box. */
+   row grows, and from 240 px it stands outside its box.
+   `max-width: max-content`: a name shorter than its 16ch basis holds only its
+   own width, else date and amount went to a second line beside a short name
+   (0284 R4 M1: 42.3 → 73.7 px). */
 .v2btx__who {
   font-size: var(--fs-ui); font-weight: 600;
-  flex: 1 1 auto; min-width: 8ch;
+  flex: 100 1 16ch; min-width: 8ch; max-width: max-content;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .v2btx__who > .v2purp { font-weight: 400; }
-.v2btx__acct { color: var(--color-text-subtle); font-size: var(--fs-ui-xs); flex: 0 0 auto; }
-.v2btx__top > .v2amount { margin-left: auto; flex: 0 0 auto; }
-.v2btx__when { flex: 0 0 auto; color: var(--color-text-subtle); }
+/* The key `T-…` before the name (0284). Without a name the purpose leads, and
+   that one is a flex box — it would push the key onto a line of its own (+21 px).
+   So the line becomes a flex row: the key fixed and one line high, the purpose
+   shrinking.
+   Account, date and amount travel as one group (0284 R2 M2): either all three
+   fit beside the name — then the name is clipped, down to its basis of 16ch —
+   or all three move to the second line and the name gets the whole first one.
+   The basis is fixed, so the key does not decide the wrap (0284 M1). `100 : 1`
+   growth: the name takes the free space on the first line; the group grows
+   only alone on its line, where the amount's `margin-left: auto` puts it at
+   the right edge.
+   Every cut buys a line, and the account gives first (0284 R3 M1): it is the
+   third datum, the name is the identity. Its basis is 0, so inside the group
+   it wraps only below its floor (below) — it takes its own width where
+   there is room and is clipped with a `title` where there is none (390 px:
+   83 of 113 px). Before, the group
+   broke inside itself and the amount stood alone on a third line (+31 px).
+   For the group's own basis the account still counts whole (`max-width:
+   max-content`), so on a wide line it moves down rather than be clipped. */
+.v2btx__who > .v3key { line-height: 1; }
+.v2btx__who:has(> .v3key--lead ~ .v2purp) { display: flex; align-items: baseline; }
+/* Cut at the start, not the end (Owner 2026-12-09, 0284 R4-M2 (c)): the label
+   ends with the number („Commerzbank · 1210“, „… · DE30…“), and two accounts of
+   one bank differ only there. `rtl` moves the ellipsis to the left; the
+   `<bdi dir="ltr">` inside keeps the label in its reading order. The one cut at
+   the start in the set; the neighbour is `clipMiddle` (file names keep their
+   extension). The floor holds the ellipsis and the last four digits, the
+   widest included: `4ch` are four zeros (29.0 px), `1em` (11.5 px) is wider
+   than the ellipsis (9.9 px). The widest run, „4444“, is 29.7 px: 39.7 px are
+   needed, 40.5 px given; `5ch` (36.3 px) showed „…000“ for 8000 (0284 R6 M1,
+   R7 H1). At 320 px (400 % zoom) the box was 13–19 px
+   without it; there the group now takes a third line, the amount alone on it
+   (73.7 → 105 px, never higher than before 0284). `text-align: left` keeps a
+   label shorter than the floor at the left edge. */
+.v2btx__acct {
+  color: var(--color-text-subtle); font-size: var(--fs-ui-xs);
+  flex: 1 1 0; min-width: calc(4ch + 1em); max-width: max-content;
+  overflow: hidden; overflow: clip; overflow-clip-margin: 4px;
+  text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left;
+}
+.v2btx__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); flex: 1 0 auto; max-width: 100%; }
+.v2btx__meta > .v2amount { margin-left: auto; flex: 0 0 auto; }
+/* The size of the date inside: with the inherited 16 px the box carried a
+   24.8 px strut around a 19.4 px date, and the line it stood on grew by 1.6 to
+   5.4 px depending on where the wrap put it (0284 R3 M1). */
+.v2btx__when { flex: 0 0 auto; color: var(--color-text-subtle); font-size: var(--fs-ui-sm); }
 .v2btx__what { min-width: 0; color: var(--color-text-muted); }
 
 /* --- Statement row (0101) --------------------------------------------------
@@ -5530,6 +5592,15 @@ a.v3bbr__val:hover { text-decoration-color: currentColor; }
 .v3docref--link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
 /* Number without document: the number, and in `full` the word under it. */
 .v3docref--none { display: inline-grid; gap: 0; }
+/* A linked number with its key `D-…` under it (0284), like „ohne Beleg" under a bare one. */
+.v3docref--stack { display: inline-grid; gap: 0; justify-items: start; }
+/* The key under Belegfeld 1 (0284 M2, H3): under the number, not under the sign
+   (icon 14 px + its gap), and one sub-line high — the height of „ohne Beleg",
+   so a row with key and a row without document stand equally high. */
+.v3docref--stack > .v3key {
+  padding-left: calc(14px + var(--space-1));
+  line-height: calc(var(--fs-ui-xs) * var(--lh-ui));
+}
 /* The totals row: bold, one hairline above — the same line as between rows. */
 .v2tbl__totals { font-weight: 600; border-top: 1px solid var(--color-border-subtle); }
 /* T1 compact: text over accounts in one column. */
@@ -5547,6 +5618,19 @@ a.v3bbr__val:hover { text-decoration-color: currentColor; }
 .v3cell-link:hover { text-decoration: underline; }
 .v3cell-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
 .v3docrow__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Room for the focus ring (0284 R2 M1). A box that cuts a name with an
+   ellipsis clipped the ring of the link inside it — left, top and bottom, so
+   only a stroke stayed. `clip` cuts the same, and `overflow-clip-margin` lets
+   paint reach 4 px past the box: the ring's 2 px offset plus its 2 px width.
+   The text still ends in the ellipsis at the box's edge. `hidden` first for an
+   engine without `clip`: it then clips as before. It stands after every box
+   it names, so it wins. Only the boxes that hold a name link with its key;
+   the other ellipsis boxes of the set are finding H6 (0284), not this change. */
+.v2trunc,
+.v2caserow__name,
+.v2btx__who,
+.v2doc__lead > .v2main,
+.v3docrow__name { overflow: hidden; overflow: clip; overflow-clip-margin: 4px; }
 /* The fallback date: muted **and** italic — the form, not only the colour, says it is not the document date. */
 .v3docrow__fallback { color: var(--color-text-muted); font-style: italic; }
 /* Above the row link's overlay, so the date card opens; the click still leads where the row leads. */

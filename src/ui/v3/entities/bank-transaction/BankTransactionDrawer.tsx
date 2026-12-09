@@ -106,8 +106,10 @@ export function BankTransactionDrawer({
         record ? (
           <span className="v2btxd__meta">
             {/* What was **looked up**, not what came back: with a record the
-                two can differ, and only the reference says what was asked. */}
-            <RecordKey value={reference} tone="muted" />
+                two can differ, and only the reference says what was asked —
+                unless the line has its key `T-…`, which is what a text names
+                it by (0284). */}
+            <RecordKey value={record.shortRef ?? reference} tone="muted" />
             <Amount value={record.amount} currency={record.currency} size="sm" />
             {/* The word stands **visibly**, not in a `title`: a bare date does
                 not say which of the two it is (finding L-61), and a `title`

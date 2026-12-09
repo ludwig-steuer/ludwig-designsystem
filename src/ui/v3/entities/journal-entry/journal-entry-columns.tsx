@@ -56,6 +56,8 @@ export interface EntryRow {
   documentId?: string | null;
   /** Its file name or form — readable on hover at the document cell. */
   documentName?: string | null;
+  /** Its key `D-…` (0284) — what a text names the document by. */
+  documentShortRef?: string | null;
   text: string | null;
   debit: readonly EntryAccount[];
   credit: readonly EntryAccount[];
@@ -254,6 +256,7 @@ export function journalEntryColumns(options: JournalEntryColumnOptions = {}): Co
           number={e.documentNumber}
           documentId={e.documentId ?? null}
           name={e.documentName ?? null}
+          shortRef={e.documentShortRef ?? null}
           variant={variant}
           {...(documentHref ? { documentHref } : {})}
         />

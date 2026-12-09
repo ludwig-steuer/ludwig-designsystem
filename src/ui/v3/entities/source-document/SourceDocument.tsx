@@ -161,7 +161,9 @@ export function clipEnd(text: string, max: number): string {
  *
  * @when    A file name, wherever it has to be shortened — row (48), card and
  *          drawer (88).
- * @instead A name or a sentence → clipEnd.
+ * @instead A name or a sentence → clipEnd. An account label in the bank cell
+ *          → clipped at the start in CSS, so its number stays (`.v2btx__acct`,
+ *          Owner 2026-12-09).
  */
 export function clipMiddle(text: string, max: number): string {
   if (text.length <= max) return text;
@@ -219,6 +221,8 @@ export function sourceDocumentIdentifier(document: SourceDocumentVM): {
    * second time in a row that already leads with it.
    */
   isFileName?: boolean;
+  /** The fallback took a piece of the record id — technical, never labelled for people. */
+  isId?: boolean;
 } {
   const detail = resolveSourceDocumentDetail(document.sourceDocType, document.detail);
   if (detail?.identifier) return detail.identifier;
@@ -226,7 +230,7 @@ export function sourceDocumentIdentifier(document: SourceDocumentVM): {
   // mono in its own column and in proportional type here — one document, two
   // typefaces in one row.
   if (document.fileName) return { value: document.fileName, mono: true, isFileName: true };
-  return { value: document.id.slice(0, 8), mono: true };
+  return { value: document.id.slice(0, 8), mono: true, isId: true };
 }
 
 /**
@@ -365,6 +369,8 @@ export function SourceDocumentCell({
   const target = href ?? document.href ?? undefined;
   const body = (
     <>
+      {/* The key a text names it by (0284) — before the name, like every key. */}
+      <RecordKey lead value={document.shortRef ?? null} />
       <span className={ident.mono ? "v2mono" : "v2doc__key"} title={ident.value}>
         {ident.mono ? ident.value : <FileName value={ident.value} max={MAX_FILENAME_ROW} />}
       </span>
@@ -461,12 +467,17 @@ export function SourceDocumentRow({ document }: { document: SourceDocumentVM }) 
           focus stop, its own text, no `<a>` inside an `<a>`. */}
       <span className="v2doc__lead">
         <span className="v2main v2doc__key" title={lead.full}>
+          {/* The key inside the link that carries the name (0284 M4). */}
           {document.href ? (
             <Link className="v2rowlink" href={document.href}>
+              <RecordKey lead value={document.shortRef ?? null} />
               {lead.node}
             </Link>
           ) : (
-            lead.node
+            <>
+              <RecordKey lead value={document.shortRef ?? null} />
+              {lead.node}
+            </>
           )}
         </span>
         {/* The kind under the head — unless the head already is it (a form

@@ -146,9 +146,12 @@ export interface EvidenceDocument extends EvidenceRow {
    * and amount stand beside it — the card derives nothing.
    */
   name: string;
+  /** The invoice number as read — a foreign number, the second statement. */
   number: string | null;
   amount: number | null;
   currency: Currency | null;
+  /** `D-…` (0284): what the question's text names the document by. */
+  shortRef?: string | null;
 }
 export interface EvidenceAccount extends EvidenceRow {
   number: string;
@@ -163,6 +166,8 @@ export interface EvidencePayment extends EvidenceRow {
   /** The raw purpose (0214, owner 2026-10-01): its own column, read through BankTransactionPurpose. */
   purpose: string | null;
   paymentAccount: string | null;
+  /** `T-…` (0284): what the question's text names the line by. */
+  shortRef?: string | null;
 }
 export interface EvidenceEntry extends EvidenceRow {
   date: string;
@@ -402,6 +407,35 @@ function Pick({
 }
 
 /**
+ * The first cells of a document or payment row (0284): with keys in the group
+ * the key is the pick and the date plain text; a row without one keeps the
+ * pick on its date, so no row loses its way in.
+ */
+function keyed(withKeys: boolean, kind: EvidenceKind, row: EvidenceRow, key: string | null | undefined, date: React.ReactNode, select: Select) {
+  if (!withKeys)
+    return (
+      <Pick kind={kind} row={row} select={select}>
+        {date}
+      </Pick>
+    );
+  return key ? (
+    <>
+      <Pick kind={kind} row={row} select={select}>
+        <RecordKey value={key} />
+      </Pick>
+      <span>{date}</span>
+    </>
+  ) : (
+    <>
+      <span className="v2muted">—</span>
+      <Pick kind={kind} row={row} select={select}>
+        {date}
+      </Pick>
+    </>
+  );
+}
+
+/**
  * `stateAxis`: the last column shows a state of this axis as a dot (0278) —
  * its (i) in the head is where the dot's word is learned.
  */
@@ -502,6 +536,9 @@ function evidenceGroups(e: ClarificationEvidence) {
 function Evidence({ e, select }: { e: ClarificationEvidence; select: Select }) {
   const { cases, docs, pays, stmts, accs, ents, other } = evidenceGroups(e);
   if (cases.length + docs.length + pays.length + stmts.length + accs.length + ents.length + other.length === 0) return null;
+  // The column „Nummer" only where a key is there to show — without one the group stays as it was (0284).
+  const docKeys = docs.some((d) => d.shortRef);
+  const payKeys = pays.some((p) => p.shortRef);
   return (
     <Block label="Quellen und Kontext">
       <div className="v2clc__evidence">
@@ -521,12 +558,13 @@ function Evidence({ e, select }: { e: ClarificationEvidence; select: Select }) {
         ) : null}
         {docs.length ? (
           <Disclosure summary="Belege" count={docs.length}>
-            <EvidenceTable cols="88px minmax(0, 1.4fr) minmax(0, 1fr) 112px" head={["Datum", "Beleg", "Beleg-Nr.", "Betrag"]}>
+            <EvidenceTable
+              cols={`${docKeys ? "72px " : ""}88px minmax(0, 1.4fr) minmax(0, 1fr) 112px`}
+              head={[...(docKeys ? ["Nummer"] : []), "Datum", "Beleg", "Rechnungsnummer", "Betrag"]}
+            >
               {docs.map((d) => (
                 <Row key={d.id}>
-                  <Pick kind="document" row={d} select={select}>
-                    {d.date ? <Time value={d.date} format="date" size="sm" /> : "—"}
-                  </Pick>
+                  {keyed(docKeys, "document", d, d.shortRef, d.date ? <Time value={d.date} format="date" size="sm" /> : "—", select)}
                   <span className="v2trunc" title={d.name}>{d.name}</span>
                   <span className="v2mono v2trunc">{d.number ?? "—"}</span>
                   <span className="v2num">{d.amount === null ? "—" : <AmountCell value={d.amount} currency={d.currency} />}</span>
@@ -537,12 +575,13 @@ function Evidence({ e, select }: { e: ClarificationEvidence; select: Select }) {
         ) : null}
         {pays.length ? (
           <Disclosure summary="Zahlungen" count={pays.length}>
-            <EvidenceTable cols="88px 112px minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 0.8fr)" head={["Datum", "Betrag", "Gegenpartei", "Verwendungszweck", "Zahlungskonto"]}>
+            <EvidenceTable
+              cols={`${payKeys ? "72px " : ""}88px 112px minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 0.8fr)`}
+              head={[...(payKeys ? ["Nummer"] : []), "Datum", "Betrag", "Gegenpartei", "Verwendungszweck", "Zahlungskonto"]}
+            >
               {pays.map((p) => (
                 <Row key={p.id}>
-                  <Pick kind="payment" row={p} select={select}>
-                    <Time value={p.date} format="date" size="sm" />
-                  </Pick>
+                  {keyed(payKeys, "payment", p, p.shortRef, <Time value={p.date} format="date" size="sm" />, select)}
                   <span className="v2num">
                     <AmountCell value={p.amount} currency={p.currency} />
                   </span>
@@ -682,7 +721,12 @@ function EvidencePanel({ e, select }: { e: ClarificationEvidence; select: Select
       label: "Belege",
       items: g.docs.map((d) => ({
         row: d,
-        main: d.name,
+        main: (
+          <>
+            <RecordKey lead value={d.shortRef ?? null} />
+            {d.name}
+          </>
+        ),
         sub: joined([
           d.date ? <Time value={d.date} format="date" size="sm" /> : null,
           d.number,
@@ -695,7 +739,12 @@ function EvidencePanel({ e, select }: { e: ClarificationEvidence; select: Select
       label: "Zahlungen",
       items: g.pays.map((p) => ({
         row: p,
-        main: p.counterparty ?? p.purpose ?? "Zahlung",
+        main: (
+          <>
+            <RecordKey lead value={p.shortRef ?? null} />
+            {p.counterparty ?? p.purpose ?? "Zahlung"}
+          </>
+        ),
         sub: joined([
           <Time value={p.date} format="date" size="sm" />,
           <AmountCell value={p.amount} currency={p.currency} />,

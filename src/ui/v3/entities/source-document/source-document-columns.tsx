@@ -6,7 +6,7 @@ import type { ColumnPriority } from "../../primitives/Table";
 import { StatusBadge } from "../../patterns/StatusBadge";
 import { StatusInfoButton } from "../../patterns/StatusInfoButton";
 import { Amount } from "../../primitives/Amount";
-import { MonoCell } from "../../primitives/Cells";
+import { MonoCell, RecordKey } from "../../primitives/Cells";
 import { Link } from "../../primitives/Link";
 import { Time } from "../../primitives/Time";
 import { FieldList } from "../../primitives/FieldList";
@@ -339,10 +339,10 @@ function stuckState(hasInvoiceRow: boolean | undefined, variant: StuckVariant): 
   return hasInvoiceRow ? "datum_fehlt" : "nicht_extrahiert";
 }
 
-/** The document number of the specialization — never the file name. */
+/** The document number of the specialization — never the file name, never a piece of the id. */
 function documentNumber(d: SourceDocumentVM): string | null {
   const ident = sourceDocumentIdentifier(d);
-  return ident.mono && !ident.isFileName ? ident.value : null;
+  return ident.mono && !ident.isFileName && !ident.isId ? ident.value : null;
 }
 
 /** What the name does not say: file and pages, number, basket, the split PDF it came from. */
@@ -412,18 +412,23 @@ export function sourceDocumentColumns({
   const lead: SourceDocumentColumn =
     leadColumn ?? (picked.has("document") ? "document" : picked.has("counterparty") ? "counterparty" : "fileName");
 
-  /** Does some other column of this set already print the file name? */
-  const showsFileName = (d: SourceDocumentVM) =>
-    picked.has("fileName") || (picked.has("counterparty") && !d.counterparty);
-
-  const leading = (doc: SourceDocumentVM, content: ReactNode) =>
-    href ? (
-      <Link className="v2rowlink" href={href(doc)}>
+  // The key `D-…` stands before the name of whichever column leads the row
+  // (0284) — inside the row link, whose name it then starts.
+  const leading = (doc: SourceDocumentVM, content: ReactNode) => {
+    const named = (
+      <>
+        <RecordKey lead value={doc.shortRef ?? null} />
         {content}
+      </>
+    );
+    return href ? (
+      <Link className="v2rowlink" href={href(doc)}>
+        {named}
       </Link>
     ) : (
-      content
+      named
     );
+  };
 
   const defs: Record<SourceDocumentColumn, ColumnDef<SourceDocumentVM>> = {
     document: {
@@ -724,42 +729,16 @@ export function sourceDocumentColumns({
     },
     identifier: {
       key: "identifier",
-      header: "Kennung",
-      // Fixed, because nothing here has to grow: the identifier is a number
-      // of known length. (It is **not** fixed because a second flexible track
-      // would be a problem — that was the wrong lesson; see `counterparty`.)
+      // Only the number (0284 M5, owner 2026-12-09): the word for keys is
+      // reserved for SV-, D-, T-, R-; the foreign number is named for what it
+      // is, as in the clarification's sources box. File name and subject have
+      // their own places; without a number the cell stays empty.
+      header: "Rechnungsnummer",
+      // Fixed, because nothing here has to grow: the number has a known length.
       width: "170px",
       cell: (d) => {
-        const ident = sourceDocumentIdentifier(d);
-        // The file name already stands in this row — printing it a second
-        // time three columns further right says nothing new. `SourceDocumentRow`
-        // has had this check since 0074; the catalogue did not.
-        if (ident.isFileName && showsFileName(d)) return null;
-        if (ident.isFileName) {
-          // Mono like a key, cut like a file name: `MonoCell` prints its
-          // value whole, and an 81-character name drove the row from 48 px
-          // to 130 px (measured).
-          return (
-            <span className="v2mono v2doc__key" title={ident.value}>
-              <FileName value={ident.value} max={32} />
-            </span>
-          );
-        }
-        return ident.mono ? (
-          <MonoCell value={ident.value} />
-        ) : (
-          // The non-mono branch is „a sentence, not a number" — the subject of
-          // a contract. A cut by character count is no cut at all here: it
-          // left the value whole enough to wrap, and 29 characters drove the
-          // row from 48,0 px to 66,8 px in a 170 px track (acceptance 0070).
-          // The clip belongs to CSS, at the same shell the file-name branch
-          // already uses — but at the **end**, not in the middle: for a
-          // sentence the beginning carries the meaning, for a file name the
-          // extension does.
-          <span className="v2doc__key" title={ident.value}>
-            <span className="v2doc__keyname">{ident.value}</span>
-          </span>
-        );
+        const number = documentNumber(d);
+        return number ? <MonoCell value={number} /> : null;
       },
     },
     case: {

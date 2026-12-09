@@ -100,6 +100,7 @@ const ITEMS: ReviewItem[] = [
   {
     document: {
       id: "doc-credit",
+      shortRef: "D-0287",
       fileName: "2026-01-12_Serverhaus_Gutschrift_-4.76EUR.pdf",
       sourceDocType: "invoice",
       counterparty: "Serverhaus Nord GmbH",
@@ -118,6 +119,7 @@ const ITEMS: ReviewItem[] = [
   {
     document: {
       id: "doc-usd",
+      shortRef: "D-0291",
       fileName: "2026-01-03_Datenbrise_25.00USD.pdf",
       sourceDocType: "invoice",
       counterparty: "Datenbrise Inc.",

@@ -16,6 +16,7 @@ type Story = StoryObj<typeof SourceDocumentFacts>;
 
 const INVOICE: SourceDocumentVM = {
   id: "3f2b9c14-0a77-4d2e-9f01-6b8c5e2a1d40",
+  shortRef: "D-0412",
   fileName: "RE-4471-ACME.pdf",
   sourceDocType: "invoice",
   classDocumentForm: "commercial_invoice",

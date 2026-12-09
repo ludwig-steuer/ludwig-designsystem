@@ -38,6 +38,7 @@ const CASE = (over: Partial<CaseAssignment> = {}): CaseAssignment => ({
 
 const T = (over: Partial<BankTransactionRowData> = {}): BankTransactionRowData => ({
   id: "bt-1",
+  shortRef: "T-0261",
   postingDate: "2026-08-26",
   amount: -1249.9,
   currency: "EUR",
@@ -53,10 +54,10 @@ const T = (over: Partial<BankTransactionRowData> = {}): BankTransactionRowData =
 // Descending, as the head says and the profile prescribes: the latest booking
 // date on top.
 const ROWS: BankTransactionRowData[] = [
-  T({ id: "bt-5", postingDate: "2026-08-30", amount: -2480.55, counterpartyName: "Handwerk Schulz KG", purpose: "EREF+RE-8817 SVWZ+Sanierung Serverraum, Teilrechnung 2 von 3", matchStage: "near", cases: [CASE({ caseId: "c-8817", caseNumber: "2026-0451", title: "Sanierung Serverraum", amount: 2000, eventBookingState: null })], allocatedSum: 2000, openClarificationsCount: 1 }),
+  T({ id: "bt-5", shortRef: "T-0265", postingDate: "2026-08-30", amount: -2480.55, counterpartyName: "Handwerk Schulz KG", purpose: "EREF+RE-8817 SVWZ+Sanierung Serverraum, Teilrechnung 2 von 3", matchStage: "near", cases: [CASE({ caseId: "c-8817", caseNumber: "2026-0451", title: "Sanierung Serverraum", amount: 2000, eventBookingState: null })], allocatedSum: 2000, openClarificationsCount: 1 }),
   T({ id: "bt-4", postingDate: "2026-08-29", amount: -89.9, counterpartyName: null, purpose: "SVWZ+Kontoführungsentgelt August 2026", matchStage: "beyond_bookings", cases: [], allocatedSum: 0 }),
-  T({ id: "bt-3", postingDate: "2026-08-28", amount: -412, counterpartyName: "Stadtwerke Musterstadt", purpose: "EREF+SW-2026-08 SVWZ+Abschlag Strom 08/2026", matchStage: "unclear_none", cases: [], allocatedSum: 0 }),
-  T({ id: "bt-2", postingDate: "2026-08-27", amount: 1800, counterpartyName: "Musterbau GmbH", purpose: "EREF+RE-2026-0338 SVWZ+Zahlung Rechnung RE-2026-0338", matchStage: "beleg", cases: [CASE({ caseId: "c-338", caseNumber: "2026-0338", title: "Ausgangsrechnung Musterbau", amount: 1800, eventBookingState: "posted" })], allocatedSum: 1800 }),
+  T({ id: "bt-3", shortRef: "T-0263", postingDate: "2026-08-28", amount: -412, counterpartyName: "Stadtwerke Musterstadt", purpose: "EREF+SW-2026-08 SVWZ+Abschlag Strom 08/2026", matchStage: "unclear_none", cases: [], allocatedSum: 0 }),
+  T({ id: "bt-2", shortRef: "T-0262", postingDate: "2026-08-27", amount: 1800, counterpartyName: "Musterbau GmbH", purpose: "EREF+RE-2026-0338 SVWZ+Zahlung Rechnung RE-2026-0338", matchStage: "beleg", cases: [CASE({ caseId: "c-338", caseNumber: "2026-0338", title: "Ausgangsrechnung Musterbau", amount: 1800, eventBookingState: "posted" })], allocatedSum: 1800 }),
   T(),
 ];
 

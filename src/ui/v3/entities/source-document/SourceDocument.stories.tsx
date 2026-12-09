@@ -18,6 +18,7 @@ type Story = StoryObj<typeof SourceDocumentRow>;
 /** The one invoice everything else is compared against. */
 const INVOICE: SourceDocumentVM = {
   id: "3f2b9c14-0a77-4d2e-9f01-6b8c5e2a1d40",
+  shortRef: "D-0412",
   fileName: "RE-4471-ACME.pdf",
   sourceDocType: "invoice",
   classDocumentForm: "commercial_invoice",
@@ -89,6 +90,7 @@ export const Kinds: Story = {
         INVOICE,
         {
           id: "b1",
+          shortRef: "D-0301",
           fileName: "Mietvertrag-Lagerhalle-2026.pdf",
           sourceDocType: "contract",
           classDocumentForm: "contract",
@@ -109,6 +111,7 @@ export const Kinds: Story = {
         },
         {
           id: "b2",
+          shortRef: "D-0302",
           fileName: "Kontoauszug-2026-08-Sparkasse.pdf",
           sourceDocType: "bank_statement_pdf",
           classDocumentForm: "bank_statement",

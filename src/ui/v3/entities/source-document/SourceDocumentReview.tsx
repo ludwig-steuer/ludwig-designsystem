@@ -5,6 +5,7 @@ import { useId, useRef, type ReactNode } from "react";
 import { ChoicePrompt, type ChoiceAnswer, type ChoiceOption } from "../../patterns/ChoicePrompt";
 import { StatusBadge } from "../../patterns/StatusBadge";
 import { Callout } from "../../primitives/Callout";
+import { RecordKey } from "../../primitives/Cells";
 import { useFocusOnNewRecord } from "../../primitives/focus";
 import { belegAnzeigename } from "@/ludwig/modules/source-docs/domain/beleg-name";
 import { documentNameFields, type SourceDocumentVM } from "./SourceDocument";
@@ -72,7 +73,11 @@ export function SourceDocumentReview({
     <div className="v3docreview" ref={rootRef}>
       <div className="v3docreview__original">{preview}</div>
       <section className="v3docreview__decide" aria-labelledby={headId}>
-        <p className="v3docreview__topic">{topic}</p>
+        <p className="v3docreview__topic">
+          {/* The key a text names the document by, before its name (0284). */}
+          <RecordKey lead value={d.shortRef ?? null} />
+          {topic}
+        </p>
         <h2 className="lw-ui-section v3docreview__q" id={headId} ref={headingRef} tabIndex={-1}>
           Wohin gehört dieser Beleg?
         </h2>

@@ -1,3 +1,4 @@
+import { RecordKey } from "../../primitives/Cells";
 import { Link } from "../../primitives/Link";
 import { Amount } from "../../primitives/Amount";
 import { Time } from "../../primitives/Time";
@@ -36,6 +37,10 @@ export function BankTransactionCell({
    * The payment account — **only when the cell stands away from it**. In the
    * statement it would be the column the page already sets; in a case
    * timeline nobody else knows it.
+   * `label` ends with what tells two accounts apart — the number or the IBAN
+   * („Commerzbank · 1210“): where it is too long, the cell clips it at the
+   * start so that end stays (Owner 2026-12-09). A label without a number loses
+   * the start of its name there.
    */
   account?: { label: string; href?: string };
   /** Where the cell leads. Without it, it is text. */
@@ -54,36 +59,54 @@ export function BankTransactionCell({
             name is clipped by CSS, and a clipped value with no way to the
             whole one is lost (acceptance 0100, M2). */}
         <span className="v2btx__who" title={name ?? undefined}>
+          {/* The key inside the link that carries the name (0284 M4); the
+              purpose brings its own link, the key stands before it. */}
           {name ? (
             href ? (
-              <Link href={href}>{name}</Link>
+              <Link href={href}>
+                <RecordKey lead value={transaction.shortRef ?? null} />
+                {name}
+              </Link>
             ) : (
-              name
+              <>
+                <RecordKey lead value={transaction.shortRef ?? null} />
+                {name}
+              </>
             )
           ) : (
-            <BankTransactionPurpose purpose={purpose} tags={sepaTags} href={href} />
+            <>
+              <RecordKey lead value={transaction.shortRef ?? null} />
+              <BankTransactionPurpose purpose={purpose} tags={sepaTags} href={href} />
+            </>
           )}
         </span>
-        {account ? (
-          <span className="v2btx__acct">
-            {account.href ? <Link href={account.href}>{account.label}</Link> : account.label}
+        {/* One group (0284 R2 M2): it stays beside the name or moves whole to
+            the second line — the name is never clipped while the amount wraps.
+            Where the second line is too short, the account is clipped, never
+            the date or the amount (0284 R3 M1); the `title` keeps it whole.
+            It is clipped at the start, so its number stays (Owner 2026-12-09). */}
+        <span className="v2btx__meta">
+          {account ? (
+            <span className="v2btx__acct" title={account.label}>
+              <bdi dir="ltr">{account.href ? <Link href={account.href}>{account.label}</Link> : account.label}</bdi>
+            </span>
+          ) : null}
+          {/* With the year: the statement drops it today („15.04."), which is
+              ambiguous in a list filtered across financial years — and in a
+              case timeline all the more.
+              **Named, not only correct** (finding L-61): a date alone does not
+              say which of the two it is, and `BankPane` over there labels the
+              posting date „Wertstellung". So the word travels with it — as a
+              **visible** prefix, not as a `title`: `Time` writes its own
+              `title` (the full timestamp), so the outer one only covered the
+              6,0 px above and 3,8 px below the glyphs and never the digits
+              themselves (acceptance 0100, M1). A word one has to hover for is
+              not a word (V11, T8). */}
+          <span className="v2btx__when">
+            <Time value={postingDate} format="date" length="short" size="sm" prefix="Buchung" />
           </span>
-        ) : null}
-        {/* With the year: the statement drops it today („15.04."), which is
-            ambiguous in a list filtered across financial years — and in a
-            case timeline all the more.
-            **Named, not only correct** (finding L-61): a date alone does not
-            say which of the two it is, and `BankPane` over there labels the
-            posting date „Wertstellung". So the word travels with it — as a
-            **visible** prefix, not as a `title`: `Time` writes its own
-            `title` (the full timestamp), so the outer one only covered the
-            6,0 px above and 3,8 px below the glyphs and never the digits
-            themselves (acceptance 0100, M1). A word one has to hover for is
-            not a word (V11, T8). */}
-        <span className="v2btx__when">
-          <Time value={postingDate} format="date" length="short" size="sm" prefix="Buchung" />
+          <Amount value={amount} currency={currency} size="sm" />
         </span>
-        <Amount value={amount} currency={currency} size="sm" />
       </div>
       {name ? (
         <div className="v2btx__what">

@@ -16,6 +16,7 @@ import { Tabs } from "../../primitives/Nav";
 import { TextButton } from "../../primitives/TextButton";
 import { EntityIcon } from "../../Icons";
 import { EntityHeader } from "../../patterns/EntityHeader";
+import { RecordKey } from "../../primitives/Cells";
 
 const meta: Meta<typeof SourceDocumentView> = {
   title: "v3/Entitäten/Beleg/SourceDocumentView",
@@ -27,6 +28,7 @@ type Story = StoryObj<typeof SourceDocumentView>;
 
 const INVOICE: SourceDocumentVM = {
   id: "3f2b9c14",
+  shortRef: "D-0412",
   fileName: "RE-4471-Bürobedarf-Meier.pdf",
   sourceDocType: "invoice",
   classDocumentForm: "commercial_invoice",
@@ -103,7 +105,13 @@ function Head({ document, actions }: { document: SourceDocumentVM; actions?: Rea
       // **The completion leads**, not processing: the `beleg` axis hangs on the
       // invoice row and has no value for 16 % of all documents (L-42).
       status={<SourceDocumentCompletion document={document} />}
-      meta={<SourceDocumentClass document={document} />}
+      // The key first, as in the drawer's identifier line (0284).
+      meta={
+        <>
+          {document.shortRef ? <RecordKey value={document.shortRef} tone="muted" /> : null}
+          <SourceDocumentClass document={document} />
+        </>
+      }
       {...(actions ? { actions } : {})}
     />
   );

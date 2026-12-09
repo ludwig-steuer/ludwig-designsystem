@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { sourceDocTypeLabel } from "@/ludwig/modules/source-docs/domain/source-doc-type";
 
 import { Amount } from "../../primitives/Amount";
-import { MonoCell } from "../../primitives/Cells";
+import { MonoCell, RecordKey } from "../../primitives/Cells";
 import { FieldList } from "../../primitives/FieldList";
 import { Time } from "../../primitives/Time";
 import { StateIcon } from "../../patterns/Review";
@@ -167,6 +167,8 @@ export function SourceDocumentFacts({
   // summary, which not every document carries, and the receipt date, which
   // is only DATEV's word where DATEV filed the document.
   const rows: [ReactNode, ReactNode][] = [
+    // First, where it is set (0284): the key a text names the document by.
+    ...(document.shortRef ? [["Kurzreferenz", <RecordKey key="ref" value={document.shortRef} />] as [ReactNode, ReactNode]] : []),
     ["Belegart", kind],
     [
       "Gegenpart",
@@ -203,16 +205,21 @@ export function SourceDocumentFacts({
     rows.push(["Eingang lt. DATEV", <Time key="rec" value={document.receivedDate} format="date" />]);
   }
 
-  rows.push([
-    "Kennung",
-    ident.mono ? (
-      <MonoCell key="id" value={ident.value} />
-    ) : (
-      <span key="id" title={ident.value}>
-        {clipMiddle(ident.value, MAX_FILENAME_CARD)}
-      </span>
-    ),
-  ]);
+  // The label follows the value (0284 M5, owner 2026-12-09): „Kennung" is
+  // only SV-, D-, T-, R-. A piece of the record id gets no row — the key
+  // `D-…` above names the document.
+  if (!ident.isId) {
+    rows.push([
+      ident.isFileName ? "Datei" : ident.mono ? "Rechnungsnummer" : "Gegenstand",
+      ident.mono ? (
+        <MonoCell key="id" value={ident.value} />
+      ) : (
+        <span key="id" title={ident.value}>
+          {clipMiddle(ident.value, MAX_FILENAME_CARD)}
+        </span>
+      ),
+    ]);
+  }
   if (detail?.measure) {
     rows.push([
       "Betrag",

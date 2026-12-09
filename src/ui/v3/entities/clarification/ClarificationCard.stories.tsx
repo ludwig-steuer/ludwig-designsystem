@@ -62,7 +62,8 @@ const EVIDENCE: ClarificationDetailVM["evidence"] = {
   cases: [{ id: "case-0042", number: "2026-0042", title: "Bewirtung Musterfirma GmbH mit Übernachtung" }],
   statements: [{ id: "imp-2026-08", paymentAccount: "1800 Sparkasse Musterstadt", periodFrom: "2026-08-01", periodTo: "2026-08-31" }],
   documents: [
-    { id: "doc-4471", cited: true, date: "2026-08-21", name: "Musterfirma GmbH", number: "RE-2026-4471", amount: 240.4, currency: "EUR" },
+    { id: "doc-4471", shortRef: "D-0303", cited: true, date: "2026-08-21", name: "Musterfirma GmbH", number: "RE-2026-4471", amount: 240.4, currency: "EUR" },
+    // Without key — the mixed group in the box (0284 H2): „—" in „Nummer", the pick on the date.
     { id: "doc-4470", date: "2026-08-14", name: "Hotel am Markt GmbH & Co. KG", number: "HM-88213", amount: 172, currency: "EUR" },
   ],
   accounts: [
@@ -70,8 +71,8 @@ const EVIDENCE: ClarificationDetailVM["evidence"] = {
     { id: "4670", cited: true, number: "4670", name: "Reisekosten Arbeitnehmer" },
   ],
   payments: [
-    { id: "bt-1", date: "2026-08-23", amount: -240.4, currency: "EUR", counterparty: "Musterfirma GmbH", purpose: "EREF+RE-2026-4471 SVWZ+RE-2026-4471 Bewirtung 21.08.2026", paymentAccount: "Sparkasse Musterstadt" },
-    { id: "bt-2", date: "2026-08-29", amount: -2840.12, currency: "EUR", counterparty: "Katharina Oberländer-Wittmann", purpose: "Lohn – Aktueller Monat August 2026 Personalnummer 0042", paymentAccount: "Sparkasse Musterstadt" },
+    { id: "bt-1", shortRef: "T-0261", date: "2026-08-23", amount: -240.4, currency: "EUR", counterparty: "Musterfirma GmbH", purpose: "EREF+RE-2026-4471 SVWZ+RE-2026-4471 Bewirtung 21.08.2026", paymentAccount: "Sparkasse Musterstadt" },
+    { id: "bt-2", shortRef: "T-0264", date: "2026-08-29", amount: -2840.12, currency: "EUR", counterparty: "Katharina Oberländer-Wittmann", purpose: "Lohn – Aktueller Monat August 2026 Personalnummer 0042", paymentAccount: "Sparkasse Musterstadt" },
   ],
   entries: [
     { id: "je-1", date: "2026-08-21", debit: "4670", credit: "70021", amount: 240.4, currency: "EUR", taxKey: "9", state: "proposed" },
@@ -587,11 +588,14 @@ const STEP_QUESTION: ClarificationVM & ClarificationDetailVM = {
   evidence: {
     cases: [{ id: "case-0412", number: "2026-0412", title: "Wolkenhaus S.à r.l., Cloud-Speicher Dezember 2025" }],
     documents: [
-      { id: "doc-0871", cited: true, date: "2026-01-01", name: "Wolkenhaus S.à r.l.", number: "WH-26-00871", amount: 42.84, currency: "EUR" },
+      { id: "doc-0871", shortRef: "D-0871", cited: true, date: "2026-01-01", name: "Wolkenhaus S.à r.l.", number: "WH-26-00871", amount: 42.84, currency: "EUR" },
+      // Without key — the mixed group (0284 H2): „—" in „Nummer", the pick on the date.
+      { id: "doc-0870", date: "2025-12-01", name: "Wolkenhaus S.à r.l.", number: "WH-25-00870", amount: 42.11, currency: "EUR" },
     ],
     payments: [
       {
         id: "bt-0207",
+        shortRef: "T-0207",
         date: "2026-01-02",
         amount: -42.91,
         currency: "EUR",

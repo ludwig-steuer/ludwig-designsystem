@@ -4,7 +4,7 @@ import { caseIdentifier } from "../accounting-case/case-title";
 import { StatusBadge } from "../../patterns/StatusBadge";
 import { Amount } from "../../primitives/Amount";
 import { FieldList, FieldListHead, FieldProse } from "../../primitives/FieldList";
-import { MonoCell } from "../../primitives/Cells";
+import { MonoCell, RecordKey } from "../../primitives/Cells";
 import { Disclosure } from "../../primitives/Disclosure";
 import { RawRecord } from "../../primitives/RawRecord";
 import { Time } from "../../primitives/Time";
@@ -62,6 +62,8 @@ export function BankTransactionFacts({
           title="Zahlung"
           tone={tone}
           rows={[
+            // First, where it is set (0284): the key a text names the line by.
+            ...(t.shortRef ? [["Kurzreferenz", <RecordKey key="r" value={t.shortRef} />] as [React.ReactNode, React.ReactNode]] : []),
             [
               "Betrag",
               <Amount key="a" value={t.amount} currency={t.currency} />,

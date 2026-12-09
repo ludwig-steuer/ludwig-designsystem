@@ -12,7 +12,9 @@ const documentHref = (id: string) => `#document=${id}`;
 
 const CASES = [
   { label: "zugeordnet", props: { number: "RE-4471", documentId: "doc-4471" } },
+  { label: "zugeordnet, mit Kurzreferenz", props: { number: "RE-4471", documentId: "doc-4471", shortRef: "D-0303" } },
   { label: "zugeordnet, ohne Nummer", props: { number: null, documentId: "doc-4472" } },
+  { label: "ohne Nummer, mit Kurzreferenz", props: { number: null, documentId: "doc-4472", shortRef: "D-0304" } },
   { label: "Nummer, kein Beleg", props: { number: "8814", documentId: null } },
   { label: "nichts", props: { number: null, documentId: null } },
 ];

@@ -16,6 +16,7 @@ import {
   Timestamp,
 } from "./Cells";
 import { Amount } from "./Amount";
+import { Link } from "./Link";
 import { Progress } from "./Progress";
 import { Time } from "./Time";
 import { Card, CardHead, EmptyRow, HeadRow, Row, Table } from "./Table";
@@ -300,6 +301,69 @@ export const RecordKeyRoles: Story = {
             <span>
               <RecordKey value="T-0261" tone="muted" /> Kartenzahlung 402,22 € am 21.11.2026
             </span>
+          </Row>
+        </Table>
+      </Card>
+    </div>
+  ),
+};
+
+/**
+ * `lead` (0284): the key before a name in a list. Inside the link that carries
+ * the name, muted, eight pixels before the name. A row without a key keeps an
+ * empty slot, so every name starts at one edge; a list without any key has no
+ * slot at all and looks as it did before.
+ */
+export const RecordKeyLead: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--space-4)", maxWidth: 820 }}>
+      <Card>
+        <CardHead title="Gemischte Liste" sub="eine Zeile ohne Kennung behält den Platz" />
+        <Table cols="1fr 140px">
+          <HeadRow>
+            <span>Beleg</span>
+            <span className="v2num">Betrag</span>
+          </HeadRow>
+          <Row>
+            <span className="v2trunc">
+              <Link href="#doc-4471">
+                <RecordKey lead value="D-0412" />
+                Bürobedarf Meier GmbH
+              </Link>
+            </span>
+            <span className="v2num">249,90 €</span>
+          </Row>
+          <Row>
+            <span className="v2trunc">
+              <Link href="#doc-4470">
+                <RecordKey lead value={null} />
+                Hotel am Markt GmbH & Co. KG
+              </Link>
+            </span>
+            <span className="v2num">172,00 €</span>
+          </Row>
+          <Row>
+            <span className="v2trunc">
+              <Link href="#doc-4469">
+                <RecordKey lead value="D-0413" />
+                Stadtwerke München Versorgungs- und Netzgesellschaft mbH & Co. KG
+              </Link>
+            </span>
+            <span className="v2num">412,00 €</span>
+          </Row>
+        </Table>
+      </Card>
+      <Card>
+        <CardHead title="Liste ohne Kennung" sub="kein Platzhalter" />
+        <Table cols="1fr 140px">
+          <Row>
+            <span className="v2trunc">
+              <Link href="#doc-4470">
+                <RecordKey lead value={null} />
+                Hotel am Markt GmbH & Co. KG
+              </Link>
+            </span>
+            <span className="v2num">172,00 €</span>
           </Row>
         </Table>
       </Card>

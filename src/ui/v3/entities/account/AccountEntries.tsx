@@ -71,6 +71,8 @@ export interface AccountEntry {
   mirrorMatch?: string | null;
   /** The linked document (`source_doc_id`, F331) — the column „Beleg" (0211). */
   documentId?: string | null;
+  /** Its key `D-…` (0284) — what a text names the document by. */
+  documentShortRef?: string | null;
   /** The case behind the movement, for `caseHref`; `caseNumber` is its text. */
   caseId?: string | null;
   /** DATEV tax key (BU) as stored — `full` only. */
@@ -319,6 +321,7 @@ export function accountEntryColumns({
         <SourceDocumentRefCell
           number={e.documentNumber}
           documentId={e.documentId ?? null}
+          shortRef={e.documentShortRef ?? null}
           variant={variant}
           {...(documentHref ? { documentHref } : {})}
         />

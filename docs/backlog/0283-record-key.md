@@ -60,10 +60,11 @@ Belegfeld 1 sind fremde Nummern und keine Kennungen Ludwigs.
 
 | Prop | Typ | Pflicht | Bedeutung | Story |
 |---|---|---|---|---|
-| `value` | `string \| null` | ja | Die Kennung. `null`/leer zeigt den Gedankenstrich, wie `MonoCell` | `Cells` `RecordKeyRoles` |
+| `value` | `string \| null` | ja | Die Kennung. `null`/leer zeigt den Gedankenstrich, wie `MonoCell`; mit `lead` den leeren Platz (nachgetragen mit 0284, 2026-12-09) | `Cells` `RecordKeyRoles` |
 | `href` | `string` | nein | Macht sie zum Link (`v2link`), in der Farbe des Links | `RecordKeyRoles` |
 | `tone` | `"neutral" \| "muted"` | nein, `neutral` | `muted` vor einem Namen oder Titel | `RecordKeyRoles` |
 | `title` | `string` | nein | Hover, z. B. der Name, wenn die Zeile ihn nicht zeigt | — |
+| `lead` | `boolean` | nein, `false` | Nachgetragen mit 0284 (2026-12-09): vor einem Namen in einer Liste, im Link des Namens. Gedämpft, 8 px vor dem Namen. Ohne Wert ein leerer Platz von sechs Zeichen, der nur Raum nimmt, wo die Liste eine Kennung trägt. `href` und `tone` gelten dann nicht | `Cells` `RecordKeyLead` |
 
 Neue Felder:
 - `TimelineItem.recordKey?: string` und `TodoItem.recordKey?: string`

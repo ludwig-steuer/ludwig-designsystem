@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { belegAnzeigename } from "@/ludwig/modules/source-docs/domain/beleg-name";
 
 import { Callout } from "../../primitives/Callout";
+import { RecordKey } from "../../primitives/Cells";
 import { Drawer, DrawerFullView } from "../../primitives/Drawer";
 import { EmptyState } from "../../primitives/EmptyState";
 import { Tabs } from "../../primitives/Nav";
@@ -161,6 +162,13 @@ export function SourceDocumentDrawer({
           <span className="v2doc__ident">
             {/* The same fallback chain as the row: what the specialization fills
                 in, else the file name, else the short id — one rule, one place. */}
+            {/* Two numbers in one tone: the dot tells ours from the foreign one (0284 H4). */}
+            {record?.document.shortRef ? (
+              <>
+                <RecordKey value={record.document.shortRef} tone="muted" />
+                <span aria-hidden="true">·</span>
+              </>
+            ) : null}
             {record ? identText(record.document) : reference}
             {/* The state of the head is the **completion**: the axis `beleg`
                 lives at the invoice subtype and never has a value for 16 % of

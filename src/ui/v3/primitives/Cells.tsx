@@ -455,6 +455,8 @@ export function MonoCell({
  * follows the role: text alone, muted before a name (it names, the name
  * says), the link's colour as or inside a link.
  *
+ * `lead` is the form before a name in a list (0284): see its prop.
+ *
  * @when    A record's key as a value of its own — in a cell, before a title in
  *          a row or a heading, in a fact, as a link.
  * @instead Account number, tax key, DATEV code, a foreign number → MonoCell.
@@ -468,13 +470,34 @@ export function RecordKey({
   href,
   tone = "neutral",
   title,
+  lead = false,
 }: {
-  /** `null` renders the em dash, never an empty cell. */
+  /** `null` renders the em dash, never an empty cell — with `lead`, the empty slot. */
   value: string | null;
   href?: string;
   tone?: "neutral" | "muted";
   title?: string;
+  /**
+   * Before a name in a row or a line (0284): muted, a slot of six characters
+   * so every name of a list starts at one edge, the gap from CSS and a space
+   * for screen readers. Without a value the slot stays empty — and takes room
+   * only where the list holds a key at all. Put it inside the link that
+   * carries the name, so the link's name and focus ring hold both. `href` and
+   * `tone` do not apply: the link is the name's, the tone always muted.
+   */
+  lead?: boolean;
 }) {
+  if (lead) {
+    if (!value) return <span className="v3key v3key--lead v3key--slot" aria-hidden="true" />;
+    return (
+      <>
+        <span className="v3key v3key--muted v3key--lead" {...(title ? { title } : {})}>
+          {value}
+        </span>
+        <span className="v2vh">{"\u00a0"}</span>
+      </>
+    );
+  }
   if (!value) return <span className="v2muted">—</span>;
   const cls = `v3key${tone === "muted" ? " v3key--muted" : ""}`;
   return href ? (

@@ -42,6 +42,11 @@ export interface BankTransactionCellData {
   purpose: string | null;
   /** Rank 11 — parsed at import time; without it the derivation re-parses. */
   sepaTags?: SepaTags | null;
+  /**
+   * `client_bank_transactions.short_ref`, „T-1233" (0284): what a text names
+   * the line by — before the counterparty at every form, first in the facts.
+   */
+  shortRef?: string | null;
 }
 
 /**

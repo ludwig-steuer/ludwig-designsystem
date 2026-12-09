@@ -526,6 +526,9 @@ export const DirectDebitReturned: Story = {
  * **13 · Zahlung in Fremdwährung.** Das Ereignis rechnet in EUR (221,35 €),
  * der Kurs hängt an der Bankzeile: 240,00 USD zu 1,0842. Die Zelle zeigt die
  * Bankzeile in ihrer Währung; der Gegenwert steht daneben.
+ * Die Zahlung trägt ihre Kennung wie in der App. Auf dem Handy behält der
+ * kurze Name seine ganze Breite, Datum und Betrag stehen dann in der zweiten
+ * Zeile (0284).
  */
 export const PaymentForeignCurrency: Story = {
   render: () => (
@@ -537,7 +540,9 @@ export const PaymentForeignCurrency: Story = {
       ]}
     >
       <Pane title="GitHub Team 03/2026" sub="02.03.2026 · Fremdwährung">
-        <BankTransactionCell transaction={bank("2026-03-02", -240, "GITHUB INC", "GITHUB TEAM 03/2026", "USD")} />
+        <BankTransactionCell
+          transaction={{ ...bank("2026-03-02", -240, "GITHUB INC", "GITHUB TEAM 03/2026", "USD"), shortRef: "T-0418" }}
+        />
         <FieldList
           tone="bare"
           rows={[

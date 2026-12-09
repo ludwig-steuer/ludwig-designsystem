@@ -38,6 +38,7 @@ const line = (over: Partial<BankTransactionFactsData> & Pick<BankTransactionFact
 export const STATEMENT_004: BankTransactionFactsData[] = [
   line({
     id: "l1",
+    shortRef: "T-1233",
     postingDate: "2026-04-01",
     valueDate: "2026-04-02",
     amount: -129.51,
@@ -53,6 +54,7 @@ export const STATEMENT_004: BankTransactionFactsData[] = [
   }),
   line({
     id: "l2",
+    shortRef: "T-1234",
     postingDate: "2026-04-27",
     amount: 1800,
     counterpartyName: "Musterbau GmbH",
@@ -66,6 +68,7 @@ export const STATEMENT_004: BankTransactionFactsData[] = [
   }),
   line({
     id: "l3",
+    shortRef: "T-1235",
     postingDate: "2026-04-30",
     amount: -2480.55,
     counterpartyName: "Handwerk Schulz KG",
@@ -88,6 +91,7 @@ export const STATEMENT_004: BankTransactionFactsData[] = [
   }),
   line({
     id: "l5",
+    shortRef: "T-1237",
     postingDate: "2026-04-15",
     amount: -3570,
     counterpartyName: "Finanzamt München",
@@ -104,6 +108,7 @@ export const STATEMENT_004: BankTransactionFactsData[] = [
   }),
   line({
     id: "l6",
+    shortRef: "T-1238",
     postingDate: "2026-04-13",
     amount: 24989.27,
     counterpartyName: "Fakir Technology Consultants GmbH",
@@ -127,6 +132,7 @@ export const STATEMENT_004: BankTransactionFactsData[] = [
   }),
   line({
     id: "l7",
+    shortRef: "T-1239",
     postingDate: "2026-05-04",
     amount: -800,
     counterpartyName: "Max Mustermann Wohnung",
@@ -148,6 +154,7 @@ export const STATEMENT_004: BankTransactionFactsData[] = [
 export const TWO_PAYMENTS_ONE_CASE: BankTransactionFactsData[] = [
   line({
     id: "p1",
+    shortRef: "T-1240",
     postingDate: "2026-04-10",
     amount: -2000,
     counterpartyName: "Handwerk Schulz KG",
@@ -161,6 +168,7 @@ export const TWO_PAYMENTS_ONE_CASE: BankTransactionFactsData[] = [
   }),
   line({
     id: "p2",
+    shortRef: "T-1241",
     postingDate: "2026-04-30",
     amount: -480.55,
     counterpartyName: "Handwerk Schulz KG",
@@ -181,6 +189,7 @@ export const TWO_PAYMENTS_ONE_CASE: BankTransactionFactsData[] = [
  */
 export const SIX_CASE_SPLIT: BankTransactionFactsData = line({
   id: "s6",
+  shortRef: "T-1242",
   postingDate: "2026-04-22",
   amount: -4312.4,
   counterpartyName: "Büro-Service Nord GmbH",
