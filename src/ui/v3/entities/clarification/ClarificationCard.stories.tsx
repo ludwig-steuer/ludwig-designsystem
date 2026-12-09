@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useEffect, useState } from "react";
 
 import { Drawer } from "../../primitives/Drawer";
+import { Segmented } from "../../primitives/Nav";
 import { STORY_REFS } from "../../primitives/text-refs-fixtures";
 import { RecordPager } from "../../primitives/RecordPager";
 import { Card, CardHead } from "../../primitives/Table";
@@ -1182,3 +1183,316 @@ export const FactsInDrawer: Story = {
   },
 };
 
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const ANSWER_ONE = {
+  kind: "answered" as const,
+  at: "2026-12-08T15:04:00+01:00",
+  by: "S. Vogt",
+  text: "Bewirtung (4650) — es war ein Kundentermin.",
+};
+const REOPENED = { kind: "reopened" as const, at: "2026-12-09T09:40:00+01:00", by: "S. Vogt" };
+const ANSWER_TWO = {
+  kind: "answered" as const,
+  at: "2026-12-09T09:46:00+01:00",
+  by: "S. Vogt",
+  text: "Reisekosten (4670) — die Übernachtung überwiegt, der Termin war Nebensache.",
+};
+const ANSWERED_ONCE: ClarificationVM & ClarificationDetailVM = {
+  ...BASE,
+  ...AGENT_DETAIL,
+  id: "c-reopen",
+  number: "R-0044",
+  state: "answered",
+  answeredAt: ANSWER_ONE.at,
+  history: [{ kind: "raised", at: BASE.raisedAt, by: null }, ANSWER_ONE],
+};
+
+/**
+ * The loop of 0285: answered → „Wieder öffnen" → confirmation in the card →
+ * open, answer again → the history shows both answers with „Wieder geöffnet"
+ * between them. The story plays the app: it reloads the question as open.
+ */
+function Reopenable({ variant, fail, refuse }: { variant: "card" | "step"; fail?: boolean; refuse?: boolean }) {
+  const [c, setC] = useState(ANSWERED_ONCE);
+  const [error, setError] = useState<string | null>(null);
+  const answered = c.state === "answered";
+  return (
+    <ClarificationCard
+      variant={variant}
+      mode={answered ? "read" : "answer"}
+      clarification={c}
+      {...(variant === "step" ? { submitLabel: "Speichern und weiter" } : {})}
+      {...(error ? { error } : {})}
+      onReopen={async () => {
+        setError(null);
+        await wait(800);
+        if (fail) throw new Error("Die Frage wurde nicht wieder geöffnet: Die Verbindung zu Ludwig ist unterbrochen. Versuchen Sie es erneut.");
+        // The app refuses (owner 2026-12-09): the reason comes back through `error`.
+        if (refuse) {
+          setError("Die Frage wurde nicht wieder geöffnet: Ludwig bucht den Sachverhalt gerade. Öffnen Sie die Frage nach dem Lauf wieder.");
+          return;
+        }
+        setC((x) => ({ ...x, state: "open", history: [...(x.history ?? []), REOPENED] }));
+      }}
+      onAnswer={async (a) => {
+        await wait(400);
+        setC((x) => ({
+          ...x,
+          state: "answered",
+          answeredAt: ANSWER_TWO.at,
+          history: [...(x.history ?? []), { ...ANSWER_TWO, text: a.text?.trim() || a.optionId || ANSWER_TWO.text }],
+        }));
+      }}
+    />
+  );
+}
+
+const openConfirm = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  [...canvasElement.querySelectorAll("button")].find((b) => b.textContent?.trim() === "Wieder öffnen")?.click();
+};
+
+/** Read mode, answered: „Wieder öffnen" where the exits stand; the click asks in the card first. */
+export const Reopen: Story = {
+  name: "Wieder öffnen",
+  render: () => (
+    <Card>
+      <CardHead title="Rückfrage" sub="beantwortet — wieder öffnen, die Bestätigung steht in der Karte" />
+      <div style={{ padding: "var(--space-4)" }}>
+        <Reopenable variant="card" />
+      </div>
+    </Card>
+  ),
+};
+
+/** The confirmation open (played): the owner's sentence, „Wieder öffnen" primary, „Abbrechen"; Esc cancels. */
+export const ReopenConfirm: Story = {
+  name: "Wieder öffnen · Bestätigung",
+  render: () => (
+    <Card>
+      <CardHead title="Rückfrage" sub="Bestätigung offen" />
+      <div style={{ padding: "var(--space-4)" }}>
+        <Reopenable variant="card" />
+      </div>
+    </Card>
+  ),
+  play: openConfirm,
+};
+
+/** The save fails: the error stands at the button, the confirmation stays open. */
+export const ReopenError: Story = {
+  name: "Wieder öffnen · Fehler",
+  render: () => (
+    <Card>
+      <CardHead title="Rückfrage" sub="Wieder öffnen schlägt fehl" />
+      <div style={{ padding: "var(--space-4)" }}>
+        <Reopenable variant="card" fail />
+      </div>
+    </Card>
+  ),
+  play: openConfirm,
+};
+
+/** The app refuses (one-off effect, exported, locked, a run open): the reason through `error`, in the confirmation, announced; it stays open. */
+export const ReopenRefused: Story = {
+  name: "Wieder öffnen · abgelehnt",
+  render: () => (
+    <Card>
+      <CardHead title="Rückfrage" sub="die App lehnt ab — der Grund über error" />
+      <div style={{ padding: "var(--space-4)" }}>
+        <Reopenable variant="card" refuse />
+      </div>
+    </Card>
+  ),
+  play: openConfirm,
+};
+
+/** `pending` from the caller locks the way and both buttons of the confirmation. */
+export const ReopenPending: Story = {
+  name: "Wieder öffnen · gesperrt",
+  render: () => (
+    <Card>
+      <CardHead title="Rückfrage" sub="pending — gesperrt" />
+      <div style={{ padding: "var(--space-4)" }}>
+        <ClarificationCard mode="read" pending clarification={ANSWERED_ONCE} onReopen={async () => {}} />
+      </div>
+    </Card>
+  ),
+};
+
+/** The step form: the way stands in the row of ways, in the answer zone. */
+export const StepReopen: Story = {
+  name: "Schritt: wieder öffnen",
+  render: () => (
+    <StepFrame>
+      <Reopenable variant="step" />
+    </StepFrame>
+  ),
+};
+
+/** „Wieder geöffnet" between two answers — card, step form and thread. */
+export const ReopenedHistory: Story = {
+  name: "Verlauf mit „Wieder geöffnet“",
+  render: () => {
+    const twice: ClarificationVM & ClarificationDetailVM = {
+      ...ANSWERED_ONCE,
+      answeredAt: ANSWER_TWO.at,
+      history: [...(ANSWERED_ONCE.history ?? []), REOPENED, ANSWER_TWO],
+    };
+    return (
+      <div style={{ display: "grid", gap: "var(--space-6)" }}>
+        <Card>
+          <CardHead title="Karte" />
+          <div style={{ padding: "var(--space-4)" }}>
+            <ClarificationCard mode="read" clarification={twice} />
+          </div>
+        </Card>
+        <StepFrame>
+          <ClarificationCard variant="step" mode="read" clarification={twice} />
+        </StepFrame>
+        <Card>
+          <CardHead title="Strang" />
+          <ClarificationThread
+            items={[
+              {
+                ...THREAD[0]!,
+                history: [
+                  THREAD[0]!.history![0]!,
+                  { ...REOPENED, by: "Tom Krause" },
+                  { ...ANSWER_TWO, by: "Tom Krause", text: "Nein · Die Rechnung gehört zur Schwesterfirma, sie wird umgebucht." },
+                ],
+              },
+            ]}
+            defaultOpen
+          />
+        </Card>
+      </div>
+    );
+  },
+  // The question in the thread folds open: its steps are what this story shows.
+  play: async ({ canvasElement }) => {
+    canvasElement.querySelector<HTMLDetailsElement>(".v3clt__item details")?.setAttribute("open", "");
+  },
+};
+
+/**
+ * The queue of F1101 (0285, point 3): `RecordPager` with `Segmented`
+ * „Offen · Erledigt" as `href` options in its `actions` slot; part and place
+ * stand in the URL (here the hash — the iframe reloads on `?`). „Offen" pages
+ * the open questions, „Erledigt" the answered ones in read mode with
+ * „Wieder öffnen". Reopened, a question leaves the done part — the next one
+ * takes its place, the count moves. Paging ends an open confirmation, and a
+ * focus on the pager stays there (acceptance 0285, M2).
+ */
+export const StepDoneQueue: Story = {
+  name: "Schritt: Erledigt blättern",
+  render: function Queue() {
+    const answered = (q: ClarificationVM & ClarificationDetailVM, n: string, at: string, text: string) => ({
+      ...q,
+      number: n,
+      state: "answered" as const,
+      answeredAt: at,
+      history: [{ kind: "raised" as const, at: q.raisedAt, by: null }, { kind: "answered" as const, at, by: "S. Vogt", text }],
+    });
+    const [all, setAll] = useState<(ClarificationVM & ClarificationDetailVM)[]>(() => [
+      { ...STEP_QUESTION, number: "R-0047" },
+      {
+        ...STEP_QUESTION,
+        id: "q-0133",
+        number: "R-0048",
+        title: "Druckerei-Hansen-Rechnung ohne Leistungsmonat",
+        question: "In welchem Monat lag die Leistung der Druckerei Hansen?",
+        context: "Die Rechnung DH-2026-0094 nennt kein Leistungsdatum. Bezahlt wurde am 12.01.2026.",
+        facts: [{ label: "Rechnungsbetrag", value: "119,00 €" }],
+        answerOptions: ["Dezember 2025", "Januar 2026"],
+        recommendedOption: null,
+        recommendation: null,
+        evidence: { cases: [{ id: "case-0133", number: "2026-0133", title: "Druckerei Hansen, Flyer" }] },
+      },
+      ANSWERED_ONCE,
+      answered(
+        {
+          ...STEP_QUESTION,
+          id: "q-0129",
+          title: "Gegenpartei weicht ab: Beleg nennt „Brightline Technology GmbH“",
+          question: "Welche Gegenpartei gilt für diesen Sachverhalt?",
+          context: "Der Sachverhalt ist bereits einer Gegenpartei zugeordnet, der neu angehängte Beleg weist auf eine andere hin.",
+          answerOptions: ["Zuordnung des Sachverhalts behalten", "Auf „Brightline Technology GmbH“ ändern"],
+          recommendedOption: "Zuordnung des Sachverhalts behalten",
+          recommendation: null,
+        },
+        "R-0045",
+        "2026-12-08T16:40:00+01:00",
+        "Zuordnung des Sachverhalts behalten",
+      ),
+      answered(
+        { ...STEP_QUESTION, id: "q-0140", title: "Steuerschlüssel unklar: Kontor Brandt 402,22 €", question: "Mit welchem Steuerschlüssel soll die Rechnung von Kontor Brandt gebucht werden?" },
+        "R-0046",
+        "2026-12-08T17:05:00+01:00",
+        "Vorsteuer 19 % (BU 9)",
+      ),
+    ]);
+    const [hash, setHash] = useState("part=done&i=0");
+    useEffect(() => {
+      window.history.replaceState(null, "", "#part=done&i=0");
+      const on = () => setHash(window.location.hash.slice(1));
+      window.addEventListener("hashchange", on);
+      return () => window.removeEventListener("hashchange", on);
+    }, []);
+    const params = new URLSearchParams(hash);
+    const part = params.get("part") === "open" ? "open" : "done";
+    const open = all.filter((q) => q.state !== "answered");
+    const done = all.filter((q) => q.state === "answered");
+    const list = part === "open" ? open : done;
+    const i = Math.min(Number(params.get("i") ?? 0), Math.max(list.length - 1, 0));
+    const at = (p: string, n: number) => `#part=${p}&i=${n}`;
+    const c = list[i];
+    const update = (id: string, next: (q: ClarificationVM & ClarificationDetailVM) => ClarificationVM & ClarificationDetailVM) =>
+      setAll((xs) => xs.map((q) => (q.id === id ? next(q) : q)));
+    return (
+      <StepFrame>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--space-3)" }}>
+          <RecordPager
+            label="Frage"
+            {...(list.length > 0 ? { position: i + 1, total: list.length } : {})}
+            prevHref={i > 0 ? at(part, i - 1) : null}
+            nextHref={i < list.length - 1 ? at(part, i + 1) : null}
+            actions={
+              <Segmented
+                ariaLabel="Teil der Warteschlange"
+                options={[
+                  { key: "open", label: "Offen", count: open.length, href: at("open", 0) },
+                  { key: "done", label: "Erledigt", count: done.length, href: at("done", 0) },
+                ]}
+                active={part}
+              />
+            }
+          />
+          {c ? (
+            <ClarificationCard
+              variant="step"
+              mode={part === "open" ? "answer" : "read"}
+              clarification={c}
+              submitLabel="Speichern und weiter"
+              onAnswer={async (a) => {
+                await wait(400);
+                update(c.id, (q) => ({
+                  ...q,
+                  state: "answered",
+                  answeredAt: ANSWER_TWO.at,
+                  history: [...(q.history ?? []), { ...ANSWER_TWO, text: a.text?.trim() || a.optionId || ANSWER_TWO.text }],
+                }));
+              }}
+              onReopen={async () => {
+                await wait(800);
+                update(c.id, (q) => ({ ...q, state: "open", history: [...(q.history ?? []), REOPENED] }));
+              }}
+            />
+          ) : (
+            <p className="lw-ui-hint">{part === "open" ? `Alle ${done.length} Fragen sind beantwortet.` : "Noch keine Frage beantwortet."}</p>
+          )}
+        </div>
+      </StepFrame>
+    );
+  },
+};

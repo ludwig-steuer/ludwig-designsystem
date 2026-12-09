@@ -105,6 +105,9 @@ export interface ClarificationVM {
  */
 export const RESOLVED_WORD = "Anderweitig geklärt";
 
+/** The history word for a question opened again after its answer (0285) — card and thread. */
+export const REOPENED_WORD = "Wieder geöffnet";
+
 function stateBadges(c: ClarificationVM) {
   if (c.type === "comment") {
     return <StatusBadge axis="clarification_type" status="comment" info={false} />;

@@ -150,7 +150,9 @@ export interface SegmentOption {
  * Segmented control for equal views of the same data (log).
  *
  * @when    Equal views of the same data (log: by time, by owner), with a
- *          count per view where the views differ in size.
+ *          count per view where the views differ in size — or the two
+ *          disjoint parts of one queue (open · done) with their counts, as
+ *          `href` options in RecordPager's `actions` (0285).
  * @instead Views with their own content → Tabs.
  */
 export function Segmented({

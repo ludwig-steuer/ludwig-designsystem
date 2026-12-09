@@ -2,7 +2,7 @@ import { RecordKey } from "../../primitives/Cells";
 import { Disclosure } from "../../primitives/Disclosure";
 import { Time } from "../../primitives/Time";
 import { StatusBadge } from "../../patterns/StatusBadge";
-import { AUDIENCE_LABEL, RESOLVED_WORD, type ClarificationVM } from "./Clarification";
+import { AUDIENCE_LABEL, RESOLVED_WORD, REOPENED_WORD, type ClarificationVM } from "./Clarification";
 import { actorName, type ClarificationDetailVM, type ClarificationEvent } from "./ClarificationCard";
 
 /**
@@ -41,6 +41,7 @@ const STEP: Record<Exclude<ClarificationEvent["kind"], "raised">, string> = {
   answered: "Antwort",
   resolved: RESOLVED_WORD,
   deferred: "Zurückgestellt",
+  reopened: REOPENED_WORD,
 };
 
 /** What happened to a question after it was asked — answer, resolution, deferral — with who and when. */

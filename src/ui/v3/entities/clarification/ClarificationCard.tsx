@@ -21,6 +21,7 @@ import { DateField } from "../../primitives/DateField";
 import { Field } from "../../primitives/Form";
 import type { TextRefs } from "../../primitives/Markdown";
 import { TextBody } from "../../primitives/TextBody";
+import { ActionButton } from "../../primitives/ActionButton";
 import { ReasonDialog } from "../../primitives/ReasonDialog";
 import { TextButton } from "../../primitives/TextButton";
 import { useFocusOnNewRecord } from "../../primitives/focus";
@@ -33,7 +34,7 @@ import { StatusInfoButton } from "../../patterns/StatusInfoButton";
 import { resolveStatus, type StatusAxis } from "@/ludwig/ui/status/status-registry";
 import { ChoicePrompt, type ChoiceAnswer } from "../../patterns/ChoicePrompt";
 import { BankTransactionPurpose } from "../bank-transaction/BankTransactionPurpose";
-import { AUDIENCE_LABEL, RESOLVED_WORD, type ClarificationVM } from "./Clarification";
+import { AUDIENCE_LABEL, REOPENED_WORD, RESOLVED_WORD, type ClarificationVM } from "./Clarification";
 
 /**
  * The unfolded clarification: what was asked, what it rests on, who asked it
@@ -59,14 +60,15 @@ import { AUDIENCE_LABEL, RESOLVED_WORD, type ClarificationVM } from "./Clarifica
  */
 
 
-/** What each history entry is; the four `case.clarification_*` audit actions. */
-export type ClarificationEventKind = "raised" | "answered" | "resolved" | "deferred";
+/** What each history entry is; the `case.clarification_*` audit actions. */
+export type ClarificationEventKind = "raised" | "answered" | "resolved" | "deferred" | "reopened";
 
 const EVENT_LABEL: Record<ClarificationEventKind, string> = {
   raised: "Gefragt",
   answered: "Beantwortet",
   resolved: RESOLVED_WORD,
   deferred: "Zurückgestellt",
+  reopened: REOPENED_WORD,
 };
 
 /**
@@ -836,6 +838,7 @@ export function ClarificationCard({
   onUndefer,
   variant = "card",
   onAskClient,
+  onReopen,
   refs,
 }: {
   clarification: ClarificationVM & ClarificationDetailVM;
@@ -882,6 +885,16 @@ export function ClarificationCard({
    */
   onAskClient?: (note: string) => Promise<void>;
   /**
+   * Open an answered question again (0285, owner 2026-12-09: always possible;
+   * what the old answer did is not taken back). Read mode only, where the
+   * exits stand; a confirmation in the card first — no dialog, it can be
+   * answered again. The caller reloads: once the state is no longer
+   * `answered`, the confirmation ends by itself. A refusal (one-off effect,
+   * exported, locked, a booking run open) comes back through `error` and
+   * stands in the confirmation; clear `error` when `onReopen` is called again.
+   */
+  onReopen?: () => Promise<void>;
+  /**
    * Keys in question, context and text that become links (0281) — the app's
    * pattern and target; it opens the drawer itself.
    */
@@ -913,7 +926,43 @@ export function ClarificationCard({
   // focus on the pager stays there, so paging by keyboard keeps its place
   // (rule for single reviews under RecordPager, llcto 2026-10-26).
   const headingRef = useRef<HTMLHeadingElement>(null);
-  useFocusOnNewRecord(c.id, articleRef, headingRef, () => setAskingFor(null));
+  // Paging ends both swaps: neither the note nor the reopen confirmation
+  // waits for the way back (acceptance 0285, M2).
+  useFocusOnNewRecord(c.id, articleRef, headingRef, () => {
+    setAskingFor(null);
+    setReopenFor(null);
+  });
+  // Per question like the note mode; it ends once the caller has reloaded the
+  // question as open — and is cleared then, or a new answer would bring it back
+  // (acceptance 0285, M1).
+  const [reopenFor, setReopenFor] = useState<string | null>(null);
+  const reopening = reopenFor === c.id && c.state === "answered";
+  const reopenId = useId();
+  // Its own run, so „Abbrechen" cannot pretend to stop a request already sent.
+  const [reopenRunning, setReopenRunning] = useState(false);
+  const confirmRef = useRef<HTMLDivElement>(null);
+  const wasReopenFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (reopening) confirmRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    else if (wasReopenFor.current === c.id) {
+      // Cancelled: back to the way that opened it. Reopened: that way is gone,
+      // so to the question's title. ponytail: without a title (inside a row)
+      // the focus is not moved.
+      if (c.state === "answered") document.getElementById(reopenId)?.focus();
+      else {
+        setReopenFor(null);
+        articleRef.current?.querySelector<HTMLElement>(".v2clc__q, .v2clc__title")?.focus();
+      }
+    }
+    wasReopenFor.current = reopening ? c.id : null;
+  }, [reopening, reopenId, c.id, c.state]);
+  // The running button locks itself and drops the focus; after a refusal it
+  // comes back to the confirmation, so Esc and Tab work (acceptance 0285, M3).
+  useEffect(() => {
+    if (reopenRunning || !reopening) return;
+    const active = document.activeElement;
+    if (!active || active === document.body) confirmRef.current?.focus();
+  }, [reopenRunning, reopening]);
   const [deferring, setDeferring] = useState(false);
   const [until, setUntil] = useState<string | null>(defaultDeferralDay());
   // Generated, not hard-coded: several cards stand in one list, and two
@@ -1055,13 +1104,71 @@ export function ClarificationCard({
       Zurückstellung aufheben
     </TextButton>
   ) : null;
+  const reopenButton =
+    mode === "read" && !isComment && c.state === "answered" && onReopen ? (
+      <TextButton id={reopenId} onClick={() => setReopenFor(c.id)} disabled={pending}>
+        Wieder öffnen
+      </TextButton>
+    ) : null;
+  // In the card, in place of the way that opened it (0285). The sentence is
+  // the owner's: what reopening does and what it does not undo.
+  const reopenConfirm =
+    reopening && onReopen ? (
+      <div
+        className="v2clc__answer"
+        ref={confirmRef}
+        role="group"
+        aria-label="Frage wieder öffnen"
+        tabIndex={-1}
+        // Esc cancels, like the note; stopped here so a drawer stays open.
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && !reopenRunning) {
+            e.stopPropagation();
+            setReopenFor(null);
+          }
+        }}
+      >
+        <Callout tone="soft">
+          Die Frage ist danach wieder offen. Was die bisherige Antwort schon bewirkt hat, bleibt
+          bestehen; Ludwig richtet sich im nächsten Durchgang nach der neuen Antwort.
+        </Callout>
+        {/* A refusal from the app is announced, not only shown (acceptance 0285, M4). */}
+        {error ? (
+          <div role="alert">
+            <Callout tone="danger">{error}</Callout>
+          </div>
+        ) : null}
+        <div className="v2ask__foot">
+          <ActionButton
+            variant="primary"
+            size="sm"
+            action={async () => {
+              setReopenRunning(true);
+              try {
+                await onReopen();
+              } finally {
+                setReopenRunning(false);
+              }
+            }}
+            disabled={pending}
+            pendingLabel="Wird geöffnet …"
+          >
+            Wieder öffnen
+          </ActionButton>
+          <TextButton onClick={() => setReopenFor(null)} disabled={pending || reopenRunning}>
+            Abbrechen
+          </TextButton>
+        </div>
+      </div>
+    ) : null;
   const stepLinks =
-    askButton || resolveButton || deferButton || undeferButton ? (
+    askButton || resolveButton || deferButton || undeferButton || reopenButton ? (
       <>
         {askButton}
         {resolveButton}
         {deferButton ? <span className="v2clc__linkitem">{deferButton}</span> : null}
         {undeferButton}
+        {reopenButton}
       </>
     ) : null;
 
@@ -1099,7 +1206,7 @@ export function ClarificationCard({
     <header className="v2clc__head">
       {showTitle ? (
         <>
-          <h3 className="v2clc__title">
+          <h3 className="v2clc__title" tabIndex={-1}>
             {c.number ? <><RecordKey value={c.number} tone="muted" /> </> : null}
             {c.title}
           </h3>
@@ -1314,7 +1421,9 @@ export function ClarificationCard({
       ) : null}
 
       {/* A step question one cannot answer (legacy upload) keeps its ways in the same row. */}
-      {step && !canAnswer && !asking && stepLinks ? <div className="v2ask__links">{stepLinks}</div> : null}
+      {step && !canAnswer && !asking && stepLinks ? (
+        reopenConfirm ?? <div className="v2ask__links">{stepLinks}</div>
+      ) : null}
 
       {!step && !asking ? (
         <>
@@ -1342,6 +1451,13 @@ export function ClarificationCard({
               Doch jetzt klären? {undeferButton}
             </p>
           ) : null}
+          {reopenConfirm ??
+            (reopenButton ? (
+              <p className="v2clc__exit">
+                <ActionIcon action="retry" size={14} />
+                Neu zu entscheiden? {reopenButton}
+              </p>
+            ) : null)}
         </>
       ) : null}
     </>

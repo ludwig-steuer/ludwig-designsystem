@@ -901,7 +901,7 @@ body { background: #FAFBFC; }
      entry's ground, where it reached only 2.85:1. */
   .sb__phone .v2seg {
     display: flex; flex-direction: column; gap: 4px;
-    width: 100%; padding: 0; background: none;
+    width: 100%; padding: 0; background: none; border: 0;
   }
   .sb__phone .v2seg__btn {
     display: flex; align-items: center; min-height: 40px;
@@ -909,7 +909,9 @@ body { background: #FAFBFC; }
     font-size: var(--fs-ui-md); font-weight: 500;
     color: var(--color-text-on-dark-muted);
   }
-  .sb__phone .v2seg__btn:hover { background: rgba(255,255,255,0.06); color: var(--color-text-on-dark); }
+  /* `:not(.is-active)` to outweigh the light hover of `.v2seg__btn` (0285 R1). */
+  .sb__phone .v2seg__btn:hover,
+  .sb__phone .v2seg__btn:not(.is-active):hover { background: rgba(255,255,255,0.06); color: var(--color-text-on-dark); }
   .sb__phone .v2seg__btn.is-active {
     background: rgba(255,255,255,0.10); color: var(--color-text-on-dark);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
