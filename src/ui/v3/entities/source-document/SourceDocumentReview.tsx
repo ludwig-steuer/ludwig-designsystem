@@ -40,8 +40,14 @@ export function SourceDocumentReview({
   document: SourceDocumentVM;
   /** The left column — as a rule `SourceDocumentPreview`; loading and failure of the original are the caller's. */
   preview: ReactNode;
-  /** Ludwig's note on the reason (`review_note`, finding L-365), one to three sentences. */
-  reasonNote?: string | null;
+  /**
+   * Ludwig's note on the reason (`review_note`, finding L-365) — the one place
+   * the reason stands (0286). A string, or the caller's node: `TextBody
+   * markdown` for an agent's reason, one line with a link where the document
+   * waits for a clarification (never the whole question). `null` when Ludwig
+   * wrote no note: a node that renders nothing still opens the box.
+   */
+  reasonNote?: ReactNode;
   /** The decisions: `hint` is the sub-line, at most one `recommended`, `note` where a sentence is needed. */
   options: ChoiceOption[];
   /** Why the recommended decision, one sentence — under the options. */
@@ -74,7 +80,7 @@ export function SourceDocumentReview({
           <Callout tone="soft">
             <strong>Warum Ludwig nicht gebucht hat:</strong>{" "}
             {d.reviewReason ? <StatusBadge axis="document_review_reason" status={d.reviewReason} info={false} /> : null}
-            {reasonNote ? <p className="v3docreview__note">{reasonNote}</p> : null}
+            {reasonNote ? <div className="v3docreview__note">{reasonNote}</div> : null}
           </Callout>
         ) : null}
         <ChoicePrompt

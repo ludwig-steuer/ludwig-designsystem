@@ -6,7 +6,10 @@ import { DataTable } from "../../patterns/DataTable";
 import { ActionIcon } from "../../Icons";
 import { ActionBar } from "../../primitives/ActionBar";
 import { Button } from "../../primitives/Button";
+import { RecordKey } from "../../primitives/Cells";
 import { FieldList } from "../../primitives/FieldList";
+import { Link } from "../../primitives/Link";
+import { TextBody } from "../../primitives/TextBody";
 import { RecordPager } from "../../primitives/RecordPager";
 import { Card, CardHead } from "../../primitives/Table";
 import { DateRange } from "../../primitives/Time";
@@ -276,6 +279,59 @@ export const Interactive: Story = {
                 .map(([id, word]) => `${ITEMS.find((i) => i.document.id === id)?.document.counterparty}: ${word}`)
                 .join(" — ")}
         </p>
+      </div>
+    );
+  },
+};
+
+/** The agent's reason as Markdown through `TextBody` (0286): two paragraphs and a list, no margin before the first or after the last. */
+export const ReasonAsMarkdown: Story = {
+  render: () => {
+    const item = ITEMS[1]!;
+    return (
+      <div style={{ maxWidth: 1180 }}>
+        <SourceDocumentReview
+          document={item.document}
+          preview={<Preview item={item} />}
+          reasonNote={
+            <TextBody
+              markdown
+              text={
+                "Die Rechnung nennt **keinen Leistungszeitraum**, und der Betrag steht nur in USD.\n\nFür die Buchung fehlt:\n\n- der Euro-Betrag laut Kontoauszug\n- der Monat, dem der Aufwand gehört"
+              }
+            />
+          }
+          options={decisions(item.recommended)}
+          recommendation={item.why}
+          onDecide={async () => {}}
+        />
+      </div>
+    );
+  },
+};
+
+/** The document waits for a clarification (0286): one line with the way there, never the whole question. */
+export const ReasonIsClarification: Story = {
+  render: () => {
+    const item = ITEMS[3]!;
+    return (
+      <div style={{ maxWidth: 1180 }}>
+        <SourceDocumentReview
+          // No review reason beside it: the clarification is the reason (acceptance 0286, H2).
+          document={{ ...item.document, reviewReason: null }}
+          preview={<Preview item={item} />}
+          reasonNote={
+            <>
+              Wartet auf Ihre Antwort zur Rückfrage zu <RecordKey value="SV-2026-0412" tone="muted" />.{" "}
+              <Link className="v2link" href="#clarification">
+                Zur Rückfrage
+              </Link>
+            </>
+          }
+          options={decisions(null)}
+          recommendation={null}
+          onDecide={async () => {}}
+        />
       </div>
     );
   },
