@@ -121,7 +121,8 @@ export { PageHeader } from "./primitives/PageHeader";
 export { ToastHost, useToast, type Toast, type ToastTone } from "./primitives/Toast";
 export { Skeleton, type SkeletonVariant } from "./primitives/Skeleton";
 export { Spinner, type SpinnerProps, type SpinnerSize } from "./primitives/Spinner";
-export { Markdown, parseInline, parseMarkdown } from "./primitives/Markdown";
+export { Markdown, linkRefs, parseInline, parseMarkdown, type TextRefs } from "./primitives/Markdown";
+export { TextBody } from "./primitives/TextBody";
 
 /* Werte — an amount, a point in time, a rule (P24) */
 export { Amount, type AmountProps, type AmountSize } from "./primitives/Amount";

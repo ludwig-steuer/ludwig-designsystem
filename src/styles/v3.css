@@ -1155,8 +1155,11 @@ a.v2kpi--link:focus-visible { outline: 2px solid var(--color-focus); outline-off
 .v2fields--prose > .v2fields__h, .v2fields--prose > .v2fields__empty { grid-column: 1 / -1; }
 .v2fields--prose .v2fields__row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
 /* Every value here is a sentence: it reads at the measure of running text, the
-   list keeps its width (0280, owner 2026-12-09 — the judge's assessment). */
-.v2fields--prose .v2fields__row > span:last-child { min-width: 0; max-width: var(--content-measure); text-align: left; font-weight: 400; }
+   list keeps its width (0280, owner 2026-12-09 — the judge's assessment), with
+   the figures of running text — tabular figures are for columns, and a key
+   like `D-48213` looked spaced out beside the same key in the reason (0281).
+   Applies to every prose value: reason, assessment, quotes, `FactRecordView`. */
+.v2fields--prose .v2fields__row > span:last-child { min-width: 0; max-width: var(--content-measure); text-align: left; font-weight: 400; font-variant-numeric: normal; }
 .v2fields__prose { display: block; text-align: left; font-weight: 400; }
 .v2fields__row:has(> span:last-child > .v2fields__prose) > span:last-child { flex: 1; min-width: 0; }
 
@@ -3091,6 +3094,16 @@ button.v2ibtn[aria-disabled="true"] > * { opacity: 0.5; }
 /* One size for the whole block: paragraph, list, quote and cell inherit it
    (the paragraph once stood at 16 px because of a `p` rule in `tokens.css`). */
 .v2mk { font-size: var(--fs-ui); line-height: var(--lh-ui); color: var(--color-text); }
+/* TextBody (0281): foreign text through one door. Plain text keeps its
+   paragraphs and line breaks; `measure` holds running text at the reading
+   measure — with Markdown only the text blocks, a table may be wider. */
+/* The UI register like `.v2mk`, so `measure` means the same 68ch in both modes
+   (measured: 686 px at an inherited 16 px before). Line height stays the place's. */
+.v3text--plain { font-size: var(--fs-ui); white-space: pre-line; overflow-wrap: anywhere; }
+/* A key is one word: `SV-2026-0686/E3` does not break at its hyphen (0281 H3). */
+.v3text__ref { white-space: nowrap; }
+.v3text--plain.v3text--measure,
+.v3text--measure :is(.v2mk__p, .v2mk__list, .v2mk__h, .v2mk__quote) { max-width: var(--content-measure); }
 .v2mk__p { margin: 0 0 11px; font-size: inherit; line-height: inherit; }
 .v2mk__p:last-child { margin-bottom: 0; }
 .v2mk__list { margin: 0 0 11px; padding-left: 22px; list-style: revert; }
@@ -3115,6 +3128,8 @@ button.v2ibtn[aria-disabled="true"] > * { opacity: 0.5; }
 }
 .v2mk__hr { margin: var(--space-4) 0; border: 0; border-top: 1px solid var(--color-border); }
 .v2mk__tblwrap { overflow-x: auto; margin: 0 0 11px; }
+/* `---:` in the source: amounts and counts right, with tabular figures (V3, 0281 H5). */
+.v2mk__tbl :is(th, td).v2mk__r { text-align: right; font-variant-numeric: tabular-nums lining-nums; }
 /* 0233: as wide as its container — a spec's acceptance table in a 480-px
    drawer used to run to 873 px behind a scrollbar. Cells wrap, long commands
    break inside; the wrapper scrolls only for what cannot break. */
@@ -3593,9 +3608,11 @@ button.v2ibtn[aria-disabled="true"] > * { opacity: 0.5; }
    one edge (0242 Nachtrag, llcto 2026-11-03) — both at `--content-measure`,
    which `lw-ui-text` under the step title already carries. The card form's
    question is bold, and `ch` follows the weight: its edge lies about 26 px
-   further right (measured in 0280's acceptance) — one line of bold, not prose. */
-.v2clc__question { margin: 0; font-weight: 600; max-width: var(--content-measure); }
-.v2clc__prose { color: var(--color-text); max-width: var(--content-measure); }
+   further right (measured in 0280's acceptance) — one line of bold, not prose.
+   Since 0281 the measure sits on the text blocks (`TextBody measure`), not on
+   the container: a Markdown table in the context may be wider. */
+.v2clc__question { margin: 0; font-weight: 600; }
+.v2clc__prose { color: var(--color-text); }
 
 .v2clc__block { display: flex; flex-direction: column; gap: var(--space-2); }
 .v2clc__label {

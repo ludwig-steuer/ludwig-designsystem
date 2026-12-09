@@ -12,6 +12,7 @@ import { resolveStatus } from "@/ludwig/ui/status/status-registry";
 import type { FactSourceKind } from "@/ludwig/modules/fact-records/domain/fact-source";
 import { FactSourceKindMark, ProvenanceRows, type ProvenanceSource } from "../../patterns/Provenance";
 import { StatusBadge } from "../../patterns/StatusBadge";
+import type { TextRefs } from "../../primitives/Markdown";
 
 /**
  * What the agent was thinking (F123 T123.3): the proposal's **rationale**
@@ -129,6 +130,7 @@ export function AiBookingNotes({
   judgeReasoning,
   sources = [],
   errors = [],
+  refs,
 }: {
   verdict: JudgeVerdict | null;
   /** The proposal's confidence; `null` means no signal. */
@@ -140,6 +142,8 @@ export function AiBookingNotes({
   sources?: AiSource[];
   /** The judge's blocking findings. */
   errors?: string[];
+  /** Keys in the reason and the assessment that become links (0281). */
+  refs?: TextRefs;
 }) {
   const flagged = verdict === "flag" || errors.length > 0;
   const [open, setOpen] = useState(flagged);
@@ -185,6 +189,7 @@ export function AiBookingNotes({
             judgeReasoning={judgeReasoning}
             sources={sources}
             errors={errors}
+            {...(refs ? { refs } : {})}
           />
         </div>
       ) : null}
@@ -234,11 +239,14 @@ export function AiBookingNotesBody({
   judgeReasoning,
   sources = [],
   errors = [],
+  refs,
 }: {
   rationale?: string | null;
   judgeReasoning?: string | null;
   sources?: AiSource[];
   errors?: string[];
+  /** Keys in the reason and the assessment that become links (0281). */
+  refs?: TextRefs;
 }) {
   return (
     <>
@@ -263,6 +271,7 @@ export function AiBookingNotesBody({
             : {}),
           ...(sources.length > 0 ? { sources: aiSourcesToProvenance(sources) } : {}),
         }}
+        {...(refs ? { refs } : {})}
       />
     </>
   );

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useEffect, useState } from "react";
 
 import { Drawer } from "../../primitives/Drawer";
+import { STORY_REFS } from "../../primitives/text-refs-fixtures";
 import { RecordPager } from "../../primitives/RecordPager";
 import { Card, CardHead } from "../../primitives/Table";
 import { ClarificationCard, type ClarificationDetailVM } from "./ClarificationCard";
@@ -615,6 +616,41 @@ const StepFrame = ({ children, picked }: { children: React.ReactNode; picked?: s
     ) : null}
   </div>
 );
+
+/**
+ * Keys in question and context are links (0281), the context is Markdown: the
+ * table stands as a table and may be wider than the running text, which keeps
+ * the reading measure.
+ */
+export const StepWithRefs: Story = {
+  render: () => (
+    <StepFrame picked={null}>
+      <ClarificationCard
+        variant="step"
+        mode="answer"
+        refs={STORY_REFS}
+        clarification={{
+          ...STEP_QUESTION,
+          id: "q-0412-refs",
+          question: "Wie soll die Wolkenhaus-Rechnung D-48213 über 42,84 € gebucht werden? Die Kartenzahlung T-90417 ist ihr schon zugeordnet.",
+          context: [
+            "Die Rechnung von **Wolkenhaus S.à r.l.** weist 6,84 € USt (19 %) aus, Wolkenhaus sitzt aber in Luxemburg. 2025 liefen alle Wolkenhaus-Rechnungen auf **6837 mit BU 506** (§13b EU) gegen 70412, zuletzt **SV-2025-0911/E1**:",
+            "",
+            "| Satz | Konto | Gegenkonto | BU | Betrag |",
+            "|---|---|---|---|---:|",
+            "| SV-2025-0874/E1 | 6837 Lizenzen und Konzessionen | 70412 Wolkenhaus S.à r.l. | 506 | 41,12 € |",
+            "| SV-2025-0911/E1 | 6837 Lizenzen und Konzessionen | 70412 Wolkenhaus S.à r.l. | 506 | 41,97 € |",
+          ].join("\n"),
+        }}
+        submitLabel="Speichern und weiter"
+        onAnswer={async () => {}}
+        onAskClient={async () => {}}
+        onResolve={async () => {}}
+        onDefer={async () => {}}
+      />
+    </StepFrame>
+  ),
+};
 
 /**
  * The slim question (0222): the title as the headline, the question as a

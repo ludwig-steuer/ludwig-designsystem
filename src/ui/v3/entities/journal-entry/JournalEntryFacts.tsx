@@ -6,6 +6,7 @@ import { DOCUMENT_GROUP_LABEL } from "@/ludwig/modules/datev-export/domain/docum
 import { confidenceLevel } from "@/ludwig/shared/confidence";
 
 import { ProvenanceNote } from "../../patterns/Provenance";
+import type { TextRefs } from "../../primitives/Markdown";
 import { StatusBadge } from "../../patterns/StatusBadge";
 import { Banner } from "../../primitives/Banner";
 import { AmountCell, MonoCell } from "../../primitives/Cells";
@@ -75,6 +76,7 @@ export function JournalEntryFacts({
   entryHref,
   tone = "surface",
   taxAccounts = null,
+  refs,
 }: {
   entry: JournalEntryVM;
   context?: JournalEntryFactsContext;
@@ -95,6 +97,8 @@ export function JournalEntryFacts({
   tone?: "surface" | "bare";
   /** The client's tax accounts — keep § 13b tax lines out of „Betrag". Without them every line counts. */
   taxAccounts?: EditorTaxAccounts | null;
+  /** Keys in the reason and the judge's sentence that become links (0281). */
+  refs?: TextRefs;
 }) {
   const rows = toJournalRows(entry);
   const amount = documentSideTotal(rows, "S", taxAccounts) || documentSideTotal(rows, "H", taxAccounts);
@@ -250,8 +254,9 @@ export function JournalEntryFacts({
           ...(sources.length > 0 ? { sources: aiSourcesToProvenance(sources) } : {}),
         }}
         {...(judgeReasoning
-          ? { extra: <AiBookingNotesBody judgeReasoning={judgeReasoning} /> }
+          ? { extra: <AiBookingNotesBody judgeReasoning={judgeReasoning} {...(refs ? { refs } : {})} /> }
           : {})}
+        {...(refs ? { refs } : {})}
       />
 
       {exportRows.length > 0 ? (

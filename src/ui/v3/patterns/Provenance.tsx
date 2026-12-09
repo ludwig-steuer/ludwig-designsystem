@@ -10,7 +10,8 @@ import { MonoCell } from "../primitives/Cells";
 import { Disclosure } from "../primitives/Disclosure";
 import { FieldList } from "../primitives/FieldList";
 import { Link } from "../primitives/Link";
-import { LongText } from "../primitives/LongText";
+import type { TextRefs } from "../primitives/Markdown";
+import { TextBody } from "../primitives/TextBody";
 import { Time } from "../primitives/Time";
 import { Confidence, type ConfidenceLevel } from "./Confidence";
 
@@ -206,6 +207,7 @@ export function ProvenanceNote({
   provenance,
   defaultOpen = false,
   extra,
+  refs,
 }: {
   provenance: Provenance;
   /** Begin open — for instance when someone corrected the value. */
@@ -216,6 +218,8 @@ export function ProvenanceNote({
    * judge.
    */
   extra?: ReactNode;
+  /** Keys in the reason and the assessment that become links (0281). */
+  refs?: TextRefs;
 }) {
   const p = provenance;
   return (
@@ -232,7 +236,7 @@ export function ProvenanceNote({
       }
       {...(defaultOpen ? { defaultOpen } : {})}
     >
-      <ProvenanceRows provenance={p} />
+      <ProvenanceRows provenance={p} {...(refs ? { refs } : {})} />
       {extra}
     </Disclosure>
   );
@@ -312,7 +316,7 @@ function SourceList({ sources }: { sources: readonly ProvenanceSource[] }) {
  *          a value → ProvenanceMark. Only the sources, under a heading of their
  *          own → ProvenanceSources.
  */
-export function ProvenanceRows({ provenance: p }: { provenance: Provenance }) {
+export function ProvenanceRows({ provenance: p, refs }: { provenance: Provenance; refs?: TextRefs | undefined }) {
   const rows: [ReactNode, ReactNode][] = [];
   if (p.origin || p.actor || p.at) {
     rows.push([
@@ -343,8 +347,13 @@ export function ProvenanceRows({ provenance: p }: { provenance: Provenance }) {
       />,
     ]);
   }
-  if (p.rationale) rows.push(["Begründung", <LongText key="b">{p.rationale}</LongText>]);
-  if (p.assessment) rows.push([p.assessment.label, <LongText key="a">{p.assessment.text}</LongText>]);
+  // Plain text, never Markdown (owner P77, 2026-12-08): a reason is a sentence,
+  // not a document. Folded past 180 characters as before; keys become links (0281).
+  const prose = (key: string, text: string) => (
+    <TextBody key={key} text={text} max={180} {...(refs ? { refs } : {})} />
+  );
+  if (p.rationale) rows.push(["Begründung", prose("b", p.rationale)]);
+  if (p.assessment) rows.push([p.assessment.label, prose("a", p.assessment.text)]);
   if (p.sources && p.sources.length > 0) {
     rows.push(["Quellen", <ProvenanceSources key="s" sources={p.sources} />]);
   }

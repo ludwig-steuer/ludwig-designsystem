@@ -7,7 +7,8 @@ import { Confidence, type ConfidenceLevel } from "../../patterns/Confidence";
 import { ProvenanceRows, ProvenanceSources } from "../../patterns/Provenance";
 import { CheckItems, type CheckItem } from "../../patterns/Review";
 import { StatusBadge } from "../../patterns/StatusBadge";
-import { LongText } from "../../primitives/LongText";
+import type { TextRefs } from "../../primitives/Markdown";
+import { TextBody } from "../../primitives/TextBody";
 import { aiSourcesToProvenance, type AiSource, type JudgeVerdict } from "./AiBookingNotes";
 import { JournalEntryCard, type JournalLine } from "./JournalEntryCompact";
 
@@ -74,6 +75,7 @@ export function BookingReview({
   show = {},
   accountHref,
   taxKeyHref,
+  refs,
 }: {
   entries: readonly BookingReviewEntry[];
   /**
@@ -87,6 +89,8 @@ export function BookingReview({
   show?: Partial<Record<BookingReviewBlock, boolean>>;
   accountHref?: (accountNumber: string) => string;
   taxKeyHref?: (taxKey: string) => string;
+  /** Keys in the reason and the judge's assessment that become links (0281) — the app opens them. */
+  refs?: TextRefs;
 }) {
   const on = (b: BookingReviewBlock) => show[b] !== false;
   return (
@@ -164,10 +168,14 @@ export function BookingReview({
                           and only when at least two lines would hide (LongText,
                           0234): at 420 four sentences lost their last words
                           (llcto for the owner, 2026-10-27, after 0232). */}
-                      {/* A div, not a p: past the cut, LongText is a <details>. */}
-                      <div className="lw-ui-text v3bkr__text">
-                        <LongText max={700}>{e.rationale}</LongText>
-                      </div>
+                      {/* Plain text, never Markdown (owner P77, 2026-12-08); keys
+                          as links (0281). A div: past the cut it is a <details>. */}
+                      <TextBody
+                        text={e.rationale}
+                        max={700}
+                        className="lw-ui-text v3bkr__text"
+                        {...(refs ? { refs } : {})}
+                      />
                     </>
                   ) : null}
                   {sources ? (
@@ -194,7 +202,10 @@ export function BookingReview({
                   {/* „Einschätzung", not „Einschätzung des Judge": the line above
                       already names him (0219 M5). */}
                   {e.judgeReasoning ? (
-                    <ProvenanceRows provenance={{ assessment: { label: "Einschätzung", text: e.judgeReasoning } }} />
+                    <ProvenanceRows
+                      provenance={{ assessment: { label: "Einschätzung", text: e.judgeReasoning } }}
+                      {...(refs ? { refs } : {})}
+                    />
                   ) : null}
                 </section>
               ) : null}

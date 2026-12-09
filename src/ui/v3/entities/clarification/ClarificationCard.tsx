@@ -19,7 +19,8 @@ import { Link } from "../../primitives/Link";
 import { CardHead, HeadRow, Row, Table } from "../../primitives/Table";
 import { DateField } from "../../primitives/DateField";
 import { Field } from "../../primitives/Form";
-import { Markdown } from "../../primitives/Markdown";
+import type { TextRefs } from "../../primitives/Markdown";
+import { TextBody } from "../../primitives/TextBody";
 import { ReasonDialog } from "../../primitives/ReasonDialog";
 import { TextButton } from "../../primitives/TextButton";
 import { useFocusOnNewRecord } from "../../primitives/focus";
@@ -812,6 +813,7 @@ export function ClarificationCard({
   onUndefer,
   variant = "card",
   onAskClient,
+  refs,
 }: {
   clarification: ClarificationVM & ClarificationDetailVM;
   /** `answer` shows the answer area — the caller decides who is asked. */
@@ -856,6 +858,11 @@ export function ClarificationCard({
    * note field; without the callback there is no way, as with `onResolve`.
    */
   onAskClient?: (note: string) => Promise<void>;
+  /**
+   * Keys in question, context and text that become links (0281) — the app's
+   * pattern and target; it opens the drawer itself.
+   */
+  refs?: TextRefs;
 }) {
   const [resolving, setResolving] = useState(false);
   // Held per question: a pager that swaps the clarification under the same
@@ -1037,7 +1044,9 @@ export function ClarificationCard({
       <h2 className="lw-ui-section v2clc__q" ref={headingRef} tabIndex={-1}>
         {c.title}
       </h2>
-      {c.question && c.question.trim() !== c.title.trim() ? <p className="lw-ui-text">{c.question}</p> : null}
+      {c.question && c.question.trim() !== c.title.trim() ? (
+        <TextBody text={c.question} markdown measure className="lw-ui-text" {...(refs ? { refs } : {})} />
+      ) : null}
       {/* No badge in the step form (owner 2026-10-26): every question here is
           open, nearly all block. One that need not be answered says so in a
           sentence from the registry. */}
@@ -1148,9 +1157,13 @@ export function ClarificationCard({
 
       {/* While answering, `ChoicePrompt` carries the question — once is enough;
           the step form has it under its headline. */}
-      {c.question && !canAnswer && !step ? <p className="v2clc__question">{c.question}</p> : null}
-      {c.context ? <Markdown text={c.context} className="v2clc__prose" /> : null}
-      <Markdown text={c.text} className="v2clc__prose" />
+      {/* Question, context and text through one door (0281): Markdown, keys
+          as links, running text at the reading measure — a table may be wider. */}
+      {c.question && !canAnswer && !step ? (
+        <TextBody text={c.question} markdown measure className="v2clc__question" {...(refs ? { refs } : {})} />
+      ) : null}
+      <TextBody text={c.context ?? null} markdown measure className="v2clc__prose" {...(refs ? { refs } : {})} />
+      <TextBody text={c.text} markdown measure className="v2clc__prose" {...(refs ? { refs } : {})} />
 
       {/* Recommendation first, then what it rests on (owner 2026-09-29, 0214). */}
       {noteUnderOptions ? null : recommendationNote}

@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import type { CSSProperties, ReactElement } from "react";
+import type { CSSProperties, ReactElement, ReactNode } from "react";
 
 /**
  * Text we did not write (0022).
@@ -29,7 +29,7 @@ type Block =
   | { type: "quote"; lines: InlineTok[][] }
   | { type: "fence"; code: string }
   | { type: "hr" }
-  | { type: "table"; header: InlineTok[][]; rows: InlineTok[][][] };
+  | { type: "table"; header: InlineTok[][]; rows: InlineTok[][][]; right: boolean[] };
 
 // Order is priority: **bold** · `code` · ![alt](src) · [text](href) · *italic*
 // · _italic_. The image form is matched only to swallow it — see below.
@@ -40,13 +40,70 @@ const INLINE_RE =
   /(\*\*[^*]+\*\*|`[^`]+`|!\[[^\]\n]*\]\([^)\s]+\)|\[[^\]\n]+\]\([^)\s]+\)|\*[^*\n]+\*|(?<![\w`])_[^_\n]+_(?![\w`]))/g;
 
 /**
- * Only `http`, `https` and `mailto` survive. A `javascript:` link is dropped
- * silently and the text stays — a rejected link is no reason for a red message
- * to the accountant.
+ * Only `http`, `https`, `mailto` and the relative forms `/…`, `#…` and `?…`
+ * survive — a relative one cannot carry a scheme (0281: `?ref=…` opens a
+ * drawer). `//host` and `/\host` are not relative: the browser reads them as
+ * another host, so they stay out (0281 H1). A `javascript:` link is dropped
+ * silently and the text stays — a rejected link is no reason for a red
+ * message to the accountant.
  */
 function safeHref(href: string): string | null {
-  const clean = href.trim();
-  return /^(https?:\/\/|mailto:|\/|#)/i.test(clean) ? clean : null;
+  // The browser drops tab, LF and CR while reading a URL: `/\t/evil.com` would
+  // become `//evil.com` after the check (0281 H11). They go first.
+  const clean = href.replace(/[\t\n\r]/g, "").trim();
+  return /^(https?:\/\/|mailto:|\/(?![/\\])|#|\?)/i.test(clean) ? clean : null;
+}
+
+/** A target inside the app — it opens in the same tab, where the app can catch it. */
+const isLocal = (href: string) => /^[/#?]/.test(href);
+
+/**
+ * Keys in a text that become links (0281) — the pattern and the target come
+ * from the app; the set knows no keys. Not serialisable (a function, a
+ * RegExp): hand it on where callbacks are handed on.
+ */
+export interface TextRefs {
+  /** What a key is. Its flags stay, `g` is added; an empty match is skipped. */
+  pattern: RegExp;
+  /** The target of one key (the whole match). Goes through `safeHref`. */
+  href: (key: string) => string;
+}
+
+/**
+ * Plain text with its keys as links. Each match of `refs.pattern` becomes an
+ * `<a>` in the same tab — no `target`, so the app can catch it and open its
+ * drawer beside the work. A target `safeHref` rejects leaves the key as text.
+ *
+ * @when    Text that may name a record by its key — inside Markdown, LongText
+ *          and TextBody; a caller with a plain string of its own.
+ * @instead A whole foreign text → TextBody.
+ */
+export function linkRefs(text: string, refs?: TextRefs): ReactNode {
+  if (!refs || !text) return text;
+  // `g` to find every key; `y` would find only keys that follow each other.
+  const flags = `${refs.pattern.flags.replace(/[gy]/g, "")}g`;
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(new RegExp(refs.pattern.source, flags))) {
+    const key = m[0];
+    const idx = m.index ?? 0;
+    if (!key) continue;
+    if (idx > last) out.push(text.slice(last, idx));
+    const href = safeHref(refs.href(key));
+    out.push(
+      href ? (
+        <a className="v2link v3text__ref" href={href} key={idx}>
+          {key}
+        </a>
+      ) : (
+        key
+      ),
+    );
+    last = idx + key.length;
+  }
+  if (last === 0) return text;
+  if (last < text.length) out.push(text.slice(last));
+  return out;
 }
 
 /**
@@ -177,6 +234,14 @@ export function parseMarkdown(src: string): Block[] {
     if (line.trimStart().startsWith("|") && TABLE_SEP_RE.test(lines[i + 1] ?? "")) {
       flush();
       const header = splitRow(line);
+      // `---:` sets a column right — amounts stand right (V3). Centre is read
+      // as left: nothing is centred.
+      const right = (lines[i + 1] ?? "")
+        .trim()
+        .replace(/^\|/, "")
+        .replace(/\|$/, "")
+        .split("|")
+        .map((c) => /^\s*-+:\s*$/.test(c));
       const rows: InlineTok[][][] = [];
       i += 2;
       while (i < lines.length && (lines[i] ?? "").trimStart().startsWith("|")) {
@@ -184,7 +249,7 @@ export function parseMarkdown(src: string): Block[] {
         i++;
       }
       i--;
-      blocks.push({ type: "table", header, rows });
+      blocks.push({ type: "table", header, rows, right });
       continue;
     }
     // A list that follows an intro line without a blank line between them —
@@ -196,33 +261,35 @@ export function parseMarkdown(src: string): Block[] {
   return blocks;
 }
 
-function Inline({ toks }: { toks: InlineTok[] }): ReactElement {
+// Keys become links in text, bold and italic — never in code or in a link
+// the text already has (0281).
+function Inline({ toks, refs }: { toks: InlineTok[]; refs?: TextRefs | undefined }): ReactElement {
   return (
     <>
       {toks.map((t, i) =>
         t.t === "b" ? (
-          <strong key={i}>{t.v}</strong>
+          <strong key={i}>{linkRefs(t.v, refs)}</strong>
         ) : t.t === "i" ? (
-          <em key={i}>{t.v}</em>
+          <em key={i}>{linkRefs(t.v, refs)}</em>
         ) : t.t === "code" ? (
           <code className="v2mk__code" key={i}>
             {t.v}
           </code>
         ) : t.t === "link" ? (
-          // New tab and the target in the tooltip: the text is not ours, so
-          // nobody should follow one of its links without seeing where to.
+          // Away from the app: new tab and the target in the tooltip — the text
+          // is not ours, so nobody should follow one of its links without
+          // seeing where to. Inside the app (`/`, `#`, `?`): same tab, so the
+          // app can open its drawer (0281 H8).
           <a
             className="v2link"
             key={i}
             href={t.href}
-            title={t.href}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...(isLocal(t.href) ? {} : { title: t.href, target: "_blank", rel: "noopener noreferrer" })}
           >
             {t.v}
           </a>
         ) : (
-          <Fragment key={i}>{t.v}</Fragment>
+          <Fragment key={i}>{linkRefs(t.v, refs)}</Fragment>
         ),
       )}
     </>
@@ -230,11 +297,12 @@ function Inline({ toks }: { toks: InlineTok[] }): ReactElement {
 }
 
 /**
- * @when    Text someone else wrote — an agent's reasoning, a note, a playbook;
- *          with `maxHeight` clamped („Ganz lesen") or, with
- *          `overflow="scroll"`, a reader of fixed height.
- * @instead Text we write ourselves → plain JSX. A value with a label →
- *          FieldList. A table of data → Table.
+ * @when    A Markdown document someone else wrote, held to a height — with
+ *          `maxHeight` clamped („Ganz lesen") or, with `overflow="scroll"`, a
+ *          reader of fixed height; a raw record's long text.
+ * @instead Foreign text in a surface, with or without Markdown, keys as links,
+ *          at the reading measure → TextBody. Text we write ourselves → plain
+ *          JSX. A value with a label → FieldList. A table of data → Table.
  */
 export function Markdown({
   text,
@@ -243,6 +311,7 @@ export function Markdown({
   overflow = "clamp",
   className,
   flow,
+  refs,
 }: {
   /** `null` renders nothing — no empty box, no em dash. */
   text: string | null;
@@ -262,18 +331,20 @@ export function Markdown({
    * are wrapped at 80 characters in the repo.
    */
   flow?: boolean;
+  /** Keys that become links (0281) — not in code, not in a link of the text. */
+  refs?: TextRefs;
 }) {
   if (!text || !text.trim()) return null;
 
   if (variant === "inline") {
     return (
       <span className={`v2mk v2mk--inline${className ? ` ${className}` : ""}`}>
-        <Inline toks={parseInline(text.replace(/\s*\n\s*/g, " "))} />
+        <Inline toks={parseInline(text.replace(/\s*\n\s*/g, " "))} refs={refs} />
       </span>
     );
   }
 
-  const body = <div className="v2mk__body">{parseMarkdown(text).map(renderBlock(flow))}</div>;
+  const body = <div className="v2mk__body">{parseMarkdown(text).map(renderBlock(flow, refs))}</div>;
 
   if (maxHeight && overflow === "scroll") {
     // The reader: the height holds, the text scrolls inside. `tabIndex` so the
@@ -306,7 +377,7 @@ export function Markdown({
   return <div className={`v2mk${className ? ` ${className}` : ""}`}>{body}</div>;
 }
 
-function renderBlock(flow?: boolean) {
+function renderBlock(flow?: boolean, refs?: TextRefs) {
   return function block(b: Block, i: number) {
     if (b.type === "hr") return <hr className="v2mk__hr" key={i} />;
     if (b.type === "h") {
@@ -315,7 +386,7 @@ function renderBlock(flow?: boolean) {
       const H = b.level <= 2 ? "h3" : "h4";
       return (
         <H className={`v2mk__h v2mk__h--${H === "h3" ? 3 : 4}`} key={i}>
-          <Inline toks={b.toks} />
+          <Inline toks={b.toks} refs={refs} />
         </H>
       );
     }
@@ -325,7 +396,7 @@ function renderBlock(flow?: boolean) {
           {b.lines.map((ln, j) => (
             <Fragment key={j}>
               {j > 0 ? <br /> : null}
-              <Inline toks={ln} />
+              <Inline toks={ln} refs={refs} />
             </Fragment>
           ))}
         </blockquote>
@@ -345,8 +416,8 @@ function renderBlock(flow?: boolean) {
             <thead>
               <tr>
                 {b.header.map((c, j) => (
-                  <th key={j}>
-                    <Inline toks={c} />
+                  <th key={j} className={b.right[j] ? "v2mk__r" : undefined}>
+                    <Inline toks={c} refs={refs} />
                   </th>
                 ))}
               </tr>
@@ -355,8 +426,8 @@ function renderBlock(flow?: boolean) {
               {b.rows.map((row, j) => (
                 <tr key={j}>
                   {row.map((c, k) => (
-                    <td key={k}>
-                      <Inline toks={c} />
+                    <td key={k} className={b.right[k] ? "v2mk__r" : undefined}>
+                      <Inline toks={c} refs={refs} />
                     </td>
                   ))}
                 </tr>
@@ -369,7 +440,7 @@ function renderBlock(flow?: boolean) {
     if (b.type === "list") {
       const items = b.items.map((it, j) => (
         <li key={j}>
-          <Inline toks={it} />
+          <Inline toks={it} refs={refs} />
         </li>
       ));
       return b.ordered ? (
@@ -387,7 +458,7 @@ function renderBlock(flow?: boolean) {
         {b.lines.map((ln, j) => (
           <Fragment key={j}>
             {j > 0 ? flow ? " " : <br /> : null}
-            <Inline toks={ln} />
+            <Inline toks={ln} refs={refs} />
           </Fragment>
         ))}
       </p>

@@ -5,6 +5,7 @@ import type { CheckItem } from "../../patterns/Review";
 import { Button } from "../../primitives/Button";
 import { ExpandableRow } from "../../primitives/ExpandableRow";
 import { FieldList } from "../../primitives/FieldList";
+import { STORY_REFS } from "../../primitives/text-refs-fixtures";
 import { Card, CardHead, HeadRow, Table } from "../../primitives/Table";
 import { BookingReview, type BookingReviewEntry } from "./BookingReview";
 import type { JournalLine } from "./JournalEntryCompact";
@@ -112,6 +113,40 @@ export const ListCompact: Story = {
             judgeReasoning: JUDGE,
             checks: CHECKS_WITH_FINDING,
             evidence: DOCUMENT,
+          },
+        ]}
+      />
+    </div>
+  ),
+};
+
+/**
+ * Keys in the reason and the judge's sentence are links (0281): the app hands
+ * its pattern over as `refs` and opens the drawer itself. The reason stays
+ * plain text — `**` is two stars here, not bold (owner P77, 2026-12-08).
+ */
+export const WithRefs: Story = {
+  render: () => (
+    <div style={{ maxWidth: 1180, background: "var(--color-bg-soft)", padding: "var(--space-5)" }}>
+      <BookingReview
+        {...HREFS}
+        refs={STORY_REFS}
+        show={{ evidence: false }}
+        entries={[
+          {
+            id: "je-1",
+            lines: INVOICE_LINES,
+            currency: "EUR",
+            kindLabel: "Aufwand",
+            status: "proposed",
+            confidence: "yellow",
+            rationale:
+              "Wie SV-2026-0412/E1 auf 4930 Bürobedarf: Beleg D-48213 nennt **Büromaterial**, die Zahlung T-90417 vom 03.09.2026 gleicht ihn aus.\nKein Hinweis auf Anlagegut.",
+            sources: SOURCES,
+            verdict: "adjust",
+            judgeReasoning:
+              "Steuerschlüssel von 8 auf 9 korrigiert: Beleg D-48213 weist 19 % aus. Derselbe Fehler stand in SV-2026-0686/E3 und wurde dort schon beanstandet.",
+            checks: CHECKS_WITH_FINDING,
           },
         ]}
       />
