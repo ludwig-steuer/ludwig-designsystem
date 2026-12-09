@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | fertig: gebaut 2026-12-09, fremd abgenommen 2026-12-09 in sieben Runden (zuletzt 0 M). Owner-Entscheid (c) zur Kürzung des Kontos 2026-12-09 |
+| Status | fertig: gebaut 2026-12-09, fremd abgenommen 2026-12-09 in acht Runden (zuletzt 0 M). Runden 1–7 in Commit 70cca95, Runde 8 (Nachtrag L-393) danach. Owner-Entscheid (c) zur Kürzung des Kontos 2026-12-09 |
 | Stufe | `src/ludwig/modules/source-docs/domain/source-document-vm.ts` (Spiegel, Feld `shortRef`) · `entities/source-document` (Zelle, Spalten, Zeile, Karte, Fakten, Drawer, Ansicht, Ref-Zelle) · `entities/bank-transaction` (`BankTransactionCellData.shortRef`, Zelle, Spalten, Fakten, Drawer) · `entities/clarification/ClarificationCard` (Kasten „Quellen und Kontext“: Belege, Zahlungen) · `docs/design-guidelines.md` |
 | Klassen-Test | ja: Ein Verweis im Text muss auf dem Schirm wiederzufinden sein. Das gilt in jeder App, deren Texte Datensätze nennen |
 | Quelle | **Owner-Entscheid 2026-12-09** über ludwig-architekt: „Beleg D-0303 – die Belegnummer wird nicht konsistent verwendet. Im Drawer finde ich sie nicht, bei den Rückfragen und im Kontext wird die Belegnummer nicht genannt, die Sachverhaltsnummer schon. Wir sollten die Nummerierungen (insbesondere auch der Rückfragen) anzeigen, damit man sie im Text zuordnen kann.“ |
@@ -1342,3 +1342,145 @@ Nur Kommentar und Doku, keine Regel geändert.
 - **R7-H2:** Status oben auf „fertig“.
 - **R7-H3:** Die Spanne „208–264 px“ im Nachtrag Runde 6 gilt bei Schritten von 4 px. Bei Schritten von 2 px sind es 208–266 px, dazu der Viewport 320 px.
 - **Kein Zitat aus Beispieldaten:** Im Nachtrag Runde 5 stand eine Kontobezeichnung mit Nummer, zitiert aus `SourceDocumentMilestones.stories.tsx`. Ob sie echt ist, ist nicht geklärt. Sie steht jetzt nur noch in ihrer Form („`Bankname Kontonummer`“).
+
+## Nachtrag L-393: Konto ohne Nummer kürzt hinten (2026-12-09, nach Commit 70cca95)
+
+Der Architekt hat die Frage aus L-393 auf Staging beantwortet (lesend, nur Zahlen).
+
+- 189 Zahlungskonten haben keine IBAN. Bei Bank (142) enden 14 mit einer Nummer, bei Kreditkarte (7) fünf. Kasse, Verrechnung und PayPal haben nie eine Nummer.
+- 5 dieser Konten tragen Bankumsätze. In der Bankzelle steht also auch „PayPal“ ohne Nummer.
+
+Entscheid: Vorn kürzt das Konto nur, wenn seine Bezeichnung mit einer Ziffer endet. Sonst kürzt es hinten wie jeder Text (Guideline §2 „Kürzung“).
+
+Die Ausnahme (c) bleibt, wie der Owner sie entschieden hat. Sie gilt jetzt nur dort, wo ihr Grund besteht: Es gibt eine Nummer, die bleiben soll.
+
+- **Code:** `BankTransactionCell` setzt `v2btx__acct--tail`, wenn `/\d$/` auf die Bezeichnung passt. Nur dieser Modifikator trägt `direction: rtl`. Mindestbreite, `bdi` und `title` bleiben wie abgenommen.
+- **JSDoc:** `account.label` sagt nicht mehr, dass die Bezeichnung immer mit Nummer oder IBAN endet.
+- **Story:** `AccountClipped` zeigt beide Fälle nebeneinander, Rahmen 340 px.
+- **Gemessen** in Chrome bei 1280 und 390 px (`.playwright-mcp/fix0284/r8-tail.js`):
+  - „Commerzbank Geschäftskonto · 1210“ steht als „…nto · 1210“ (`rtl`, 65,4 px).
+  - „Verrechnungskonto Mitarbeiter Reisekosten“ steht als „Verrechn…“ (`ltr`, 65,4 px).
+  - Die Zelle ist 74,1 px hoch.
+  - `WithAccount` und `TagsAndPlainAccount` stehen wie vorher: `rtl`, 113 und 83,4 px, 74,1 px hoch.
+- **Maße:** Die Richtung ändert keine Maße. Die Abnahme der Breiten und Höhen aus den Runden 5 bis 7 gilt deshalb weiter.
+
+## Abnahme (Runde 8, 2026-12-09, fremder Agent)
+
+Protokoll wörtlich. Nur der absolute Pfad des Logs ist gekürzt (`scratchpad/…`).
+
+> ## Abnahme 0284, Runde 8 (2026-12-09, Nachtrag L-393)
+>
+> ### Ergebnis
+>
+> Die Änderung tut, was sie soll.
+> - Eine Bezeichnung mit einer Ziffer am Ende kürzt vorn. Mindestbreite, `bdi`, `title` und Ring verhalten sich wie in R7.
+> - Eine Bezeichnung ohne Ziffer am Ende kürzt hinten. Die Auslassungspunkte stehen rechts, der Anfang steht bündig links.
+> - Die Richtung ändert kein Maß: Höhe, Kastenbreite und Kürzung sind in jedem gemessenen Fall gleich.
+> - Der Lauf `c7` aus R7 ergibt ohne die neue Story dieselben Zahlen wie in R7.
+>
+> Gemessen habe ich mit `r8-run.mjs` in headless Chrome, weil der gemeinsame MCP-Browser belegt war. Skripte und Bilder liegen unter `.playwright-mcp/abn0284r8/`.
+>
+> ### Mängel
+>
+> Keine.
+>
+> ### Hinweise
+>
+> - **H1 Die Zahl 189 im CSS-Kommentar ist falsch zugeordnet.**
+>   - `src/styles/v3.css:4497` sagt: „A label without one („PayPal“, cash; 189 accounts on staging, 5 of them with transactions)“.
+>   - Laut Spec `:1350` haben 189 Konten keine IBAN. Davon enden 19 mit einer Nummer (14 Bank, 5 Kreditkarte). Ohne Nummer sind es also 170.
+>   - Ob die 5 Konten mit Bankumsätzen alle ohne Nummer sind, sagt die Spec nicht.
+>   - L-393 (`docs/befunde-app.md:48`) gibt die Zahl richtig wieder.
+>   - Die Staging-Zahlen selbst habe ich nicht geprüft. Ich habe keine Sicht auf Staging.
+> - **H2 Der Verweis beim Nachbarn ist veraltet.**
+>   - In `SourceDocument.tsx:164–166` steht beim `@instead` von `clipMiddle` weiter „clipped at the start in CSS, so its number stays (`.v2btx__acct`, …)“.
+>   - Es fehlen die Bedingung „endet mit einer Ziffer“ und die Klasse `--tail`.
+> - **H3 Spec `:1359`:** „zeigt beide Fälle nebeneinander“. Die beiden Zellen stehen aber untereinander, in einem Raster mit einer Spalte.
+> - **H4 Der Fall ohne Nummer hat in der Story keinen Link.**
+>   - Die zweite Zelle von `AccountClipped` hat kein `href`. Ring und Hover am hinten gekürzten Link zeigt die Story deshalb nicht.
+>   - Ich habe sie simuliert: in `WithAccount` die Klasse ohne `--tail` und eine lange Bezeichnung, so wie der Code sie für so eine Bezeichnung setzt. Die Werte stehen unten. Sie sind in Ordnung.
+> - **H5 Der Entscheid trägt keinen Namen.**
+>   - Spec `:1353` beginnt mit „Entscheid:“. Die Guideline (`design-guidelines.md:74`) nennt „(2026-12-09, L-393)“.
+>   - Die Ausnahme (c) ist ein Owner-Entscheid. Bitte nennen, wer ihre Einschränkung entschieden hat.
+> - **H6 Die Auslassungspunkte bei `rtl` stehen nicht an der Kante.** Das kommt nicht aus R8, sondern besteht seit (c).
+>   - Chrome setzt sie direkt vor die erste ganze Glyphe. Gemessen in `AccountClipped`, Zellbreite 180–420 px: Abstand zur linken Kante 0–7,6 px, im Mittel 2,7 px.
+>   - Bei `ltr` liegt der Abstand rechts und fällt nicht auf.
+>   - In der neuen Story sieht man es, weil beide Zellen untereinander stehen (`clipped-390.png`): „…nto · 1210“ beginnt etwa 5 px weiter rechts als „Verrechn…“.
+>   - Eine Lösung nur mit CSS kenne ich nicht. Es ist kein Mangel von 0284.
+>
+> ### Behoben, gemessen
+>
+> - **Kürzung nach Ende der Bezeichnung** (`tail.js`):
+>   - Story `AccountClipped`, beide Zellen. Viewports 1280, 440, 390, 360 und 320 px, dazu bei 1280 die Zellbreiten 180–420 px in Schritten von 2 px. Das sind 252 Fälle.
+>   - In keinem Fall eine Abweichung bei:
+>     - Klasse und Richtung, passend zu `/\d$/`
+>     - `bdi dir="ltr"`
+>     - `title` gleich der Bezeichnung
+>     - zusammenhängendem sichtbarem Text
+>   - Mit Nummer: Das Ende bleibt, die letzten vier Ziffern sind immer sichtbar.
+>   - Ohne Nummer: Der Anfang bleibt und steht bündig links.
+>   - Bei 1280, 440 und 390 px ist der Kasten 65,4 px breit. Zu sehen sind „…nto · 1210“ und „Verrechn…“, die Zelle ist 74,1 px hoch.
+>   - Bei 360 px: Kasten 53,4 px, „…o · 1210“ und „Verrech…“.
+>   - Bei 320 px: Kasten 100,5 px, „…häftskonto · 1210“ und „Verrechnungsko…“, Zelle 105,5 px hoch.
+>   - Bilder: `clipped-*.png`.
+> - **Zahlen im Nachtrag:** Mit `fix0284/r8-tail.js` nachgelaufen, Wert für Wert gleich.
+>   - 65,4 px bei `rtl` und bei `ltr`, die Zelle 74,1 px hoch.
+>   - `WithAccount` bei 1280 px: `rtl`, 113 px, 74,1 px hoch.
+>   - `TagsAndPlainAccount` bei 390 px: `rtl`, 83,4 px, 74,1 px hoch.
+> - **Maße unverändert** (`dir-sweep.js`):
+>   - 44 Stories (Zelle und Sachverhalt-Einträge). Zellbreite 180–1000 px in Schritten von 4 px, dazu die Viewports 320 bis 440 px. Das sind 5.112 Fälle, davon 1.491 mit Konto.
+>   - Verglichen: Baum, alle Konten `rtl` (Stand R7) und alle Konten `ltr`.
+>   - Höhe, Kastenbreite und Kürzung sind in jedem Fall gleich, in drei Durchgängen:
+>     - mit den Bezeichnungen der Stories (325 Fälle gekürzt)
+>     - mit einer langen Bezeichnung ohne Nummer (536 gekürzt)
+>     - mit einer langen Bezeichnung mit Nummer (473 gekürzt)
+>   - Die vier Bezeichnungen der Stories tragen Klasse und Richtung, die zu `/\d$/` passen.
+> - **Stichprobe aus R7** (`c7-cell.js` und `c7-case.js` unverändert gegen den Baum):
+>   - 10.032 Fälle. Ohne `AccountClipped` sind es 9.196, so viele wie in R7.
+>   - Ohne `AccountClipped` sind alle Werte gleich wie in R7:
+>     - Konto gekürzt, wo es vor 0284 ganz stand: 178 bei Schritt 4 (mit `5ch`: 182).
+>     - Eine Zeile höher wegen der Mindestbreite: 55.
+>     - Höher als mit `5ch`: 6.
+>     - Mit Kennung höher als ohne: 29 bei Schritt 2 und 15 bei Schritt 4, alle in `payment-foreign-currency`.
+>     - Jede Fehlerklasse 0.
+>     - `payment-out-full` bei w220 und w308: links unter einem Pixel, wie in R7.
+>   - „Letzte vier Ziffern weg“ in 149 Fällen. Alle betreffen `AccountClipped` #1, die Bezeichnung ohne Nummer. Sie kürzt gewollt hinten.
+> - **Ring** (`ring8.js`, Bildschirm mit dreifacher Pixeldichte):
+>   - Mit Nummer (`AccountClipped` #0 bei 1280 und 390 px, `WithAccount` bei 390, 320 und w236, `InUseTimeline` bei 390):
+>     - Abdeckung links 0, rechts, oben und unten 1.
+>     - `scrollLeft` bleibt 0. Der Name ist die ganze Bezeichnung.
+>     - Ungekürzt sind alle Kanten geschlossen.
+>   - Ohne Nummer (simuliert, siehe H4; 390, 320, w236 und w300):
+>     - Links 1, rechts 0, oben und unten 1.
+>     - `scrollLeft` bleibt 0.
+>     - Das ist R2-H6 gespiegelt, wie am Namen.
+> - **Hover** (`hover8.js`, bei 390 und 320 px):
+>   - Mit Nummer: Der Link reagiert auf der Nummer, auf den Auslassungspunkten und 2 px links vom Kasten, aber nicht 6 px links.
+>   - Ohne Nummer: Der Link reagiert am Anfang, auf den Auslassungspunkten und 2 px rechts vom Kasten, aber nicht 6 px rechts.
+>   - Farbe in Ruhe rgb(43,111,156), beim Hover rgb(26,58,92).
+> - **Code und Doku stimmen überein:**
+>   - Code, JSDoc, der Kommentar in der TSX, der Satz in der Guideline, L-393 und der Nachtrag sagen dasselbe: vorn nur mit einer Ziffer am Ende, sonst hinten.
+>   - Ausnahmen: H1 bis H3.
+> - **Prüfungen:**
+>   - Grün: `typecheck`, `check:css`, `check:language`, `check:when`, `check:type`, dazu `check:icons`, `check:contrast` und `check:format`.
+>   - `check:classes` ist rot mit den bekannten vier Klassen: v3clt, v3clt__step, v2tbl__foot und cy-page. Keine davon stammt aus 0284.
+>   - `dist/ludwig.css` enthält `.v2btx__acct{…}` ohne `direction` und `.v2btx__acct--tail{direction:rtl}`.
+>   - Log: `scratchpad/r8-checks.log`.
+> - **Baum:** Ich habe nichts geändert. `git status` ist von 17 auf 30 Einträge gewachsen, durch andere Sitzungen (zum Beispiel 0289, gestagte Dateien). Meine Dateien liegen nur unter `.playwright-mcp/abn0284r8/`, und der Ordner ist von git ausgenommen.
+>
+> ### Fazit
+>
+> **abnahmefähig.**
+>
+> H1 bis H3 sind kleine Korrekturen an Kommentar und Doku. H4 bis H6 sind Hinweise. Keiner davon blockiert.
+
+## Nachtrag nach der Abnahme Runde 8 (2026-12-09)
+
+Nur Kommentar, Doku und ein Link in der Story. Keine Regel geändert.
+
+- **R8-H1:** Der CSS-Kommentar nennt jetzt „170 der 189 Konten ohne IBAN“. Die 5 Konten mit Bankumsätzen sind Konten ohne IBAN. Ob sie eine Nummer tragen, ist nicht bekannt, deshalb sind sie dort nicht mehr genannt.
+- **R8-H2:** Das `@instead` von `clipMiddle` nennt die Bedingung und `.v2btx__acct--tail`.
+- **R8-H3:** Im Nachtrag L-393 muss es heißen: Die Story zeigt beide Fälle „untereinander“, nicht „nebeneinander“.
+- **R8-H4:** Die zweite Zelle von `AccountClipped` hat jetzt einen Link (`#account-clearing`). Ring und Hover am hinten gekürzten Link zeigt damit die Story selbst. Der Prüfer hat genau diesen Fall simuliert gemessen.
+- **R8-H5:** Die Einschränkung hat der Designer am 2026-12-09 entschieden, auf Vorschlag des Architekten und im Rahmen des Owner-Entscheids (c). Die Guideline nennt das jetzt so.
+- **R8-H6:** Bleibt offen. Bei `rtl` setzt Chrome die Auslassungspunkte vor die erste ganze Glyphe, 0–7,6 px von der Kante. Eine Lösung nur mit CSS ist nicht bekannt. Das ist kein Mangel von 0284.

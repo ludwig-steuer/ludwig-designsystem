@@ -162,8 +162,9 @@ export function clipEnd(text: string, max: number): string {
  * @when    A file name, wherever it has to be shortened — row (48), card and
  *          drawer (88).
  * @instead A name or a sentence → clipEnd. An account label in the bank cell
- *          → clipped at the start in CSS, so its number stays (`.v2btx__acct`,
- *          Owner 2026-12-09).
+ *          that ends with a digit → clipped at the start in CSS, so its
+ *          number stays (`.v2btx__acct--tail`, Owner 2026-12-09); without one
+ *          it is clipped at the end.
  */
 export function clipMiddle(text: string, max: number): string {
   if (text.length <= max) return text;

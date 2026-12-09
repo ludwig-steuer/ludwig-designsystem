@@ -4491,9 +4491,11 @@ a .v3key--lead { color: var(--color-text-muted); }
    max-content`), so on a wide line it moves down rather than be clipped. */
 .v2btx__who > .v3key { line-height: 1; }
 .v2btx__who:has(> .v3key--lead ~ .v2purp) { display: flex; align-items: baseline; }
-/* Cut at the start, not the end (Owner 2026-12-09, 0284 R4-M2 (c)): the label
-   ends with the number („Commerzbank · 1210“, „… · DE30…“), and two accounts of
-   one bank differ only there. `rtl` moves the ellipsis to the left; the
+/* Cut at the start, not the end (Owner 2026-12-09, 0284 R4-M2 (c)), when the
+   label ends with a digit (`--tail`): with the number („Commerzbank · 1210“,
+   „… · DE30…“), as two accounts of one bank differ only there. A label without
+   one („PayPal“, cash; on staging 170 of the 189 accounts without an IBAN)
+   is cut at the end like any text. `rtl` moves the ellipsis to the left; the
    `<bdi dir="ltr">` inside keeps the label in its reading order. The one cut at
    the start in the set; the neighbour is `clipMiddle` (file names keep their
    extension). The floor holds the ellipsis and the last four digits, the
@@ -4508,8 +4510,9 @@ a .v3key--lead { color: var(--color-text-muted); }
   color: var(--color-text-subtle); font-size: var(--fs-ui-xs);
   flex: 1 1 0; min-width: calc(4ch + 1em); max-width: max-content;
   overflow: hidden; overflow: clip; overflow-clip-margin: 4px;
-  text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left;
+  text-overflow: ellipsis; white-space: nowrap; text-align: left;
 }
+.v2btx__acct--tail { direction: rtl; }
 .v2btx__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); flex: 1 0 auto; max-width: 100%; }
 .v2btx__meta > .v2amount { margin-left: auto; flex: 0 0 auto; }
 /* The size of the date inside: with the inherited 16 px the box carried a

@@ -104,6 +104,29 @@ export const TagsAndPlainAccount: Story = {
   ),
 };
 
+/**
+ * Ein Konto, das nicht in die Zeile passt: Endet die Bezeichnung mit einer
+ * Nummer, kürzt sie vorn, damit die Nummer bleibt. Ohne Nummer (Kasse,
+ * PayPal, Verrechnungskonto) kürzt sie hinten wie jeder Text. Der Hover zeigt
+ * sie ganz.
+ */
+export const AccountClipped: Story = {
+  render: () => (
+    <div style={{ maxWidth: 340, padding: "var(--space-6)", display: "grid", gap: "var(--space-4)" }}>
+      <BankTransactionCell
+        transaction={OUT}
+        account={{ label: "Commerzbank Geschäftskonto · 1210", href: "#konto-1210" }}
+        href="#bt-1"
+      />
+      <BankTransactionCell
+        transaction={OUT}
+        account={{ label: "Verrechnungskonto Mitarbeiter Reisekosten", href: "#account-clearing" }}
+        href="#bt-2"
+      />
+    </div>
+  ),
+};
+
 /** Ohne `href`: kein `<a>` im DOM, die Zelle ist Text. */
 export const Plain: Story = {
   render: () => (

@@ -37,10 +37,11 @@ export function BankTransactionCell({
    * The payment account — **only when the cell stands away from it**. In the
    * statement it would be the column the page already sets; in a case
    * timeline nobody else knows it.
-   * `label` ends with what tells two accounts apart — the number or the IBAN
-   * („Commerzbank · 1210“): where it is too long, the cell clips it at the
-   * start so that end stays (Owner 2026-12-09). A label without a number loses
-   * the start of its name there.
+   * `label` usually ends with what tells two accounts apart — the number or
+   * the IBAN („Commerzbank · 1210“). Where it is too long and ends with a
+   * digit, the cell clips it at the start so that number stays (Owner
+   * 2026-12-09); a label without one („PayPal“, a cash account) is clipped at
+   * the end like any text.
    */
   account?: { label: string; href?: string };
   /** Where the cell leads. Without it, it is text. */
@@ -84,10 +85,11 @@ export function BankTransactionCell({
             the second line — the name is never clipped while the amount wraps.
             Where the second line is too short, the account is clipped, never
             the date or the amount (0284 R3 M1); the `title` keeps it whole.
-            It is clipped at the start, so its number stays (Owner 2026-12-09). */}
+            Ending with a digit, it is clipped at the start, so its number
+            stays (Owner 2026-12-09); otherwise at the end. */}
         <span className="v2btx__meta">
           {account ? (
-            <span className="v2btx__acct" title={account.label}>
+            <span className={/\d$/.test(account.label) ? "v2btx__acct v2btx__acct--tail" : "v2btx__acct"} title={account.label}>
               <bdi dir="ltr">{account.href ? <Link href={account.href}>{account.label}</Link> : account.label}</bdi>
             </span>
           ) : null}
