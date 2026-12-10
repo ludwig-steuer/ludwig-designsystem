@@ -24,7 +24,7 @@ const account = (over: Partial<PaymentAccountRowData> & { id: string }): Payment
 });
 
 const IN_USE: PaymentAccountRowData[] = [
-  account({ id: "pa-1", integrationStatus: "active" }),
+  account({ id: "pa-1" }),
   account({
     id: "pa-2",
     displayName: "Kasse",

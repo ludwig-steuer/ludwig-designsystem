@@ -131,7 +131,7 @@ export function BankTransactionFacts({
           title="Import"
           tone={tone}
           rows={[
-            ["Quelle", SOURCE[t.source]],
+            ["Quelle", SOURCE[t.source] ?? "—"],
             [
               "Import-Lauf",
               <span key="b">
@@ -169,10 +169,14 @@ export function BankTransactionFacts({
   );
 }
 
-/** How the payment got here. Three values, and the set has no axis for them. */
-const SOURCE: Record<NonNullable<BankTransactionFactsData["source"]>, string> = {
+/**
+ * How the payment got here: from a file or by hand, and the set has no axis
+ * for it. Ludwig calls no bank interface any more (Owner 2026-12-10); a Qonto
+ * statement file arrives as `csv`. `Partial` only while the mirror (synced
+ * 2026-10-29) still lists `qonto`; a value without a word shows the dash.
+ */
+const SOURCE: Partial<Record<NonNullable<BankTransactionFactsData["source"]>, string>> = {
   csv: "Datei-Import",
-  qonto: "Qonto-Schnittstelle",
   manual: "von Hand erfasst",
 };
 

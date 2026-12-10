@@ -28,7 +28,6 @@ export type PaymentAccountRowData = PaymentAccountFacts & {
   statementExpectation?: StatementExpectationLevel | null;
   /** The level a human set (`statement_expectation_manual`); `null` = derived. */
   statementExpectationManual?: StatementExpectationLevel | null;
-  integrationStatus?: string | null;
   /** Set = the payment channel is switched off (`valid_until`). */
   validUntil?: string | null;
   /** Bank lines of this account that carry no case yet — 0 is the goal. */

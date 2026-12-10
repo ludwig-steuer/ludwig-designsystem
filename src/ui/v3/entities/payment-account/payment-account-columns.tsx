@@ -34,7 +34,6 @@ export type PaymentAccountColumn =
   | "net"
   | "period"
   | "autoAssign"
-  | "integration"
   | "channelState"
   | "unassigned";
 
@@ -71,7 +70,6 @@ export const SETTINGS_COLUMNS: readonly PaymentAccountColumn[] = [
   "ledgerAccount",
   "autoAssign",
   "statementExpectation",
-  "integration",
   "channelState",
 ];
 
@@ -198,18 +196,6 @@ export function paymentAccountColumns(
       cell: (a) =>
         a.autoAssignPaymentMethod ? (
           <span>{a.autoAssignPaymentMethod}</span>
-        ) : (
-          <span className="v2muted">—</span>
-        ),
-    },
-    integration: {
-      key: "integration",
-      header: "Anbindung",
-      headerAside: <StatusInfoButton axis="integration" />,
-      width: "140px",
-      cell: (a) =>
-        a.integrationStatus ? (
-          <StatusBadge axis="integration" status={a.integrationStatus} info={false} />
         ) : (
           <span className="v2muted">—</span>
         ),
