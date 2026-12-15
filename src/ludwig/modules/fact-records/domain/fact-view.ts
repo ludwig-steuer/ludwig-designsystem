@@ -62,9 +62,6 @@ const FactViewEntrySchema = z
   .object({
     lines: z.array(FactViewEntryLineSchema),
     originMethod: z.enum(FACT_VIEW_ORIGIN_METHODS),
-    /** Der Satz ruht auf einem offenen Punkt oder auf einer Annahme. */
-    provisional: z.boolean(),
-    assumedCount: z.number().int().min(0),
   })
   .strict();
 
@@ -75,7 +72,6 @@ const FactViewResultSchema = z
     value: z.string().min(1),
     /** F694: woraus der Wert entstanden ist, ein deutscher Satz; fehlt, wenn der Satz keine Herkunft trägt. */
     explanation: z.string().min(1).optional(),
-    basedOn: z.array(z.enum(FACT_KEYS)),
   })
   .strict();
 
@@ -101,7 +97,6 @@ const FactViewFactSchema = z
     sources: z.array(FactViewSourceSchema),
     validFrom: z.string().min(1).optional(),
     validTo: z.string().min(1).optional(),
-    usedForResult: z.boolean(),
     decidedByAgent: z.boolean(),
   })
   .strict();
@@ -116,21 +111,5 @@ export const FactViewSchema = z
     openPoints: z.array(FactViewOpenPointSchema),
     groups: z.array(FactViewGroupSchema),
   })
-  .strict()
-  .superRefine((view, ctx) => {
-    // Rückverweis: eine Ergebniszeile nennt nur Fakten, die das Ergebnis bestimmt haben und in der Ansicht stehen.
-    const usedKeys = new Set(
-      view.groups.flatMap((group) => group.facts.filter((fact) => fact.usedForResult).map((fact) => fact.key)),
-    );
-    view.result.forEach((row, rowIndex) => {
-      row.basedOn.forEach((key, keyIndex) => {
-        if (usedKeys.has(key)) return;
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["result", rowIndex, "basedOn", keyIndex],
-          message: `Result row '${row.key}' is based on '${key}', which is not a fact used for the result.`,
-        });
-      });
-    });
-  });
+  .strict();
 export type FactView = z.infer<typeof FactViewSchema>;

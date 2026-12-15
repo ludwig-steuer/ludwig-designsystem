@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Status | fertig (Teil A) — fremd abgenommen 2026-11-18 nach Nacharbeit (Schlussprüfung, s. „Abnahme“), gebaut auf dem DS-Branch `booking-v3`; abgenommen ist der Stand `26ec869` plus die zur Zeit uncommitteten Änderungen im Arbeitsbaum, offen bleiben nur Hinweise · davor: Nachprüfung 2026-11-18 mit M1 im Rest · davor: nicht abgenommen 2026-11-18 (Mängel M1–M3) · Teil B wartet auf die Owner-Durchsicht des Ablaufs (Plan Booking v3, Punkte 12 und 13) |
+| Status | Nachtrag 2026-12-15 (F1188, ohne Bewertung durch Ludwig) fremd abgenommen nach Nacharbeit · fertig (Teil A) — fremd abgenommen 2026-11-18 nach Nacharbeit (Schlussprüfung, s. „Abnahme“), gebaut auf dem DS-Branch `booking-v3`; abgenommen ist der Stand `26ec869` plus die zur Zeit uncommitteten Änderungen im Arbeitsbaum, offen bleiben nur Hinweise · davor: Nachprüfung 2026-11-18 mit M1 im Rest · davor: nicht abgenommen 2026-11-18 (Mängel M1–M3) · Teil B wartet auf die Owner-Durchsicht des Ablaufs (Plan Booking v3, Punkte 12 und 13) |
 | Stufe | `entities/fact-record/` (neue Entität „Faktensatz“, eine Form: L, Ansicht in der Leiste) |
-| Klassen-Test | „Ergäbe das auch in einer Versicherungs-App Sinn?“ → nein: Buchungssatz, Steuerbehandlung, Faktengruppen eines Ereignis-Splits |
+| Klassen-Test | „Ergäbe das auch in einer Versicherungs-App Sinn?“ → nein: Buchungssatz, Steuerschlüssel, Faktengruppen eines Ereignis-Splits |
 | Quelle | app-f0 2026-11-18, F678-Brief mit Nachtrag (App `docs/backlog/F678-fact-view-design-brief.md`); Datenform F668, Achsen F681; Konzept App `docs/concepts/booking-process.md` §7 |
-| Ersetzt | nichts in der App; im Set nichts. Die Klappzeile der Abnahme (`BookingReview`) bekommt ihren Teil „aus: …“ in einer eigenen Aufgabe (siehe Ausbau) |
+| Ersetzt | nichts in der App; im Set nichts |
 | Blockiert | App-Spec der Faktenansicht (Datenlader, Einbau in den Schritt „Buchungsvorschläge“), nach F675 |
 | Wartet auf | Teil A: 0246 S2 (FactTable mit Sicherheit), L-382 (VM-Typ im Spiegel). Teil B: Owner-Durchsicht des Userflows |
 | Spec von / am | Designer-Sitzung, 2026-11-18 |
@@ -19,9 +19,9 @@ Leiste und sieht von oben nach unten:
 
 1. den Buchungssatz und wer ihn entschieden hat;
 2. was offen ist;
-3. das Ergebnis (Steuerbehandlung, Steuerschlüssel, Konto), je mit „aus: …“;
-4. die Fakten, die es bestimmt haben, nach Gruppen;
-5. eingeklappt alle übrigen Fakten.
+3. das Ergebnis (Konto, Steuerschlüssel, Buchungstext), je mit seiner
+   Herkunft;
+4. die Fakten, nach Gruppen, alle offen (Nachtrag 2026-12-15).
 
 Hält sie einen Fakt für falsch, korrigiert sie ihn an der Wurzel und sieht
 vorher, was sich am Satz ändert (Teil B). Heute liest sie dafür eine
@@ -152,8 +152,7 @@ kommt laut F668 nicht vor.
 | Was fehlt | Welche Prop es trägt | Woran man merkt, dass es Zeit ist |
 |---|---|---|
 | Teil B: ändern, Vorschau, speichern, offene Punkte beantworten oder weitergeben | Export `FactRecordEditor` mit `onChangeFact`, `onSave`, `onDiscard`, `onAnswer`, `onAskClient`, `preview` | Owner-Durchsicht des Ablaufs (Plan Punkte 12/13), Nachtrag zu F678 |
-| Die Klappzeile im Schritt „Buchungen“ zeigt unter „Begründung“ die Ergebniszeilen mit „aus:“ (F678 W) | `BookingReviewEntry.result` und das Ergebnis als eigener Export `FactResult` | App-Spec der Faktenansicht |
-| Zeilenmarke in der Abnahme-Liste: Herkunft und Zahl der Annahmen und offenen Punkte | eine Unterzeile in `JournalEntryReviewList`, keine neue Spalte | Owner-Durchsicht Schritt 1 des Ablaufs |
+| Zeilenmarke in der Abnahme-Liste: Herkunft und Zahl der offenen Punkte (Annahmen entfallen, Nachtrag 2026-12-15) | eine Unterzeile in `JournalEntryReviewList`, keine neue Spalte | Owner-Durchsicht Schritt 1 des Ablaufs |
 | Entitätsprofil Faktensatz | `docs/entitaeten/fact-record.md` | staging hat Faktensätze |
 | Wer einen Fakt gesetzt hat (`decidedByAgent`), für die Nachprüfung je Entscheidung | eine Marke an der `FactTable`-Zeile; das Wort kommt aus einer Achse der App | App-Spec der Nachprüfung je Entscheidung |
 
@@ -255,6 +254,41 @@ Gebaut auf dem DS-Branch `booking-v3` (Typ F678a nur dort gespiegelt,
     (Nachprüfung, Rest M1):** Sie zeichneten „Bisherige Buchungen“ mit dem
     Zeichen von `journal-entry`; jetzt mit `FactSourceKindMark` wie alle
     anderen.
+
+## Nachtrag 2026-12-15 — Ludwig bewertet nicht mehr selbst (F1188)
+
+Owner-Entscheid vom 14.12.2026, über ll-ceo: Die steuerliche Bewertung
+eines Sachverhalts zieht in den Booker, „Umbau schnell, ohne Übergang“.
+`FactView` verliert vier Felder, die die App seit F1188 nur noch fest
+befüllt. Damit entfällt in dieser Spec:
+
+1. **`entry.provisional` und `entry.assumedCount`:** Der Hinweis „Vorläufig
+   gebucht“ unter dem Satz fällt weg, die Story `Provisional` auch.
+2. **`result[].basedOn`:** Die Zeile „aus: …“ unter einem Ergebnis, das
+   Markieren der Fakten, der Fokus auf den ersten, die Live-Region und das
+   erste Esc entfallen. Die Story `BackReference` fällt weg. Ein Ergebnis
+   zeigt Wert und, wenn vorhanden, darunter `explanation` (0248).
+3. **`groups[].facts[].usedForResult` und die Schemaregel `basedOn` ⊆
+   `usedForResult`:** Die Trennung in Karten oben und „Weitere Angaben“
+   (zu) entfällt. Jede Gruppe mit Fakten steht als eine Karte, offen, in der
+   Reihenfolge der Achse `fact_group`. Was nicht trennt, darf nicht falten:
+   Ohne Grund, einen Fakt höher zu stellen, ist keiner verborgen.
+4. **Steuerzeilen:** `tax_treatment`, `input_tax_deduction` und
+   `supplier_region` liefert die App nicht mehr. Die Stories zeigen
+   „Steuerbehandlung“ nicht mehr. Die Zeilen des Satzes (Konto, Gegenkonto,
+   Steuerschlüssel, Belegfeld 1, Buchungstext) stehen weiter im Ergebnis,
+   sobald es einen Satz gibt.
+
+Die Reihenfolge ist jetzt: Satz · Offen · Ergebnis · Fakten je Gruppe. Die
+Kriterien zu „aus:“, `Provisional`, `BackReference` und „Weitere Angaben“
+gelten nicht mehr; alle anderen bleiben. `FactTable.marked` hatte nur diese
+Ansicht als Aufrufer und fällt mit (0246, Nachtrag 9). Schnittstelle,
+Verhalten, Stories und Einordnung oben beschreiben den Stand vor F1188; wo sie
+diesem Nachtrag widersprechen, gilt der Nachtrag. „Entschieden“ Punkt 3
+(Zahl der Annahmen an der Zeile) entfällt mit `assumedCount`. Ziel, Kopf
+(Klassen-Test, Ersetzt) und Ausbau sind nach der Nachprüfung (H22)
+nachgezogen; die Ausbau-Zeile `FactResult` mit „aus:“ entfällt ohne
+`basedOn`.
 
 ## Abnahme
 
@@ -423,3 +457,153 @@ auch `scripts/check-icons.mjs` und `patterns/Provenance.stories.tsx`.
 Abgenommen von / am: fremde Abnahme (Agent), 2026-11-18, Teil A —
 **abgenommen** nach Nacharbeit (Schlussprüfung) · Offene Punkte: keine
 Mängel; Hinweise H1, H2, H5–H8, H10, H12
+
+### Abnahme Nachtrag 2026-12-15 (fremd, Agent, F1188)
+
+Geprüft wurde gegen den Nachtrag 2026-12-15 dieser Spec, gegen Nachtrag 9 von
+0246 und gegen den Auftrag von ll-ceo (Owner-Entscheid 14.12.2026). Die
+Erklärung des Bauers war nicht die Grundlage. Stand: Hauptrepo `main` auf
+`b3e7c53` plus die uncommitteten Änderungen in `fact-view.ts`,
+`FactRecordView.tsx` + Stories, `FactTable.tsx` + Stories, `v3.css`,
+`dist/ludwig.css`, 0246 und 0247. Die ungetrackten Specs 0239, 0240, 0287 und
+0288 gehören nicht dazu. Gemessen mit Storybook-Dev auf Port 6199 und
+Playwright bei 1280 × 900. Die Story-IDs stehen ohne das Präfix
+`v3-entitäten-faktensatz-factrecordview--`, sofern nichts anderes dabeisteht.
+Screenshots liegen unter `.playwright-mcp/abn0247-f1188-*.png` und sind nicht
+eingecheckt. Die Nummern setzen die der Abnahme oben fort.
+
+| Kriterium | Nachweis | ✓/✗ |
+|---|---|---|
+| Keine Restverweise in `src/` auf `provisional`, `assumedCount`, `basedOn`, `usedForResult`, `marked`, `data-fact-key`, „aus:“, „Vorläufig gebucht“ | `grep` über `src/` findet nur Fremdes: `provisionallyBalanced` (`overview-vm.ts:337`, andere Entität), „marked“ in anderer Bedeutung (Klärung, Perioden). `FactRecordView.tsx:30` erwähnt „no fact is marked“ und beschreibt damit den neuen Stand. „aus:“ steht nur in anderen Bausteinen. Im Browser stehen in 8 FRV- und 7 FT-Stories weder „aus:“ noch „Vorläufig“ noch „Steuerbehandlung“ im `innerText`. Es gibt 0 `[data-fact-key]`, 0 `[aria-pressed]`, 0 `.is-active` und keine Live-Region in `.v3frv` | ✓ |
+| Kein „Weitere Angaben“ in `src/` | `FactTable.tsx:19–21` (Kopf-JSDoc: „folds „Weitere Angaben" in a `Disclosure`“) und `FactTable.stories.tsx:134–166` (`InUse`). Gemessen in `v3-patterns-prüfen-facttable--in-use`: `summary` „Weitere Angaben 4“, Köpfe Rechnungsposition · Geschäftspartner · (zugeklappt) Beleg. Screenshot `abn0247-f1188-facttable-in-use.png` → M4 | ✗ |
+| Kein toter Import, keine CSS-Regel ohne Klasse | `typecheck` mit `noUnusedLocals`/`noUnusedParameters` läuft ohne Fehler. `useRef`, `useState`, `KeyboardEvent` und `Disclosure` sind aus der Ansicht entfernt. In `v3.css` bleiben vom Block `v3frv` nur `.v3frv` und zwei Regeln `.v3frv__text`, beide benutzt (`FactRecordView.tsx` 4× bzw. 2×). `.v3frv__from` und `.v3frv__ref` haben 0 Treffer, auch in `dist/ludwig.css`. Für `[data-fact-key]` und `.v3fact__cell:focus` gibt es keine Regel. `check:classes` ist in Ordnung (vier Haken aus der festen Liste) | ✓ |
+| Kein Kommentar, der das Alte beschreibt (JSDoc, `@when`/`@instead`, `index.ts`) | Gelesen: `FactRecordView.tsx:23–36` (Kopf mit F1188), `:145–151` (`@when` ohne „aus:“), `FactTable.tsx` `@when` (der Halbsatz zu `marked` ist gestrichen), `index.ts:743` (neutral), Story-Kommentare `WithAssumptions` und `ByHand`. Der Kopf von `FactTable.tsx` beschreibt noch das Falten → M4 | ✓ (außer M4) |
+| Reihenfolge Satz · Offen · Ergebnis · je Gruppe eine Karte | Kinder von `.v3frv`, gemessen. In `with-assumptions`, `all-certain`, `by-hand` und `in-use`: h3 Buchungssatz · Ergebnis · Beleg · Rechnungsposition · Geschäftspartner · Mandant. In `open-point`: Buchungssatz · Offen · Ergebnis · dieselben vier. Ohne offenen Punkt steht auch kein Kopf „Offen“. In allen 8 Stories gibt es 0 `details` | ✓ |
+| Gruppen in der Reihenfolge der Achse `fact_group` | Die Daten kommen in der Folge counterparty, line, document, client und werden gezeigt als Beleg · Rechnungsposition · Geschäftspartner · Mandant. Die Sortierung nach `FACT_GROUPS` (`fact-record.ts:51`: document, line, counterparty, client, payment, series) hat dieselbe Folge wie die Registry-Achse `FACT_GROUP` (`status-registry.ts:1355–1362`). Die Wörter kommen aus `resolveStatus("fact_group", …)` | ✓ |
+| Leere Gruppen ohne Kopf | Im Code geprüft: `FactRecordView.tsx:212–214` filtert `g.facts.length > 0` vor dem Sortieren, `FactTable` liefert bei leerer Liste `null`. Keine Story enthält eine leere Gruppe → H16 | ✓ (Code) |
+| Ergebnis = Wert + `explanation` darunter | `FactRecordView.tsx:264–273`. In `with-assumptions` tragen alle fünf Zeilen (Konto, Gegenkonto, Steuerschlüssel, Belegfeld 1, Buchungstext) darunter `v2sub v3frv__text`. `by-hand` zeigt nur die Werte. Screenshots `abn0247-f1188-with-assumptions.png`, `-by-hand.png` | ✓ |
+| Alle Gruppen offen statt gefaltet, gegen die vier Linsen | **Sprache:** Das unbestimmte „Weitere Angaben“ entfällt, jede Karte trägt ein Wort der Achse. **Bedienung:** Jeder Fakt ist ohne Klick erreichbar, es gibt ein Ziel weniger, der Tab-Lauf ist linear. Der Preis ist die Länge: 1.921 px Inhalt auf 823 px Sichtfläche (H15). **Logik:** Ohne `usedForResult` gibt es kein Kriterium, das trennt. Jede Falte wäre willkürlich und verbärge still einen Teil der Antwort auf die Seitenfrage „worauf beruht der Satz“. **Darstellung:** Gleichförmige Karten in fester Achsenfolge, wie die Faktentabelle der Klärung, Ruhe durch Gleichförmigkeit. **Vier-Wochen-Test:** Der Hauptweg (Satz lesen, Fakt finden, Quelle öffnen) braucht weder Taste noch Farbe noch Falte. Die Entscheidung ist vertretbar | ✓ |
+| Stories realistisch, ohne Steuerbehandlung und `basedOn`; `Provisional`, `BackReference`, `Marked` entfallen | Der Index hat 8 FRV-Stories (`with-assumptions`, `all-certain`, `open-point`, `by-hand`, `no-fact-record`, `loading`, `load-error`, `in-use`) und 7 FT-Stories ohne `--marked`. Die Fixtures haben keines der vier Felder. Die Ergebnisschlüssel sind `account`, `counter_account`, `tax_key`, `document_number` und `posting_text`, kein `treatment`. Die Daten sind fiktiv nach F678 (Ltd. aus Irland, 1.188,00 €, BU 506) | ✓ |
+| Zustände vollständig | Gefüllt: `with-assumptions`, `all-certain`, `open-point`, `by-hand`, `in-use`. Leer: `no-fact-record` (Satz, Hinweis, `legacy`, 364 px; nach Spec kommt ein Faktensatz ohne Fakt nicht vor). Leer nach Filter: nicht anwendbar, in der Spec begründet. Lädt: `loading` (zwei `v2skelgroup`, Breite 600 wie geladen). Fehler: `load-error` (`v2note--danger`, „Erneut laden“ 114 × 34,8 px). Was fehlt: H16 | ✓ |
+| Nachtrag 2026-12-15 stimmt mit dem Code | Punkt 1: kein Callout unter dem Satz (`Entry`, `FactRecordView.tsx:126–143`), keine Story `Provisional`. Punkt 2: kein „aus:“, kein Markieren, kein Fokussprung, keine Live-Region, kein `onKeyDown`. In `in-use` erreicht schon das erste Esc `window` (1 Ereignis). Keine Story `BackReference`, und das Ergebnis besteht aus Wert und `explanation`. Punkt 3: eine Karte je Gruppe mit Fakten, offen, in Achsenfolge, `superRefine` weg (`fact-view.ts:106–114`). Punkt 4: Die Stories haben keine Steuerbehandlung, und die fünf Zeilen des Satzes stehen im Ergebnis. Schlusssatz: Die Reihenfolge ist gemessen wie oben, und `FactTable.marked` hatte nur diese Ansicht als Aufrufer | ✓ |
+| 0246 Nachtrag 9 stimmt mit dem Code | `git grep "marked=" HEAD -- src` findet nur `FactRecordView.tsx:368` und `FactTable.stories.tsx:217` (Story `Marked`), `ClarificationCard` setzt es nie. Prop, Story, `data-fact-key`, `tabIndex={-1}` und `Row active` sind entfernt, ebenso die Ausbau-Zeile in 0246 | ✓ |
+| Nachträge vor „## Abnahme“, Protokolle unverändert | `git diff -U0 docs/`: In 0247 gibt es nur Zeile `@@ -258,0 +259,29`, also reine Zugabe vor „## Abnahme“ (jetzt Z. 288). In 0246 gibt es `@@ -167` (Ausbau, gestrichene Zeile) und `@@ -261,0 +261,7` (Nachtrag 9), beide vor „## Abnahme“ (Z. 269). Die Protokolle darunter sind in beiden Specs ohne Änderung | ✓ |
+| Spiegel: Änderung an `src/ludwig/` benannt | `fact-view.ts` ist im eingefrorenen Spiegel von Hand geändert. `src/ludwig/GESPIEGELT_AUS.json` sagt: „nie hier bearbeiten … steht in docs/spiegel-vormerkungen.md“. Dort steht kein Eintrag zu F1188. Die App hat die Felder noch: `staging` `6f824450e` und der F1188-Commit `b51827215` (Zweig `ll-vat-to-booker-1214`) haben `fact-view.ts` Z. 66, 67, 78, 104 und die Schemaregel Z. 123–130 → M5 | ✗ |
+| Läufe | `typecheck`, `check:type`, `check:classes`, `check:when`, `check:language`, `check:css` („dist/ludwig.css matches src/styles“) und `check:mirror` laufen ohne Fehler. Statt `pnpm build` lief `pnpm exec storybook build -o <scratchpad>/sb-abn0247-f1188 --quiet` mit „Storybook build completed successfully“ durch, der Ordner ist danach gelöscht | ✓ |
+| `in-use` bei 1280 × 900: kein Querscroll | Drawer bei x 640, 640 px breit. Bei `.v2drawer__b` ist `scrollWidth` 640 = `clientWidth` 640, kein Element ragt über den Körper hinaus, und es gibt kein `position: sticky` im Drawer. Der Kopf `.v2drawer__h` (77 px) steht außerhalb des Scrollbereichs. Screenshot `abn0247-f1188-in-use.png` | ✓ |
+| Trefferflächen ≥ 24 px | 12 Ziele im Drawer. Das kleinste ist das (i) mit 24 × 24, „Schließen“ misst 28 × 28, die Quellen 154,2 × 24, die Links „Nordlicht Software Ltd.“ und „Musterfirma GmbH“ je × 24 | ✓ |
+| Fokusring sichtbar, nicht verdeckt | Der Tab-Lauf über alle 12 Ziele (dann wieder „Schließen“, Fokus bleibt im Dialog) zeigt an jedem Ziel `:focus-visible` mit `outline` 2px solid rgb(59,143,196). Gegen Weiß gerechnet ergibt das 3,55:1. Bei jedem Ziel ist `elementFromPoint` das Ziel selbst, und die Oberkante liegt nie über der Oberkante des Körpers (77) | ✓ |
+| Keine Fehleranzeige | 19 Stories laufen mit `sb-show-main`: 8 FRV, 7 FT und 4 Regressionen `clarificationcard--facts-*` (der andere Aufrufer von `FactTable`). In der Konsole steht nur der 404 auf `favicon.ico`. Die Quelle „Rechnung INV-2026-0412“ öffnet daneben („Geöffnet: Rechnung INV-2026-0412, S. 1“), die Faktenzeile hat keinen Hover (Hintergrund bleibt transparent) | ✓ |
+
+**Mängel**
+
+- **M4** In `src/` steht noch „Weitere Angaben“ als Vorbild für die Leiste
+  der Abnahme. Der Kopf-JSDoc in `src/ui/v3/patterns/FactTable.tsx:19–21`
+  sagt, der Aufrufer „folds „Weitere Angaben" in a `Disclosure`“. Die Story
+  `InUse` in `src/ui/v3/patterns/FactTable.stories.tsx:134–166` zeigt „the
+  facts of one entry in the side panel of the review … the rest folded“, mit
+  `Disclosure` „Weitere Angaben 4“ und Gruppen außerhalb der Achsenfolge.
+  Damit führt das Pattern genau die Falte vor, die der Nachtrag abschafft
+  („Was nicht trennt, darf nicht falten“). Zu ändern: `InUse` ohne Falte, die
+  Gruppen in Achsenfolge (Beleg · Rechnungsposition · Geschäftspartner), der
+  JSDoc ohne „Weitere Angaben“. Der `Disclosure`-Import fällt dann mit. Die
+  Story-Zeile `InUse` in 0246 (Z. 151) und „Keine Gruppe und kein
+  Einklappen … wie heute“ (Z. 103–104) per Nachtrag nachziehen.
+- **M5** Der Spiegel ist ohne Vormerkung geändert:
+  `src/ludwig/modules/fact-records/domain/fact-view.ts` hat im eingefrorenen
+  Spiegel vier Felder und die Schemaregel verloren. Die App trägt sie noch,
+  auch im F1188-Commit `b51827215`. Damit weicht der Spiegel vom App-Stand
+  ab, ohne dass `docs/spiegel-vormerkungen.md` es nennt (Vorbilder dort: die
+  Abschnitte vom 2026-12-06 und 2026-12-09). Ein voller Lauf davor dreht den
+  Patch zurück, und `typecheck` scheitert dann an den Stories. Nötig ist ein
+  Abschnitt „Vorgezogen ohne Lauf, 2026-12-15 (F1188)“ mit einem Punkt unter
+  „Offen“. Dazu kommt ein Befund an die App, die vier Felder und die Regel
+  aus `fact-view.ts` zu streichen, sofern F1188 das nicht schon vorsieht.
+
+**Hinweise** (kein Mangel)
+
+- **H14** „Ergebnis“ wiederholt den Satz. Ohne Steuerbehandlung trägt die
+  Karte nur noch die Werte, die schon im Buchungssatz darüber stehen. In
+  `by-hand` fehlen die Erklärsätze, dort ist sie eine reine Wiederholung
+  (Screenshot `abn0247-f1188-by-hand.png`). Der Auftrag will die Zeilen so
+  („die Zeilen des Buchungssatzes im Ergebnis bleiben“). Ob Zeilen ohne
+  `explanation` entfallen oder die Karte „Herkunft“ heißt, ist eine Frage an
+  den Owner (neues Wort).
+- **H15** Zur Länge: `in-use` hat mit 9 Fakten 1.921 px Inhalt bei 823 px
+  Sichtfläche, also 2,3 Höhen. Der Katalog hat 27 Schlüssel, davon 17 in
+  „Beleg“, und „Beleg“ steht als erste Gruppe. Mit echten Faktensätzen auf
+  staging nachmessen (Ausbau „Entitätsprofil“). Wenn „Beleg“ die Leiste
+  füllt, ist eine Sprungleiste der Gruppen oder eine Falte nach festem
+  Kriterium eine Owner-Frage. Mit jeder offenen Karte kommt auch ein weiteres
+  (i) „Sicherheit des Fakts“ in die Tab-Folge: 4 von 11 Halten in der
+  Ansicht.
+- **H16** Zwei Fälle zeigt keine Story: eine leere Gruppe, und ein Faktensatz
+  ohne Satz (`entry: null`, Ergebnis leer), obwohl Nachtrag Punkt 4 diesen
+  Fall nennt („sobald es einen Satz gibt“). Beide sind im Code richtig gelöst.
+- **H17** Die Spec oberhalb der Nachträge beschreibt noch den alten Stand:
+  Ziel 3–5, Einordnung (`Disclosure`, Callout „Vorläufig gebucht“,
+  Erweiterung `marked`), Schnittstelle (`view.entry.provisional`,
+  `view.result` mit „aus:“, `view.groups` mit `usedForResult`), Verhalten
+  (Rückverweis, Client-Component), Stories-Tabelle (`Provisional`,
+  `BackReference`, „hier 10“), Klassen-Test („Steuerbehandlung“), Kopfzeile
+  „Ersetzt“ und Ausbau-Zeile `FactResult` mit „aus:“. Aufgehoben wird das nur
+  durch den Nachtrag, deshalb stimmt die Prop-Tabelle nicht mehr Zeichen für
+  Zeichen mit dem Code. Vorschlag: je Zeile „entfällt, Nachtrag 2026-12-15“
+  eintragen. „Entschieden 3“ und die Ausbau-Zeile „Zeilenmarke … Zahl der
+  Annahmen“ hängen an `assumedCount`, das nicht mehr kommt. Die Zeile braucht
+  eine neue Quelle oder fällt.
+- **H18** 0246 „Kann bewusst nicht“ (Z. 101–102): „Nicht hervorheben … baut
+  die Faktenansicht, siehe Ausbau“. Der Satz verweist auf die gestrichene
+  Ausbau-Zeile und auf eine Ansicht, die nicht mehr hervorhebt.
+- **H19** `FactRecordView.stories.tsx:96–99`: „Three open points on top“. Die
+  offenen Punkte stehen aber nach dem Satz. Das stammt nicht aus F1188,
+  sondern aus der Zeit vor Nachtrag 12.
+- Aus der Teil-A-Abnahme entfallen H2 und H7 mit dem Rückverweis. H10 ist
+  erledigt, es gibt kein `tabindex=-1` mehr. H8 („Beruht auf“ ohne Kopf)
+  bleibt und wiegt etwas mehr: Auf „Ergebnis“ folgen jetzt vier
+  Gruppenkarten ohne gemeinsamen Kopf. H1, H5, H6 und H12 bleiben unverändert.
+
+Abgenommen von / am: fremde Abnahme (Agent), 2026-12-15, Nachtrag F1188 —
+**nicht abgenommen** · Offene Punkte: M4 („Weitere Angaben“ in
+`FactTable`-JSDoc und Story `InUse`), M5 (Spiegel-Vormerkung fehlt). Die
+Ansicht selbst erfüllt den Nachtrag. Hinweise H14–H19
+
+### Nachprüfung 2026-12-15 (fremd, Agent, F1188)
+
+Geprüft wurde gegen M4, M5, H17, H18 und H19 der Abnahme oben. Die Meldung
+des Bauers war nicht die Grundlage. Stand: derselbe Arbeitsbaum, jetzt auch
+mit `docs/spiegel-vormerkungen.md`. Gemessen mit Storybook-Dev 6199 und
+Playwright bei 1280 × 900. Die Abnahme oben ist unverändert (110 Zeilen,
+Kopf und Schlusszeile geprüft). H14, H15 und H16 gehen laut Bauer als
+Owner-Fragen an ll-ceo und sind hier nicht geprüft.
+
+| Punkt | Nachweis | ✓/✗ |
+|---|---|---|
+| M4 · „Weitere Angaben“ in `src/` | `grep` findet in `src/` weder „Weitere Angaben“ noch „weitere Angaben“. Der Kopf-JSDoc von `FactTable.tsx:19–21` nennt nur noch den Kopf je Gruppe, ohne Falte und ohne `Disclosure`. `FactTable.stories.tsx`: Der `Disclosure`-Import ist weg, der Kommentar von `InUse` sagt „in the order of the axis `fact_group`, all open“. Gemessen in `v3-patterns-prüfen-facttable--in-use`: h3 Beleg · Rechnungsposition · Geschäftspartner, 0 `details`, Drawer 640 px, `scrollWidth` = `clientWidth` = 640, 13 Ziele, das kleinste 24 px. Der Tab-Lauf über alle Ziele zeigt an jedem `:focus-visible` 2 px, das Ziel ist selbst sichtbar und nicht über der Oberkante des Körpers. Screenshot `abn0247-f1188-np-facttable-in-use.png` | ✓ |
+| M4 · Spec 0246 | „Kann bewusst nicht“ (Z. 101–103) und die Story-Zeile `InUse` (Z. 150, Achsenfolge, alle offen) sind nachgezogen, Nachtrag 9 nennt die Falte. Alle Hunks von `git diff -U0` liegen vor „## Abnahme“ (Z. 270), das Protokoll darunter ist unverändert | ✓ |
+| M5 · Spiegel-Vormerkung | In `docs/spiegel-vormerkungen.md` steht unter „Offen“ der Punkt „`FactView` ohne die vier Felder in der App (F1188, Zeigerhub-Commit von ll-ceo)“, dazu der Abschnitt „Vorgezogen ohne Lauf, 2026-12-15“ mit Datei, Feldern, Schemaregel, dem App-Stand `b51827215` und der Warnung vor einem vollen Lauf. Gegengelesen in der App bei `b51827215`: `build-fact-view.ts` setzt `provisional: false`, `assumedCount: 0`, `usedForResult: false` fest, und `basedOn` läuft über `resultRow`. `FACT_KEYS` braucht `openPoints[].factKey` (`fact-view.ts:81`). Den Befund an die App trägt ll-ceo im Zeigerhub-Commit, so steht es in der Vormerkung | ✓ |
+| H17 · Spec 0247 oberhalb der Nachträge | Der Nachtrag sagt jetzt, dass Schnittstelle, Verhalten, Stories und Einordnung den Stand vor F1188 beschreiben und dass der Nachtrag gilt. „Entschieden“ 3 entfällt, die Ausbau-Zeile „Zeilenmarke“ hat keine Annahmen mehr (Z. 156). Nicht erfasst von diesem Satz sind Ziel 3–5 (Z. 22–24: „Steuerbehandlung“, „aus: …“, „eingeklappt“), die Kopfzeilen „Klassen-Test“ („Steuerbehandlung“) und „Ersetzt“ („aus: …“) sowie die Ausbau-Zeile Z. 155 (Ergebniszeilen mit „aus:“, Export `FactResult`) → H22 | ✓ (teilweise) |
+| H18 · 0246 „siehe Ausbau“ | Z. 101 lautet „Eine Zeile trägt keine Markierung (Nachtrag 9).“, der Verweis auf die gestrichene Ausbau-Zeile ist weg | ✓ |
+| H19 · Kommentar `OpenPoint` | `FactRecordView.stories.tsx:97` sagt „Three open points under the entry“ | ✓ |
+| Läufe | `typecheck`, `check:type`, `check:classes`, `check:when`, `check:language`, `check:css`, `check:mirror` und `check:format` liefen ohne Fehler | ✓ |
+| Regression | 19 Stories (8 FRV, 7 FT, 4 `clarificationcard--facts-*`) laufen mit `sb-show-main`, ohne Fehleranzeige. In keiner steht „Weitere Angaben“, „aus:“, „Vorläufig“ oder „Steuerbehandlung“. Die Konsole hat 0 Fehler und 0 Warnungen | ✓ |
+
+**Hinweise** (kein Mangel)
+
+- **H20** `src/ui/v3/patterns/FactTable.tsx:20` ist nach dem Kürzen nicht
+  neu umbrochen und hat jetzt 115 Zeichen. Der übrige Kopfkommentar bricht
+  bei 80 um.
+- **H21** In `FactTable.stories.tsx:56` heißt die Konstante noch
+  `MORE_FACTS`, nach der weggefallenen Falte. Sie trägt jetzt die Gruppe
+  „Beleg“, `DOCUMENT_FACTS` wäre klarer.
+- **H22** Rest aus H17: Ziel 3–5, die Kopfzeilen „Klassen-Test“ und
+  „Ersetzt“ sowie die Ausbau-Zeile `FactResult` mit „aus:“ (Z. 155)
+  beschreiben noch den Stand vor F1188. Der Geltungssatz im Nachtrag nennt
+  diese Teile nicht. Die Ausbau-Zeile hat ohne `basedOn` keinen Inhalt mehr
+  und fällt wohl ganz weg.
+- Offen bleiben die Owner-Fragen H14–H16 (laut Bauer an ll-ceo) und aus
+  Teil A H1, H5, H6, H8 und H12.
+
+Nachgeprüft von / am: fremde Abnahme (Agent), 2026-12-15, Nachtrag F1188 —
+**abgenommen** nach Nacharbeit · Offene Punkte: keine Mängel; Hinweise
+H14–H16 (Owner-Fragen), H20–H22

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { FACT_GROUPS } from "@/ludwig/modules/fact-records/domain/fact-record";
 import type {
@@ -16,7 +16,6 @@ import { FactSourceKindMark, type ProvenanceSource } from "../../patterns/Proven
 import { StatusBadge } from "../../patterns/StatusBadge";
 import { Button } from "../../primitives/Button";
 import { Callout } from "../../primitives/Callout";
-import { Disclosure } from "../../primitives/Disclosure";
 import { FieldList } from "../../primitives/FieldList";
 import { Skeleton } from "../../primitives/Skeleton";
 import { Card, CardHead, HeadRow, Row, Table } from "../../primitives/Table";
@@ -25,9 +24,10 @@ import { Card, CardHead, HeadRow, Row, Table } from "../../primitives/Table";
  * What an entry rests on, in the side panel of the review (0247, app F678).
  *
  * From top to bottom, always in this order: the entry and how it was decided ·
- * what is open · the result, each line with „aus: …" · the facts that decided
- * it, one card per group · all other facts, folded. What is empty does not
- * stand there, not even its head.
+ * what is open · the result, each line with how its value came about · the
+ * facts, one card per group. What is empty does not stand there, not even its
+ * head. Ludwig no longer judges the tax treatment itself (app F1188, owner
+ * 2026-12-14): no fact is marked as deciding the result, so none is folded.
  *
  * Everything arrives formatted from the app (`FactView`, F678a): values,
  * amounts, dates and places are German strings, the words of certainty,
@@ -138,21 +138,13 @@ function Entry({ entry }: { entry: NonNullable<FactView["entry"]> }) {
         }
       />
       <EntryLines lines={entry.lines} />
-      {entry.provisional ? (
-        <div className="v3boxbody">
-          <Callout>
-            <strong>Vorläufig gebucht.</strong> Der Satz ruht auf einem offenen
-            Punkt oder auf einer Annahme.
-          </Callout>
-        </div>
-      ) : null}
     </Card>
   );
 }
 
 /**
- * @when    Showing what one entry rests on — entry, open points, result with
- *          „aus: …", the facts by group — in the side panel of the review.
+ * @when    Showing what one entry rests on — entry, open points, result, the
+ *          facts by group — in the side panel of the review.
  * @instead The facts alone, without entry and result → FactTable. The reasons
  *          of an entry booked without facts → BookingReview („Begründung").
  *          Changing a fact → FactRecordEditor (0247 part B, not built yet).
@@ -174,10 +166,6 @@ export function FactRecordView({
   /** Opens a source beside the work (document, bank drawer); without it `href` links. */
   openSource?: (source: FactViewSource) => (() => void) | undefined;
 }) {
-  const [marked, setMarked] = useState<readonly string[]>([]);
-  const [said, setSaid] = useState("");
-  const root = useRef<HTMLDivElement>(null);
-
   if (load === "loading") {
     return (
       <div className="v3frv">
@@ -220,55 +208,10 @@ export function FactRecordView({
     );
   }
 
-  const labelOf = new Map(
-    view.groups.flatMap((g) => g.facts.map((f) => [f.key, f.label] as const)),
-  );
   const order = (g: FactView["groups"][number]) => FACT_GROUPS.indexOf(g.group);
-  const groups = [...view.groups].sort((a, b) => order(a) - order(b));
-  const used = groups
-    .map((g) => ({
-      group: g.group,
-      facts: g.facts.filter((f) => f.usedForResult),
-    }))
-    .filter((g) => g.facts.length > 0);
-  const rest = groups
-    .map((g) => ({
-      group: g.group,
-      facts: g.facts.filter((f) => !f.usedForResult),
-    }))
-    .filter((g) => g.facts.length > 0);
-  const restCount = rest.reduce((n, g) => n + g.facts.length, 0);
-
-  const mark = (keys: readonly string[]) => {
-    const same =
-      keys.length === marked.length && keys.every((k) => marked.includes(k));
-    if (same || keys.length === 0) {
-      setMarked([]);
-      setSaid("Markierung aufgehoben");
-      return;
-    }
-    setMarked(keys);
-    setSaid(
-      keys.length === 1 ? "1 Fakt markiert" : `${keys.length} Fakten markiert`,
-    );
-    // `basedOn` names only facts used for the result (F678a, schema rule), so
-    // the first one stands in a card above and never under the fold.
-    requestAnimationFrame(() => {
-      root.current
-        ?.querySelector<HTMLElement>(
-          `[data-fact-key="${CSS.escape(keys[0] ?? "")}"]`,
-        )
-        ?.focus();
-    });
-  };
-
-  // Esc first lifts the marking; only a second Esc reaches the drawer and closes it.
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "Escape" && marked.length > 0) {
-      e.stopPropagation();
-      mark([]);
-    }
-  };
+  const groups = view.groups
+    .filter((g) => g.facts.length > 0)
+    .sort((a, b) => order(a) - order(b));
 
   // Most critical first (A7): what blocks the hand-over stands on top.
   const openPoints = [...view.openPoints].sort(
@@ -304,7 +247,7 @@ export function FactRecordView({
   }));
 
   return (
-    <div className="v3frv" ref={root} onKeyDown={onKeyDown}>
+    <div className="v3frv">
       {view.entry ? <Entry entry={view.entry} /> : null}
 
       {points.length > 0 ? (
@@ -318,77 +261,30 @@ export function FactRecordView({
             <FieldList
               tone="bare"
               values="prose"
-              rows={view.result.map((r) => {
-                const on =
-                  r.basedOn.length > 0 &&
-                  r.basedOn.every((k) => marked.includes(k)) &&
-                  marked.length === r.basedOn.length;
-                return [
-                  r.label,
-                  <span key={r.key}>
-                    {r.value}
-                    {/* How the value came about, between the value and the facts it rests on (0248). */}
-                    {r.explanation ? (
-                      <span className="v2sub v3frv__text">{r.explanation}</span>
-                    ) : null}
-                    {r.basedOn.length > 0 ? (
-                      <span className="v2sub v3frv__from">
-                        aus:{" "}
-                        {r.basedOn.map((k, i) => (
-                          <span key={k}>
-                            <button
-                              type="button"
-                              className="v2link v3frv__ref"
-                              aria-pressed={on}
-                              onClick={() => mark(r.basedOn)}
-                            >
-                              {labelOf.get(k) ?? k}
-                            </button>
-                            {i < r.basedOn.length - 1 ? ", " : null}
-                          </span>
-                        ))}
-                      </span>
-                    ) : null}
-                  </span>,
-                ];
-              })}
+              rows={view.result.map((r) => [
+                r.label,
+                <span key={r.key}>
+                  {r.value}
+                  {/* How the value came about, under the value (0248). */}
+                  {r.explanation ? (
+                    <span className="v2sub v3frv__text">{r.explanation}</span>
+                  ) : null}
+                </span>,
+              ])}
             />
           </div>
         </Card>
       ) : null}
 
-      {used.map((g) => (
+      {groups.map((g) => (
         <Card key={g.group}>
           <CardHead
             title={resolveStatus("fact_group", g.group).label}
             headingLevel={3}
           />
-          <FactTable
-            facts={g.facts.map((f) => rowOf(f, openSource))}
-            marked={marked}
-          />
+          <FactTable facts={g.facts.map((f) => rowOf(f, openSource))} />
         </Card>
       ))}
-
-      {restCount > 0 ? (
-        <Disclosure summary="Weitere Angaben" count={restCount}>
-          <div className="v3frv">
-            {rest.map((g) => (
-              <Card key={g.group}>
-                <CardHead
-                  title={resolveStatus("fact_group", g.group).label}
-                  headingLevel={3}
-                />
-                <FactTable facts={g.facts.map((f) => rowOf(f, openSource))} />
-              </Card>
-            ))}
-          </div>
-        </Disclosure>
-      ) : null}
-
-      <p className="v2vh" role="status" aria-live="polite">
-        {said}
-      </p>
     </div>
   );
 }

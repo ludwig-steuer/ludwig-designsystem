@@ -3,7 +3,6 @@ import { useState, type ReactNode } from "react";
 
 import type { FactSourceKind } from "@/ludwig/modules/fact-records/domain/fact-source";
 
-import { Disclosure } from "../primitives/Disclosure";
 import { Drawer } from "../primitives/Drawer";
 import { Card, CardHead } from "../primitives/Table";
 import { FactTable, type FactTableRow } from "./FactTable";
@@ -54,7 +53,7 @@ const PARTNER_FACTS: FactTableRow[] = [
   { key: "is_business", label: "Unternehmer", value: "ja", sources: [PARTNER] },
 ];
 
-const MORE_FACTS: FactTableRow[] = [
+const DOCUMENT_FACTS: FactTableRow[] = [
   { key: "document_date", label: "Belegdatum", value: "03.11.2026", sources: [INVOICE] },
   { key: "service_period", label: "Leistungszeitraum", value: "01.11.2026–31.10.2027", sources: [INVOICE] },
   { key: "currency", label: "Währung", value: "EUR", sources: [INVOICE] },
@@ -133,13 +132,17 @@ export const Edge: Story = {
 
 /**
  * In use: the facts of one entry in the side panel of the review, one card
- * with a head per group (D14), the rest folded under „Weitere Angaben" — at
- * the drawer's width `md`. Cards, heads and the fold belong to the caller.
+ * with a head per group (D14) in the order of the axis `fact_group`, all open
+ * — at the drawer's width `md`. Cards and heads belong to the caller.
  */
 export const InUse: Story = {
   render: () => (
     <Drawer open onClose={() => {}} size="md" title="Beruht auf">
       <div style={{ display: "grid", gap: "var(--space-4)" }}>
+        <Card>
+          <CardHead title="Beleg" headingLevel={3} />
+          <FactTable facts={DOCUMENT_FACTS} />
+        </Card>
         <Card>
           <CardHead title="Rechnungsposition" headingLevel={3} />
           <FactTable facts={LINE_FACTS.map((f) => ({ ...f, certainty: f.key === "use" ? "inferred" : "explicit" }))} />
@@ -154,12 +157,6 @@ export const InUse: Story = {
             }))}
           />
         </Card>
-        <Disclosure summary="Weitere Angaben" count={MORE_FACTS.length}>
-          <Card>
-            <CardHead title="Beleg" headingLevel={3} />
-            <FactTable facts={MORE_FACTS} />
-          </Card>
-        </Disclosure>
       </div>
     </Drawer>
   ),
@@ -203,18 +200,6 @@ export const Validity: Story = {
           { key: "small_business", label: "Kleinunternehmer", value: "nein", certainty: "confirmed", validTo: "2025-12-31" },
         ]}
       />
-    </div>
-  ),
-};
-
-/**
- * `marked` (0247): the facts a result rests on, picked by the reader — their
- * rows take the „selected" background, and each label is a focus target.
- */
-export const Marked: Story = {
-  render: () => (
-    <div style={{ maxWidth: 760 }}>
-      <FactTable facts={LINE_FACTS} marked={["supply_type", "use"]} />
     </div>
   ),
 };

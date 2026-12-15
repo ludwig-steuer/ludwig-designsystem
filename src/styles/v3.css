@@ -5133,17 +5133,6 @@ a.v3prov:focus-visible { text-decoration: underline; }
 .v3frv__text { display: block; }
 /* A number in a second line keeps the line's size and colour; only the face changes (0248). */
 .v3frv__text .v2mono { font-size: inherit; color: inherit; }
-/* „aus: Land des Lieferanten, Verwendung" — a line of its own under the result. */
-.v3frv__from { display: block; }
-/* Each fact named is a button of 24 px (§9, WCAG 2.5.8) inside running text: the padding
-   makes the height, the same negative margin gives it back to the line. */
-.v3frv__ref {
-  display: inline-block;
-  padding-block: calc((24px - 1lh) / 2);
-  margin-block: calc((1lh - 24px) / 2);
-  font-weight: 400;
-}
-.v3frv__ref[aria-pressed="true"] { text-decoration: underline; }
 /* The source as a target of 24 px (§9, WCAG 2.5.8), link or button alike: the padding
    makes the height, the same negative margin gives it back, so the text stays
    on the line of label and value — on one line and on three (measured, 0238). */

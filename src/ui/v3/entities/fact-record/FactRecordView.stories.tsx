@@ -24,8 +24,6 @@ const BASE: FactView = {
   state: "ok",
   entry: {
     originMethod: "derivation",
-    provisional: false,
-    assumedCount: 1,
     lines: [
       { side: "debit", account: "4964 Aufwendungen für Lizenzen, Konzessionen", amount: "1.188,00 €", taxKey: "506", text: "Cloud Workspace 11/2026–10/2027", documentNumber: "INV-2026-0412" },
       { side: "credit", account: "70418 Nordlicht Software Ltd.", amount: "1.188,00 €", taxKey: null, text: null, documentNumber: "INV-2026-0412" },
@@ -33,42 +31,40 @@ const BASE: FactView = {
   },
   openPoints: [],
   result: [
-    { key: "treatment", label: "Steuerbehandlung", value: "Leistungsempfänger schuldet die Steuer (§ 13b UStG)", basedOn: ["supplier_country", "supply_kind", "counterparty_is_business"] },
-    // The account rests on no fact since F721: where it comes from, the explanation says.
-    { key: "account", label: "Konto", value: "4964 Aufwendungen für Lizenzen, Konzessionen", explanation: "Einziges Konto in den früheren Buchungen dieses Lieferanten", basedOn: [] },
-    { key: "counter_account", label: "Gegenkonto", value: "70418 Nordlicht Software Ltd.", explanation: "Personenkonto des Sachverhalts", basedOn: [] },
-    { key: "tax_key", label: "Steuerschlüssel", value: "506", explanation: "Sonstige Leistung eines Unternehmers aus dem übrigen Gemeinschaftsgebiet; die Steuer schuldet der Empfänger.", basedOn: ["supplier_country", "supply_kind", "counterparty_is_business"] },
-    { key: "document_number", label: "Belegfeld 1", value: "INV-2026-0412", explanation: "Rechnungsnummer des Belegs", basedOn: [] },
-    { key: "posting_text", label: "Buchungstext", value: "Cloud Workspace 11/2026–10/2027", explanation: "Wie in den früheren Buchungen der Kanzlei zu diesem Konto (Vergleich: „Nordlicht Cloud Workspace 11/2025–10/2026“)", basedOn: [] },
+    { key: "account", label: "Konto", value: "4964 Aufwendungen für Lizenzen, Konzessionen", explanation: "Einziges Konto in den früheren Buchungen dieses Lieferanten" },
+    { key: "counter_account", label: "Gegenkonto", value: "70418 Nordlicht Software Ltd.", explanation: "Personenkonto des Sachverhalts" },
+    { key: "tax_key", label: "Steuerschlüssel", value: "506", explanation: "Sonstige Leistung eines Unternehmers aus dem übrigen Gemeinschaftsgebiet; die Steuer schuldet der Empfänger." },
+    { key: "document_number", label: "Belegfeld 1", value: "INV-2026-0412", explanation: "Rechnungsnummer des Belegs" },
+    { key: "posting_text", label: "Buchungstext", value: "Cloud Workspace 11/2026–10/2027", explanation: "Wie in den früheren Buchungen der Kanzlei zu diesem Konto (Vergleich: „Nordlicht Cloud Workspace 11/2025–10/2026“)" },
   ],
   groups: [
     {
       group: "counterparty",
       facts: [
-        { key: "supplier_country", label: "Land des Lieferanten", value: "Irland (EU-Ausland)", certainty: "explicit", sources: [PARTNER, { ...INVOICE, locator: "S. 1, Absender", quote: "Nordlicht Software Ltd., Dublin 2, Ireland" }], validFrom: "2026-01-01", usedForResult: true, decidedByAgent: false },
-        { key: "counterparty_is_business", label: "Unternehmer", value: "ja", certainty: "assumed", sources: [{ kind: "default", label: "Ltd. ohne Gegenangabe" }], usedForResult: true, decidedByAgent: false },
-        { key: "counterparty_vat_id", label: "USt-IdNr.", value: "IE3456789OH", certainty: "confirmed", sources: [{ kind: "external_service", label: "Bestätigungsabfrage beim BZSt", locator: "03.11.2026, 10:14 Uhr" }], usedForResult: false, decidedByAgent: false },
+        { key: "supplier_country", label: "Land des Lieferanten", value: "Irland (EU-Ausland)", certainty: "explicit", sources: [PARTNER, { ...INVOICE, locator: "S. 1, Absender", quote: "Nordlicht Software Ltd., Dublin 2, Ireland" }], validFrom: "2026-01-01", decidedByAgent: false },
+        { key: "counterparty_is_business", label: "Unternehmer", value: "ja", certainty: "assumed", sources: [{ kind: "default", label: "Ltd. ohne Gegenangabe" }], decidedByAgent: false },
+        { key: "counterparty_vat_id", label: "USt-IdNr.", value: "IE3456789OH", certainty: "confirmed", sources: [{ kind: "external_service", label: "Bestätigungsabfrage beim BZSt", locator: "03.11.2026, 10:14 Uhr" }], decidedByAgent: false },
       ],
     },
     {
       group: "line",
       facts: [
-        { key: "supply_type", label: "Was wurde gekauft", value: "Software-Abonnement", certainty: "explicit", sources: [{ ...INVOICE, quote: "Annual subscription Cloud Workspace, 12 months" }], usedForResult: false, decidedByAgent: false },
-        { key: "supply_kind", label: "Art der Leistung", value: "Leistung, kein Gegenstand", certainty: "inferred", sources: [{ ...INVOICE, quote: "Annual subscription Cloud Workspace" }], usedForResult: true, decidedByAgent: true },
-        { key: "use", label: "Verwendung", value: "eigener Verbrauch", certainty: "inferred", sources: [HISTORY], usedForResult: false, decidedByAgent: true },
+        { key: "supply_type", label: "Was wurde gekauft", value: "Software-Abonnement", certainty: "explicit", sources: [{ ...INVOICE, quote: "Annual subscription Cloud Workspace, 12 months" }], decidedByAgent: false },
+        { key: "supply_kind", label: "Art der Leistung", value: "Leistung, kein Gegenstand", certainty: "inferred", sources: [{ ...INVOICE, quote: "Annual subscription Cloud Workspace" }], decidedByAgent: true },
+        { key: "use", label: "Verwendung", value: "eigener Verbrauch", certainty: "inferred", sources: [HISTORY], decidedByAgent: true },
       ],
     },
     {
       group: "document",
       facts: [
-        { key: "service_date", label: "Leistungszeitraum", value: "01.11.2026 – 31.10.2027", certainty: "explicit", sources: [INVOICE], usedForResult: false, decidedByAgent: false },
-        { key: "reverse_charge_notice", label: "Hinweis auf der Rechnung", value: "Reverse Charge", certainty: "explicit", sources: [{ ...INVOICE, quote: "Reverse charge: VAT to be accounted for by the recipient" }], usedForResult: false, decidedByAgent: false },
+        { key: "service_date", label: "Leistungszeitraum", value: "01.11.2026 – 31.10.2027", certainty: "explicit", sources: [INVOICE], decidedByAgent: false },
+        { key: "reverse_charge_notice", label: "Hinweis auf der Rechnung", value: "Reverse Charge", certainty: "explicit", sources: [{ ...INVOICE, quote: "Reverse charge: VAT to be accounted for by the recipient" }], decidedByAgent: false },
       ],
     },
     {
       group: "client",
       facts: [
-        { key: "client_taxation_method", label: "Versteuerung", value: "Soll-Versteuerung", certainty: "confirmed", sources: [CLIENT], validFrom: "2026-01-01", validTo: "2026-12-31", usedForResult: false, decidedByAgent: false },
+        { key: "client_taxation_method", label: "Versteuerung", value: "Soll-Versteuerung", certainty: "confirmed", sources: [CLIENT], validFrom: "2026-01-01", validTo: "2026-12-31", decidedByAgent: false },
       ],
     },
   ],
@@ -76,7 +72,6 @@ const BASE: FactView = {
 
 const certain = (v: FactView): FactView => ({
   ...v,
-  entry: v.entry ? { ...v.entry, assumedCount: 0 } : null,
   groups: v.groups.map((g) => ({
     ...g,
     facts: g.facts.map((f) =>
@@ -90,8 +85,8 @@ const certain = (v: FactView): FactView => ({
 const FRAME = { maxWidth: 600 };
 
 /**
- * The normal case: entry with its origin, the result with „aus: …", one card
- * per group, one fact „angenommen" (neutral, no colour), the rest folded.
+ * The normal case: entry with its origin, the result with how each value came
+ * about, one card per group, one fact „angenommen" (neutral, no colour).
  */
 export const WithAssumptions: Story = { render: () => <div style={FRAME}><FactRecordView view={BASE} /></div> };
 
@@ -99,7 +94,7 @@ export const WithAssumptions: Story = { render: () => <div style={FRAME}><FactRe
 export const AllCertain: Story = { render: () => <div style={FRAME}><FactRecordView view={certain(BASE)} /></div> };
 
 /**
- * Three open points on top: missing (the firm on turn), contradictory with two
+ * Three open points under the entry: missing (the firm on turn), contradictory with two
  * sources each with its own value (Ludwig on turn), and one that blocks the
  * hand-over — the only red, and with its word.
  */
@@ -111,7 +106,7 @@ export const OpenPoint: Story = {
           ...BASE,
           // The expense line has no Belegfeld 1 yet: only its text stands under the account (0248).
           entry: BASE.entry
-            ? { ...BASE.entry, provisional: true, lines: BASE.entry.lines.map((l) => (l.side === "debit" ? { ...l, documentNumber: null } : l)) }
+            ? { ...BASE.entry, lines: BASE.entry.lines.map((l) => (l.side === "debit" ? { ...l, documentNumber: null } : l)) }
             : null,
           openPoints: [
             { id: "op-1", factKey: "use", label: "Verwendung", reason: "missing", detail: "Ob das Abonnement dem eigenen Betrieb dient, steht nirgends.", onTurn: "accounting", blocksHandover: false, evidence: [] },
@@ -136,25 +131,9 @@ export const OpenPoint: Story = {
   ),
 };
 
-/** The entry rests on an open point: a hint under the entry, the point above it. */
-export const Provisional: Story = {
-  render: () => (
-    <div style={FRAME}>
-      <FactRecordView
-        view={{
-          ...BASE,
-          entry: BASE.entry ? { ...BASE.entry, provisional: true } : null,
-          openPoints: [{ id: "op-1", factKey: "supply_kind", label: "Art der Leistung", reason: "uncertain", detail: "Erschlossen aus der Rechnungszeile, nicht bestätigt.", onTurn: "accounting", blocksHandover: false, evidence: [] }],
-        }}
-      />
-    </div>
-  ),
-};
-
 /**
  * Booked by hand: the origin says „Manuell", the facts stay visible. The entry
- * carries no reasoning, so no result row says how its value came about (0248),
- * and account and tax key rest on no fact (F699).
+ * carries no reasoning, so no result row says how its value came about (0248).
  */
 export const ByHand: Story = {
   render: () => (
@@ -163,7 +142,7 @@ export const ByHand: Story = {
         view={{
           ...BASE,
           entry: BASE.entry ? { ...BASE.entry, originMethod: "human" } : null,
-          result: BASE.result.map(({ explanation: _, ...r }) => (r.key === "account" || r.key === "tax_key" ? { ...r, basedOn: [] } : r)),
+          result: BASE.result.map(({ explanation: _, ...r }) => r),
         }}
       />
     </div>
@@ -197,14 +176,6 @@ export const LoadError: Story = {
     </div>
   ),
 };
-
-/**
- * Round trip of the back reference: a click on „Art der Leistung" under
- * „Steuerschlüssel" marks the three facts the tax key rests on — the same as
- * the tax treatment's, so both rows show pressed —, moves focus to the first
- * and says so; the same click or Esc lifts the marking.
- */
-export const BackReference: Story = { render: () => <div style={FRAME}><FactRecordView view={BASE} /></div> };
 
 function InUseDemo() {
   const [opened, setOpened] = useState<string | null>(null);

@@ -17,9 +17,9 @@ import { StatusHeader } from "./StatusHeader";
  * pattern (like `OpenPoints`, 0153).
  *
  * It knows no entity and no group: the caller sets a heading per group
- * („Rechnungsposition", „Geschäftspartner") and folds „Weitere Angaben" in a
- * `Disclosure`. It does not sort. Only the source is a target — the row is the
- * fact, the source the way to check it (0238).
+ * („Rechnungsposition", „Geschäftspartner"). It does not sort. Only the
+ * source is a target — the row is the fact, the source the way to check it
+ * (0238).
  *
  * The certainty is a word, never a colour (F678): all five steps of the axis
  * `fact_certainty` are neutral. What is critical is an open point, and that is
@@ -68,23 +68,15 @@ function Validity({ from, to }: { from: string | null; to: string | null }) {
 
 /**
  * @when    Facts with their value, certainty and source — the basis of a
- *          clarification, the facts an entry rests on; `marked` shows which
- *          of them a result rests on.
+ *          clarification, the facts an entry rests on.
  * @instead One record's fields as label and value → FieldList. Why one value
  *          stands as it stands → ProvenanceRows. Two states of one record →
  *          DiffView.
  */
 export function FactTable({
   facts,
-  marked,
 }: {
   facts: readonly FactTableRow[];
-  /**
-   * Keys of the facts a result rests on, picked by the reader (0247): their
-   * rows take the „selected" background, and each label becomes a focus
-   * target (`data-fact-key`), so the caller can move focus there.
-   */
-  marked?: readonly string[];
 }) {
   if (facts.length === 0) return null;
   const withSource = facts.some((f) => f.sources && f.sources.length > 0);
@@ -112,10 +104,8 @@ export function FactTable({
       {facts.map((f) => {
         const certainty = f.certainty ? resolveStatus("fact_certainty", f.certainty) : null;
         return (
-          <Row key={f.key} active={marked?.includes(f.key) ?? false}>
-            <span className="v3fact__cell" data-fact-key={f.key} tabIndex={-1}>
-              {f.label}
-            </span>
+          <Row key={f.key}>
+            <span className="v3fact__cell">{f.label}</span>
             {/* Left like the label: a fact is mostly a word; figures in it keep tnum (V3). */}
             <span className="v3fact__cell lw-numeric">
               {f.value ?? (

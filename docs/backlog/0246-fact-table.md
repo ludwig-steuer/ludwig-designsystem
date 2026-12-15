@@ -98,10 +98,9 @@ Spiegel (S2, L-380). GLOSSARY: `fact` = Fakt, `certainty` = Sicherheit,
 **Kann bewusst nicht:**
 - **Nicht bearbeiten.** Den Wert ändern (F678 Schritt 4, `editable`,
   `options`) hängt am Ablauf und an der Vorschau, siehe Ausbau.
-- **Nicht hervorheben.** Den Rückverweis aus der Ergebniszeile („aus: …“)
-  baut die Faktenansicht, siehe Ausbau.
-- **Keine Gruppe und kein Einklappen.** Kopf je Gruppe, „weitere Angaben“ als
-  `Disclosure` und „Grundlage“ setzt der Aufrufer, wie heute.
+- **Nicht hervorheben.** Eine Zeile trägt keine Markierung (Nachtrag 9).
+- **Keine Gruppe und kein Einklappen.** Kopf je Gruppe und „Grundlage“ setzt
+  der Aufrufer, wie heute.
 - **Keine Farbe.** Auch „angenommen“ und „unbekannt“ sind grau (F678: Annahmen
   sind neutral). Kritisch ist erst der offene Punkt, und der ist `OpenPoints`.
 - **Kein Laden, kein Fehler.** Die Tabelle steht in einem Rahmen (Drawer,
@@ -148,7 +147,7 @@ Spiegel (S2, L-380). GLOSSARY: `fact` = Fakt, `certainty` = Sicherheit,
 | `WithoutSources` | Nur Bezeichnung und Wert, die Spalte „Quelle“ fehlt | S1 |
 | `OpenSource` | Rundlauf `onOpen` mit `useState`: Ein Klick auf „Rechnung INV-2026-0412“ zeigt „Geöffnet: Rechnung INV-2026-0412, S. 1, Fußzeile“ unter der Tabelle (Live-Region) | S1 |
 | `Edge` | Lange Bezeichnung (rund 60 Zeichen), langer Wert, drei Quellen untereinander, langes Zitat, `value: null`, zwei Zeilen mit derselben Bezeichnung (Widerspruch: „Land des Lieferanten“ Irland laut Beleg, Deutschland laut Geschäftspartner) | S1 |
-| `InUse` | Je Gruppe eine `Card` mit `CardHead` (`h3` unter dem Drawer-Titel): „Rechnungsposition“, „Geschäftspartner“, darunter `Disclosure` „Weitere Angaben 4“ mit der Karte „Beleg“, im `Drawer` `md` | S1 |
+| `InUse` | Je Gruppe eine `Card` mit `CardHead` (`h3` unter dem Drawer-Titel) in der Folge der Achse `fact_group`: „Beleg“, „Rechnungsposition“, „Geschäftspartner“, alle offen, im `Drawer` `md` (Nachtrag 9) | S1 |
 | `ClarificationCard`: `FactsWithSources`, `FactsSourcePick`, `FactsInDrawer`, `FactsWithoutSources` | Die Rückfrage-Karte mit offener „Grundlage“. Beweist den Umzug (ein Fakt sieht gleich aus). Die vorhandenen Stories der Rückfrage statt einer neuen: Eine Pattern-Story darf keine Entität importieren (R21, nur abwärts) | S1 |
 | `Certainty` | Alle fünf Werte nebeneinander (bestätigt · belegt · erschlossen · angenommen · unbekannt), Kopf mit (i) und Legende | S2 |
 | `Validity` | Ein Geschäftspartner-Fakt „gilt ab 01.01.2026“, ein Mandanten-Fakt „gilt 01.01. – 31.12.2026“ | S2 |
@@ -164,7 +163,6 @@ Nicht anwendbar, mit Grund:
 
 | Was fehlt | Welche Prop es trägt | Woran man merkt, dass es Zeit ist |
 |---|---|---|
-| Rückverweis: Die Ergebniszeile nennt „aus: Land des Lieferanten“, ein Klick fokussiert und markiert die Fakten | `marked?: readonly string[]` (Hintergrund „ausgewählt“, Zeile `tabIndex={-1}` als Fokusziel) | DS-Spec der Faktenansicht F678 |
 | Wert ändern mit Vorschau | `onEdit?: (key, value) => void`, je Zeile `editable`, `options` aus dem Kontrakt; Eingabe über `Select`/`RadioGroup`/`Input` | F678 nach der Owner-Durchsicht des Ablaufs (Schritt 4) |
 
 ## Abnahmekriterien
@@ -259,6 +257,15 @@ Einspruch jederzeit:
    `DateRange`. `DateRange` empfiehlt das in seinem eigenen `@instead`, und
    `Time` trägt das volle Datum im `title`. Die ganze Zeile steht in einer
    Schriftstufe (S2-M1).
+9. **`marked` entfällt (2026-12-15, F1188):** Die Faktenansicht markierte
+   damit die Fakten, auf denen ein Ergebnis beruht (`basedOn`). Die App
+   liefert `basedOn` nicht mehr (Owner 2026-12-14, Bewertung im Booker), und
+   ein anderer Aufrufer hat `marked` nie gesetzt. Prop, Story `Marked`, das
+   Fokusziel `data-fact-key` und die Zeile im Ausbau sind weg. Kommt ein
+   Rückverweis wieder, kommt er mit seinem Fall zurück (0247, Nachtrag
+   2026-12-15). Mit ihm fällt die Falte „Weitere Angaben“: Die Story
+   `InUse` zeigt alle Gruppen offen in der Folge der Achse `fact_group`, wie
+   die Faktenansicht (fremde Abnahme 0247 F1188, M4).
 
 ## Abnahme
 
