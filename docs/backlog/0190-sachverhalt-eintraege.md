@@ -106,7 +106,7 @@ geprüft ist.
 | 32 | DATEV-Spiegel: von der Kanzlei geändert | — | `MirrorCorrected` | siehe B-08 |
 | 33 | DATEV-Spiegel: aufgeteilt (N Teile) | — | `MirrorSplit` | siehe B-08 |
 | 34 | DATEV-Spiegel: Fremdbuchung zum Fall | `CaseTimeline` kann sie als `source: "datev"` zeigen; der Satz selbst hat kein Gesicht | `MirrorForeignEntry` | siehe B-08 |
-| 35 | Freigabe „Vorsteuer ohne Beleg" | — | `VatWithoutDocumentApproved` | **B-09** `CaseFacts` kennt `vatWithoutDocumentApproval` nicht (Typ liegt in `src/ludwig/.../case-detail.ts`) |
+| 35 | ~~Freigabe „Vorsteuer ohne Beleg"~~ entfällt (Nachtrag 2026-12-15) | — | ~~`VatWithoutDocumentApproved`~~ | ~~**B-09** `CaseFacts` kennt `vatWithoutDocumentApproval` nicht (Typ liegt in `src/ludwig/.../case-detail.ts`)~~ |
 
 ## Befunde
 
@@ -225,7 +225,7 @@ stehen in den Stories als Satz, nicht als Platzhalter im Code.
 | B-06 Auflösung der Erwartung | **erledigt** — F251, `expectationResolutionLabel` + `resolvedByEvent` (Nachtrag 0025), Story 27 |
 | B-07 Storno-Bezug | **erledigt** — Spiegel-Lauf `c478af21`, `JournalEntryFacts` nennt den aufgehobenen Satz als Weg (Nachtrag 0176) |
 | B-08 Spiegelbuchung | **erledigt** — 0191, Stories 31–34 |
-| B-09 Vorsteuer ohne Beleg | **erledigt** — `CaseFacts` (0191), Story 35 |
+| B-09 Vorsteuer ohne Beleg | **entfällt** (2026-12-15, App F1184: die Freigabe gibt es nicht mehr) — Zeile in `CaseFacts` und Story 35 gestrichen, s. 0191 Nachtrag 2026-12-15 |
 
 **Herkunft der offenen Etiketten:** App-Spec **F251** (anfangs als „F250"
 gemeldet; die Nummer war seit App `664b9190` an das Mandantenjahr-Dashboard
@@ -234,3 +234,15 @@ vergeben). F251 umfasst B-04, den Regelnamen, B-06, L-339, das Verdrahten von
 
 **Stand 2026-09-21 nach dem Spiegel-Lauf auf App `9048bce1` (F251):** alle
 neun Befunde B-01 … B-09 sind erledigt.
+
+## Nachtrag 2026-12-15 — Eintrag 35 entfällt (App F1184, über ll-ceo)
+
+Die Freigabe „Vorsteuer ohne Beleg“ am Sachverhalt gibt es in Ludwig nicht
+mehr (USt-Umzug in den Booker, Owner-Entscheid 14.12.). Die Story 35
+`VatWithoutDocumentApproved` ist gestrichen, B-09 entfällt (0191, Nachtrag
+2026-12-15).
+
+- **Kriterium 1** heißt jetzt: `Seiten/Sachverhalt/Einträge` hat 35 Stories,
+  je eine für die 34 übrigen Zeilen der Zuordnung und dazu
+  `PaymentSignBothWays`.
+- „Stand des Baus“ (36 Stories) beschreibt den Stand von 2026-09-21.

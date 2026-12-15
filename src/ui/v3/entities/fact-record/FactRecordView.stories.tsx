@@ -90,8 +90,23 @@ const FRAME = { maxWidth: 600 };
  */
 export const WithAssumptions: Story = { render: () => <div style={FRAME}><FactRecordView view={BASE} /></div> };
 
-/** Everything backed: nothing stands out, the view is calm. */
-export const AllCertain: Story = { render: () => <div style={FRAME}><FactRecordView view={certain(BASE)} /></div> };
+/**
+ * Everything backed: nothing stands out, the view is calm. Belegfeld 1 says
+ * nothing about where it comes from, so its result line does not stand —
+ * the mixed case the app delivers often (owner 2026-12-15).
+ */
+export const AllCertain: Story = {
+  render: () => (
+    <div style={FRAME}>
+      <FactRecordView
+        view={{
+          ...certain(BASE),
+          result: BASE.result.map(({ explanation, ...r }) => (r.key === "document_number" ? r : { ...r, explanation })),
+        }}
+      />
+    </div>
+  ),
+};
 
 /**
  * Three open points under the entry: missing (the firm on turn), contradictory with two
@@ -133,7 +148,9 @@ export const OpenPoint: Story = {
 
 /**
  * Booked by hand: the origin says „Manuell", the facts stay visible. The entry
- * carries no reasoning, so no result row says how its value came about (0248).
+ * carries no reasoning, so no result row says how its value came about
+ * (0248) — and the card „Ergebnis" goes, since it would only repeat the entry
+ * (owner 2026-12-15).
  */
 export const ByHand: Story = {
   render: () => (
@@ -143,6 +160,26 @@ export const ByHand: Story = {
           ...BASE,
           entry: BASE.entry ? { ...BASE.entry, originMethod: "human" } : null,
           result: BASE.result.map(({ explanation: _, ...r }) => r),
+        }}
+      />
+    </div>
+  ),
+};
+
+/**
+ * No entry yet (app F1188: the panel also opens from the batch's problem
+ * list): a sentence in place of the entry, no result, the open point and the
+ * facts as they are.
+ */
+export const WithoutEntry: Story = {
+  render: () => (
+    <div style={FRAME}>
+      <FactRecordView
+        view={{
+          ...BASE,
+          entry: null,
+          result: [],
+          openPoints: [{ id: "op-1", factKey: "use", label: "Verwendung", reason: "missing", detail: "Ob das Abonnement dem eigenen Betrieb dient, steht nirgends.", onTurn: "accounting", blocksHandover: true, evidence: [] }],
         }}
       />
     </div>

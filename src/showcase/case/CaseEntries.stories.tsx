@@ -15,7 +15,6 @@ import {
   ClarificationCard,
   type ClarificationDetailVM,
 } from "@/ui/v3/entities/clarification/ClarificationCard";
-import { CaseFacts } from "@/ui/v3/entities/accounting-case/CaseFacts";
 import {
   MirrorEntryList,
   type MirrorEntryVM,
@@ -30,10 +29,11 @@ import { FieldList } from "@/ui/v3/primitives/FieldList";
 import { Card, CardHead } from "@/ui/v3/primitives/Table";
 
 import { documentFixture } from "../document/fixtures";
-import { accountHref, caseFixture } from "./fixtures";
+import { accountHref } from "./fixtures";
 
 /**
  * Der Katalog der 35 typischen Einträge am Sachverhalt (0190).
+ * No. 35 (approval of input tax without a document) is gone since app F1184.
  *
  * Eine Story je Eintrag, links der Strang, rechts die Fläche — so, wie die
  * Seite ihn zeigt. Der Katalog beantwortet zwei Fragen: „wie sieht dieser
@@ -1386,48 +1386,3 @@ export const MirrorForeignEntry: Story = {
   ),
 };
 
-/**
- * **35 · Freigabe „Vorsteuer ohne Beleg".** Ein Mensch hat entschieden, dass
- * die Vorsteuer ohne Rechnung gezogen wird — mit Tag und Grund. Das hängt am
- * Sachverhalt selbst, nicht an einem Ereignis, und steht deshalb in den
- * Stammdaten (`CaseFacts`, seit 0191). Ohne Freigabe steht die Zeile nicht da.
- */
-export const VatWithoutDocumentApproved: Story = {
-  render: () => (
-    <Entry
-      sub="Zahlung ohne Beleg, freigegeben"
-      selected="evt-13"
-      events={[ev("evt-13", "payment_out", "2026-03-02", "GitHub Team 03/2026", 221.35, "posted", { bookingState: "posted" })]}
-      expectations={[
-        {
-          id: "exp-26",
-          kind: "document",
-          dueDate: "2026-03-16",
-          escalationLevel: 1,
-          counterpartyName: "GitHub, Inc.",
-          amount: 221.35,
-          currency: "EUR",
-        },
-      ]}
-    >
-      <Pane title="Stammdaten" sub="Sachverhalt 2026-0171">
-        <CaseFacts
-          case={caseFixture({
-            caseNumber: "2026-0171",
-            kind: "single",
-            summary: "Abo GitHub Team; gezahlt, Rechnung liegt noch nicht vor.",
-            counterpartyName: "GitHub, Inc.",
-            personalAccountNumber: "70455",
-            vatWithoutDocumentApproval: {
-              approvedAt: "2026-03-20T10:00:00Z",
-              approvedBy: "usr-sb-02",
-              reason: "Abo-Rechnung liegt im GitHub-Konto, Mandant reicht nach",
-              clarificationId: "cl-35",
-            },
-          })}
-          accountHref={accountHref}
-        />
-      </Pane>
-    </Entry>
-  ),
-};

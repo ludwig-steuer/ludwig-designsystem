@@ -13,9 +13,9 @@ gebraucht wird, kommt bis zum nächsten Lauf hierher.
 ## Offen
 
 - Vor dem nächsten vollen Lauf: L-395 in der App (Prüf-KI, Sätze 0289) — sonst dreht der Lauf die vorgezogenen Zeilen unten zurück.
-- Vor dem nächsten vollen Lauf: `FactView` ohne die vier Felder in der App (F1188, Zeigerhub-Commit von ll-ceo) — sonst kommen `provisional`, `assumedCount`, `basedOn`, `usedForResult` und die Schemaregel zurück.
+- Vor dem nächsten vollen Lauf: `FactView` ohne die vier Felder (F1188) und `CaseDetail`/`CaseOverviewVM` ohne `vatWithoutDocumentApproval` (F1184) in der App, beides im Zeigerhub-Commit von ll-ceo — sonst kommen die Felder und die Schemaregel zurück.
 
-## Vorgezogen ohne Lauf, 2026-12-15 (Owner-Entscheid 14.12., App F1188, über ll-ceo)
+## Vorgezogen ohne Lauf, 2026-12-15 (Owner-Entscheid 14.12., App F1188 und F1184, über ll-ceo)
 
 Ludwig bewertet einen Sachverhalt steuerlich nicht mehr selbst, das macht
 der Booker. Seit F1188 befüllt die App vier Felder von `FactView` nur noch
@@ -24,6 +24,16 @@ ll-ceo streicht sie in der App im selben Commit wie den Zeigerhub, mit
 Build-Check. Der F1188-Stand `b51827215` (Zweig `ll-vat-to-booker-1214`)
 trägt sie noch. **Ein voller Lauf vorher würde sie zurückbringen.**
 
+- `src/ludwig/modules/accounting-cases/domain/cases/case-detail.ts` und
+  `overview-vm.ts`: `vatWithoutDocumentApproval` und der Typ
+  `VatWithoutDocumentApproval` sind weg (App F1184, gleicher Zeigerhub). Die
+  Freigabe „Vorsteuer ohne Beleg“ gibt es nicht mehr. Die Texte dazu bleiben
+  im Spiegel: Die Antwortoptionen in `payment-without-document.ts` sind
+  gespeicherte Antwortwerte, die die App unverändert führt (an ll-ceo
+  gemeldet: nur das Wort „freigeben“ darin). Das Label von
+  `vat_without_document_precedent` in `case.ts` heißt in der App schon
+  „Vorsteuernachweis der Serie“ und kommt mit dem nächsten Lauf; ebenso
+  `vat/tax-keys.ts`. Keiner der Texte wird außerhalb von `src/ludwig/` gelesen.
 - `src/ludwig/modules/fact-records/domain/fact-view.ts`: `entry.provisional`,
   `entry.assumedCount`, `result[].basedOn`, `groups[].facts[].usedForResult`
   und die Schemaregel (`superRefine`) „`basedOn` nur aus

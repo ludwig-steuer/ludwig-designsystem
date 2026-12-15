@@ -241,3 +241,22 @@ erledigt**, und L-302 für den Fall am Sachverhalt ebenso.
 Owner-Entscheid (über `acto`): die App blendet die Karte „In DATEV gebucht"
 bei leerer Liste aus (App `ad17bc98`). Der Leerzustand von `MirrorEntryList`
 bleibt für andere Aufrufer; am Sachverhalt wird er nicht gebraucht.
+
+## Nachtrag 2026-12-15 — B-09 entfällt (App F1184, über ll-ceo)
+
+Mit dem Umzug der Umsatzsteuer in den Booker (Owner-Entscheid 14.12.) gibt
+es die Freigabe „Vorsteuer ohne Beleg“ am Sachverhalt in Ludwig nicht mehr.
+Die App führt `vatWithoutDocumentApproval` nur noch leer, weil `CaseFacts`
+es las. Gestrichen sind:
+
+- im Spiegel `CaseDetail.vatWithoutDocumentApproval`,
+  `CaseOverviewVM.vatWithoutDocumentApproval` und der Typ
+  `VatWithoutDocumentApproval`, der danach keinen Leser mehr hat
+  (vorgezogen ohne Lauf, `docs/spiegel-vormerkungen.md`);
+- in `CaseFacts` die Zeile „Vorsteuer ohne Beleg · freigegeben am …“;
+- die Story `VatWithoutDocument` hier und die Katalog-Story 35
+  `VatWithoutDocumentApproved` aus 0190.
+
+Kriterium 9 gilt nicht mehr. Die Gegenprobe „ohne Freigabe keine Zeile“
+gilt jetzt immer. Kriterium 10 gilt ohne seinen letzten Halbsatz: Eintrag 35
+gibt es nicht mehr (0190, Nachtrag 2026-12-15).

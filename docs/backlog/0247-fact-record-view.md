@@ -132,15 +132,16 @@ irischen Ltd., Netto 1.188,00 €, § 13b.
 
 | Story | Beweist |
 |---|---|
-| `WithAssumptions` | Normalfall: Satz mit Herkunft „Aus Fakten abgeleitet“, Ergebnis mit „aus:“, Karten Rechnungsposition und Geschäftspartner, ein Fakt „angenommen“ (neutral), „Weitere Angaben 4“ zu |
-| `AllCertain` | Nichts ist hervorgehoben, die Ansicht ist ruhig |
+| `WithAssumptions` | Normalfall: Satz mit Herkunft „Aus Fakten abgeleitet“, Ergebnis mit Herkunft je Zeile, je Gruppe eine offene Karte, ein Fakt „angenommen“ (neutral) (Nachtrag 2026-12-15) |
+| `AllCertain` | Nichts ist hervorgehoben, die Ansicht ist ruhig; Belegfeld 1 ohne `explanation` steht nicht im Ergebnis (Mischfall, Nachtrag 2026-12-15, Punkt 6) |
 | `OpenPoint` | Drei Punkte: fehlt (Kanzlei am Zug), widersprüchlich mit zwei Quellen und eigenem Wert (Ludwig), blockierend (rot, mit Wort) |
-| `Provisional` | Hinweis „Vorläufig gebucht“ im Satz, der offene Punkt darunter |
-| `ByHand` | Herkunft „Manuell“, `DiffView` gebucht ↔ abgeleitet, Fakten sichtbar |
+| ~~`Provisional`~~ | entfällt (Nachtrag 2026-12-15, Punkt 1) |
+| `ByHand` | Herkunft „Manuell“, Fakten sichtbar, keine Karte „Ergebnis“ (keine Zeile mit `explanation`, Nachtrag 2026-12-15, Punkt 6); kein `DiffView` (Nachtrag 2) |
 | `NoFactRecord` | Buchung vor v3: der Satz, darunter `legacy` (Begründung und Quellen) |
 | `Loading` | Skeleton in der Form der Ansicht, das Layout springt nicht |
-| `Error` | Satz „Die Fakten zu dieser Buchung ließen sich nicht laden.“ und „Erneut laden“ |
-| `BackReference` | Rundlauf: Klick auf „Verwendung“ in „aus:“ markiert, fokussiert, sagt an; Esc hebt auf |
+| `LoadError` | Satz „Die Fakten ließen sich nicht laden.“ und „Erneut laden“ (Name: Nachtrag 3; Text: Nachtrag 2026-12-15, Punkt 7) |
+| ~~`BackReference`~~ | entfällt (Nachtrag 2026-12-15, Punkt 2) |
+| `WithoutEntry` | Noch kein Satz: Leertext an seiner Stelle, kein Ergebnis, Offen und Fakten (Nachtrag 2026-12-15, Punkt 5) |
 | `InUse` | im `Drawer` `md` neben einer Abnahme-Liste (`JournalEntryReviewList`), Quelle öffnet daneben |
 
 Nicht anwendbar, mit Grund: **leer nach Filter**, denn die Ansicht filtert
@@ -267,7 +268,8 @@ befüllt. Damit entfällt in dieser Spec:
 2. **`result[].basedOn`:** Die Zeile „aus: …“ unter einem Ergebnis, das
    Markieren der Fakten, der Fokus auf den ersten, die Live-Region und das
    erste Esc entfallen. Die Story `BackReference` fällt weg. Ein Ergebnis
-   zeigt Wert und, wenn vorhanden, darunter `explanation` (0248).
+   zeigt Wert und darunter `explanation` (0248); ohne `explanation` steht
+   die Zeile nicht (Punkt 6).
 3. **`groups[].facts[].usedForResult` und die Schemaregel `basedOn` ⊆
    `usedForResult`:** Die Trennung in Karten oben und „Weitere Angaben“
    (zu) entfällt. Jede Gruppe mit Fakten steht als eine Karte, offen, in der
@@ -276,8 +278,23 @@ befüllt. Damit entfällt in dieser Spec:
 4. **Steuerzeilen:** `tax_treatment`, `input_tax_deduction` und
    `supplier_region` liefert die App nicht mehr. Die Stories zeigen
    „Steuerbehandlung“ nicht mehr. Die Zeilen des Satzes (Konto, Gegenkonto,
-   Steuerschlüssel, Belegfeld 1, Buchungstext) stehen weiter im Ergebnis,
-   sobald es einen Satz gibt.
+   Steuerschlüssel, Belegfeld 1, Buchungstext) stehen im Ergebnis, wenn es
+   einen Satz gibt und sie `explanation` tragen (Punkt 6).
+5. **Ohne Satz (`entry: null`, ll-ceo 2026-12-15):** Die App setzt
+   `entry: null`, solange der Sachverhalt keinen Satz hat. Die Leiste öffnet
+   sich auch aus der Problemliste des Stapels. An der Stelle des Satzes steht
+   dann der Leertext „Zu diesem Sachverhalt gibt es noch keinen
+   Buchungssatz.“ (`Callout` soft, wie „Kein Faktensatz“). Danach folgen
+   Offen und die Fakten, aber kein Ergebnis. Neue Story `WithoutEntry`.
+6. **Ergebnis nur mit Herkunft (Owner 2026-12-15, über ll-ceo):** Eine
+   Ergebniszeile wiederholt den Satz darüber. Sie steht nur, wenn sie
+   `explanation` trägt. Hat keine Zeile eine, entfällt die Karte „Ergebnis“
+   ganz. Kein neues Wort. Sichtbar in `ByHand`, die jetzt ohne Ergebnis
+   steht (Abnahme H14).
+7. **Fehlertext ohne „Buchung“ (Abnahme H24):** Aus der Problemliste gibt
+   es noch keine Buchung. Der Satz heißt „Die Fakten ließen sich nicht
+   laden.“, der nächste Schritt „… schließen Sie die Leiste und öffnen Sie
+   sie neu.“
 
 Die Reihenfolge ist jetzt: Satz · Offen · Ergebnis · Fakten je Gruppe. Die
 Kriterien zu „aus:“, `Provisional`, `BackReference` und „Weitere Angaben“
@@ -607,3 +624,120 @@ Owner-Fragen an ll-ceo und sind hier nicht geprüft.
 Nachgeprüft von / am: fremde Abnahme (Agent), 2026-12-15, Nachtrag F1188 —
 **abgenommen** nach Nacharbeit · Offene Punkte: keine Mängel; Hinweise
 H14–H16 (Owner-Fragen), H20–H22
+
+### Abnahme Nachtrag Punkt 5 2026-12-15 (fremd, Agent)
+
+Geprüft: Nachtrag 2026-12-15 Punkt 5 „Ohne Satz“, uncommitted auf `353b400`.
+Geändert sind `FactRecordView.tsx` (Zweig `entry: null`, Kopfkommentar),
+`FactRecordView.stories.tsx` (Story `WithoutEntry`) und diese Spec (Punkt 5).
+Gemessen in Storybook auf 6199 bei 1280 × 900. Die Lade- und Fehlerzweige sind
+zusätzlich serverseitig gerendert (`react-dom/server`, Skript im Scratchpad,
+nicht im Repo). Die App ist nur gelesen, auf Zweig `ll-vat-to-booker-1214`
+bei `0775cb36e`.
+
+| Kriterium | Nachweis | ✓/✗ |
+|---|---|---|
+| Spec = Code | Der Satz in Punkt 5 und `FactRecordView.tsx:258` stimmen Zeichen für Zeichen überein: „Zu diesem Sachverhalt gibt es noch keinen Buchungssatz.“ Ton `Callout tone="soft"` wie „Kein Faktensatz“ (Z. 202). Die Story heißt `WithoutEntry`. Der Kopfkommentar nennt „(or one sentence that there is none yet)“. `git diff -U0` hat einen einzigen Hunk in der Spec (Z. 281–286). Er liegt vor „## Abnahme“ (Z. 299). Die Protokolle darunter sind unverändert | ✓ |
+| Sprache des Leertexts | Ein ganzer Satz mit Punkt, ohne Anrede, Ausrufezeichen, Versalien und Fehlercode. „Sachverhalt“ (`client_accounting_case`) und „Buchungssatz“ (`client_journal_entry`) stehen im GLOSSARY. Die Registry sagt dasselbe („es gibt noch keinen Buchungssatz“, `status-registry.ts:912`). Kein „Keine Einträge“. Nach T6 ist es die Art „nie befüllt“: Der Satz nennt, was hier stünde, und „noch“ sagt, dass es kommt. Eine Handlung kann die Ansicht nicht anbieten, weil sie nur liest. Den nächsten Schritt trägt „Offen“ direkt darunter, mit „Kanzlei“ und „Sperrt die Übergabe an DATEV.“ Ohne offenen Punkt steht der Satz ohne Grund da → H23 | ✓ |
+| Leertext statt nichts | Richtig so. Die Ansicht beantwortet die Frage „Worauf beruht der Satz?“, der Satz ist ihr Gegenstand. Fehlt er still, beginnt die Leiste mit „Offen“ oder mit „Beleg“. Nach vier Wochen Pause lässt sich dann „noch kein Satz“ nicht von „Satz nicht geladen“ oder „abgeschnitten“ unterscheiden, und V9 trennt leer und Fehler. Die Regel „Was leer ist, steht nicht da“ gilt für die Teile unter dem Satz (Offen, Ergebnis, leere Gruppe). Deren Fehlen erklärt sich, sobald oben der Satz oder dieser Satz steht. Der Platz oben bleibt stabil und antwortet immer zum Satz. Grau ist richtig: Ein fehlender Satz ist kein Fehler, das Sperrende trägt der rote Punkt mit seinem Wort. `Callout` passt nach `@when` („One sentence of context right where it is needed“). `EmptyState` wäre ein Kartenleerzustand mit Titel 14/600 und hier zu schwer. Es ist dieselbe Form wie bei „Kein Faktensatz“ | ✓ |
+| Laden: kein Aufblitzen | `load === "loading"` (Z. 169) und `load === "error"` (Z. 177) kehren vor dem Zweig `entry: null` zurück. Gerendert mit dem leeren Stand der App (`entry: null`, alles leer): Bei `loading` stehen nur zwei Skeletons („Wird geladen … Wird geladen …“), kein Leertext. Bei `error` steht nur der rote Satz, mit und ohne `onRetry`. Ohne `load` steht nur der Leertext. Bei `no_fact_record` mit `entry: null` steht nur „Diese Buchung hat keinen Faktensatz …“, nie zwei Sätze. In der App (`FactRecordDrawer.tsx`) kommen `view` und `load` aus einem Zustand `loaded` (Z. 55–56), also im selben Render. Der Anfangszustand ist `loading` (Z. 86), `EMPTY_VIEW` geht nur zusammen mit `load` hinein. Ein Aufblitzen ist damit ausgeschlossen, solange die App `load` setzt. Das sagt die Prop („Absent: loaded.“) | ✓ |
+| Fehler | Der Fehlerzweig ist unverändert und kommt vor dem Leertext. Sein Satz nennt „Buchung“, aus der Problemliste gibt es noch keine → H24 | ✓ |
+| „kein Ergebnis“ | Die Ansicht zeigt das Ergebnis, sobald `result` Zeilen hat. Dass es ohne Satz leer bleibt, liefert die App: `resultRows` beginnt mit `if (!entry) return [];` (`build-fact-view.ts:247` auf dem Zweig). Gemessen in `without-entry`: kein „Ergebnis“ im Text | ✓ |
+| Story `WithoutEntry` | Im Index als `v3-entitäten-faktensatz-factrecordview--without-entry`. Daten: `entry: null`, `result: []`, ein offener Punkt „Verwendung: fehlt.“ mit `blocksHandover: true`, dazu die Fakten aus `BASE`. Gemessene Reihenfolge: Leertext (`v2note--soft`) · h3 Offen · h3 Beleg · h3 Rechnungsposition · h3 Geschäftspartner · h3 Mandant. Der Punkt steht rot mit Kreuz, mit „Sperrt die Übergabe an DATEV.“ und „Kanzlei“. Der Kommentar ist englisch. Screenshot `abn0247-p5-without-entry.png` | ✓ |
+| Darstellung, 1280 px | Der Leertext ist 600 × 43 px, so breit wie die Karten darunter. `scrollWidth` 1280 = Viewport. Bei 375 px ist er 64 px hoch, `scrollWidth` = `clientWidth` = 375. Er ist linksbündig, ohne Icon und keine Überschrift (A14), also kein h3 vor „Offen“ | ✓ |
+| Kontrast | Text `rgb(92, 92, 92)` auf `rgb(244, 246, 248)`, 13,5 px / 400: 6,17:1 (≥ 4,5). Der Rand ist 1 px `rgb(221, 226, 232)`. Er ist Schmuck: Der Satz trägt sich selbst, 1.4.11 greift nicht | ✓ |
+| Bedienung | Im Leertext gibt es kein Ziel, und der Tab-Lauf berührt ihn nicht. 11 Tab-Halte, der erste ist die (i) bei „Sicherheit“ in „Beleg“. Jeder Halt hat 2 px `rgb(59, 143, 196)`. Das kleinste Ziel ist 24 × 24 px | ✓ |
+| Läufe | `typecheck`, `check:type`, `check:classes`, `check:when`, `check:language`, `check:css`, `check:mirror`, `check:format` und `check:contrast` liefen mit Exit 0. `pnpm build` (Storybook) ebenfalls mit Exit 0 | ✓ |
+| Regression | 78 Stories mit „fact/fakt“ im Index, darunter 9 FRV, 7 FT, 4 `clarificationcard--facts-*` und die `*Facts`-Entitäten. 76 laufen im Sammeldurchlauf mit `sb-show-main`, ohne Fehleranzeige und ohne Überlauf über 1280. Die beiden `in-use` (Drawer im Portal) sind einzeln geprüft: Drawer 640 px, kein Überlauf. FRV-Reihenfolgen unverändert: `with-assumptions`, `all-certain`, `by-hand`, `in-use` Satz · Ergebnis · Gruppen, `open-point` mit Offen dazwischen, `no-fact-record` Satz · Hinweis · `legacy`. Der Leertext steht nur in `without-entry`. Die Konsole hat 0 Fehler und 0 Warnungen | ✓ |
+| Zustände | Gefüllt: wie bisher. Leer (nie befüllt): jetzt `without-entry`, daneben `no-fact-record`. Lädt: `loading`. Fehler: `load-error`. H16 ist damit zur Hälfte erledigt, die leere Gruppe hat weiter keine Story | ✓ |
+
+Vier Linsen: **Sprache**: ein Satz, Wörter aus dem GLOSSARY, Art „nie
+befüllt“. **Bedienung**: kein Ziel, keine Falle, der Fokuslauf ist unverändert.
+**Logik**: ein Ort für den Satz, Laden und Fehler gehen vor, kein Aufblitzen.
+**Darstellung**: grau ohne Kritikalität, dieselbe Form wie „Kein
+Faktensatz“, 6,17:1.
+
+**Mängel:** keine.
+
+**Hinweise** (kein Mangel)
+
+- **H23** `entry: null` ohne offenen Punkt zeigt keine Story. Dann steht der
+  Leertext allein und sagt nicht, warum es noch keinen Satz gibt oder wer dran
+  ist. T6 verlangt für „nie befüllt“ auch den Weg. Frage an ll-ceo: Kann die
+  Problemliste des Stapels einen Sachverhalt ohne Satz und ohne offenen Punkt
+  enthalten (etwa einen, an dem Ludwig noch arbeitet, oder einen mit
+  abgebrochenem Lauf)? Wenn ja, braucht der `FactView` einen Grund, und der
+  Satz wird zu einem `StatusCallout` aus der Registry.
+- **H24** Aus der Problemliste gibt es noch keine Buchung. Trotzdem sagt der
+  Fehlertext „Die Fakten zu dieser Buchung ließen sich nicht laden.“ und
+  „öffnen Sie die Buchung neu“ (Z. 181–185). Auch der Titel der Leiste in der
+  App heißt „Fakten zur Buchung“ (`FactRecordDrawer.tsx:109`). Der Weg trägt
+  trotzdem: schließen und von dort neu öffnen, wo man herkam. Das Wort ist ein
+  Systementscheid und geht an ll-ceo. Vorschlag: neutral „Die Fakten ließen
+  sich nicht laden.“ und „öffnen Sie sie neu“.
+- **H25** `FactRecordView.tsx:29` hat nach dem Einschub 124 Zeichen und ist
+  nicht neu umbrochen. Der übrige Kopfkommentar bricht bei 80 um (wie H20).
+- Weiter offen: H14, H15, H16 (leere Gruppe), H20–H22.
+
+Abgenommen von / am: fremde Abnahme (Agent), 2026-12-15, Nachtrag Punkt 5 —
+**abgenommen** · Offene Punkte: keine Mängel; Hinweise H23 (Frage an ll-ceo),
+H24 (Wortwahl, ll-ceo), H25
+
+### Abnahme Folgestand 2026-12-15 (fremd, Agent)
+
+Geprüft wird der uncommittete Stand auf `353b400`, zusammen mit Punkt 5. Grundlage sind der Owner-Entscheid 2026-12-15 (A), meine Hinweise H24 und H25 (B) und der Auftrag von ll-ceo zu App F1184 (C). Teil C ist hier mit abgenommen, weil 0191 keinen Abnahmeabschnitt hat. Die Messung lief in Storybook auf 6199 bei 1280 × 900. Die App habe ich nur gelesen, auf dem Zweig `ll-vat-to-booker-1214` bei `0775cb36e`.
+
+| Kriterium | Nachweis | ✓/✗ |
+|---|---|---|
+| A · Code | `FactRecordView.tsx:220`: `const explained = view.result.filter((r) => r.explanation)`. Die Karte steht nur bei `explained.length > 0` (Z. 272), die Zeilen kommen aus `explained` (Z. 279). `explanation` steht ohne Bedingung unter dem Wert. Es gibt kein neues Wort, der Titel bleibt „Ergebnis“. Der Kopfkommentar sagt „the result, only the lines that say how their value came about“ | ✓ |
+| A · Stories | `by-hand`: Buchungssatz („Manuell“) · Beleg · Rechnungsposition · Geschäftspartner · Mandant, ohne Karte „Ergebnis“ (Screenshot `abn0247-fs-by-hand.png`). Die Fixture streicht jede `explanation`, der Kommentar nennt den Owner-Entscheid. In `with-assumptions`, `all-certain`, `open-point` und `in-use` trägt jede Zeile von `BASE` eine Erklärung. Dort stehen weiter alle fünf Zeilen (Konto bis Buchungstext). Den Mischfall zeigt keine Story → H26 | ✓ |
+| A · Spec | Punkt 6 stimmt mit dem Code überein. Punkt 4 sagt aber weiter: „Die Zeilen des Satzes (Konto, Gegenkonto, Steuerschlüssel, Belegfeld 1, Buchungstext) stehen weiter im Ergebnis, sobald es einen Satz gibt.“ Das widerspricht Punkt 6 und dem Code (`by-hand` hat einen Satz und kein Ergebnis) → M6 | ✗ |
+| A · Kein Verlust | Eine weggelassene Zeile wiederholt nur einen Wert, der im Satz darüber steht. Die App liefert Zeilen ohne Erklärung, z. B. Steuerschlüssel ohne `valueOrigin.taxKey`, Belegfeld ohne Quelle, Buchungstext ohne Herkunft (`build-fact-view.ts` `originRows`). Die Werte bleiben im Satz sichtbar | ✓ |
+| B · Fehlertext | Z. 183: „Die Fakten ließen sich nicht laden.“ (fett). Z. 185 mit `onRetry`: „… schließen Sie die Leiste und öffnen Sie sie neu.“ Z. 186 ohne `onRetry`: „Schließen Sie die Leiste und öffnen Sie sie neu.“ Das „sie“ bezieht sich eindeutig auf die Leiste. Gemessen in `load-error`: derselbe Satz, „Erneut laden“ darunter, 600 px. Punkt 7 und die Zeile `Error` der Stories-Tabelle stimmen Zeichen für Zeichen. In keiner der 58 Stories steht noch „zu dieser Buchung ließen“. Der Titel der Leiste in der App („Fakten zur Buchung“) bleibt bei ll-ceo | ✓ |
+| B · Stories-Tabelle | `Provisional` und `BackReference` sind durchgestrichen, mit „entfällt“ und Verweis auf Punkt 1 und 2. `WithoutEntry` ist neu und entspricht der Story. Ersetzt wurde nur oberhalb von „## Abnahme“ (Hunks Z. 138 und 142–144). Andere Zeilen sind alt geblieben → H27 | ✓ |
+| B · H25 | Nicht erledigt: `FactRecordView.tsx:29` hat jetzt 136 Zeichen (vorher 124). Der neue Satz zu „only the lines …“ ist umbrochen, die Zeile mit „What else is empty … owner“ nicht | ✗ (Hinweis) |
+| C · Spiegel | In `case-detail.ts` fehlen jetzt das Feld und der Typ `VatWithoutDocumentApproval`, in `overview-vm.ts` das Feld und der Import. Die Vormerkung steht unter „Offen“ und im Abschnitt 2026-12-15, `check:mirror` ist grün. Gegengelesen in der App: F1184 (`3b2de6e49`) lässt `vatWithoutDocumentApproval?` nur als nie gesetztes Feld „fürs Designsystem“ stehen, „entfällt mit dem DS-Folgeschritt“. Das deckt den Eingriff | ✓ |
+| C · Bausteine | `CaseFacts.tsx` hat den Block nicht mehr, `Time` braucht weiter „Abgeschlossen“. Die Story `VatWithoutDocument` ist weg. Aus dem Katalog sind Story 35 und die Importe `CaseFacts` und `caseFixture` entfernt. Ein `grep` über `src/` findet `vatWithoutDocument` nirgends mehr, „Vorsteuer ohne Beleg“ nur noch in den drei Spiegeltexten | ✓ |
+| C · Spiegeltexte stehen lassen | Vertretbar, sogar geboten. `payment-without-document.ts`: Die Optionen sind gespeicherte Antwortwerte (S13), `vatTreatmentOfAnswer` braucht sie für alte Antworten, und die App führt sie unverändert. `case.ts`: Den Schlüssel `vat_without_document_precedent` nutzt der Booker weiter, die App hat das Label schon auf „Vorsteuernachweis der Serie“ geändert. Es kommt mit dem nächsten Lauf. `tax-keys.ts`: Die Marke ist in der App unverändert. Keiner der Texte hat einen Leser außerhalb von `src/ludwig/`. Der Grund in der Vormerkung stimmt nur halb → H28 | ✓ |
+| C · Specs | 0191: Der Nachtrag steht am Ende, Kriterium 9 ist aufgehoben. 0191 hat keinen Abnahmeabschnitt. 0190: Nur die Zeile B-09 im Abschnitt „Stand der Befunde“ ist ersetzt, 0190 hat kein „## Abnahme“. Es bleiben aber Widersprüche zum Code: 0190 Kriterium 1 (Z. 159) verlangt „36 Stories“, der Index hat 35. Die Zuordnungszeile 35 (Z. 109) nennt die gestrichene Story `VatWithoutDocumentApproved`, „Stand des Baus“ (Z. 198) nennt 36. In 0191 verlangt Kriterium 10 (Z. 178–179) weiter „Eintrag 35 nutzt `CaseFacts`“ → M7 | ✗ |
+| Läufe | `typecheck`, `check:css`, `check:icons`, `check:contrast`, `check:mirror`, `check:when`, `check:domain-paths`, `check:classes`, `check:language`, `check:type`, `check:format`, `check:jobs`, `check:bank-balance` und `pnpm build` liefen mit Exit 0. Nicht gelaufen ist `check:type:runtime`: Es verlangt Storybook auf 6107, hier läuft es auf 6199, und ich habe keinen zweiten Server gestartet | ✓ |
+| Regression, 1280 px | Geprüft: 58 Stories, davon 35 im Katalog „Seiten/Sachverhalt/Einträge“ (34 Einträge plus `PaymentSignBothWays`), 7 `CaseFacts`, 9 `FactRecordView` und 7 `FactTable`. Alle zeigen `sb-show-main`, keine Fehleranzeige, keine ist breiter als 1280. „Vorsteuer ohne Beleg“ steht in keiner, ebenso wenig der alte Fehlertext. `--vat-without-document` und `--vat-without-document-approved` sind nicht mehr im Index. Die Konsole hat 0 Fehler und 0 Warnungen | ✓ |
+
+**Mängel**
+
+- **M6** 0247 Nachtrag Punkt 4, letzter Satz: „Die Zeilen des Satzes … stehen weiter im Ergebnis, sobald es einen Satz gibt.“ Das gilt seit Punkt 6 nicht mehr. Dieser Satz sollte auf Punkt 6 verweisen, etwa: „… stehen im Ergebnis, wenn sie `explanation` tragen (Punkt 6)“. In Punkt 2 ist „wenn vorhanden“ bei `explanation` jetzt immer erfüllt. Das sollte im selben Zug mit geändert werden.
+- **M7** Die Specs zu Teil C widersprechen dem Code: 0190 Kriterium 1 („36 Stories“, Z. 159), Zeile 35 der Zuordnung (Z. 109) und „Stand des Baus“ (Z. 198). Dazu 0191 Kriterium 10, zweiter Halbsatz (Z. 179). Die Kriterien dürfen nur per datiertem Nachtrag geändert werden: In 0190 braucht es einen „Nachtrag 2026-12-15“ (35 Stories, Zeile 35 entfällt). In 0191 muss der vorhandene Nachtrag auch Kriterium 10 zur Hälfte aufheben.
+
+**Hinweise** (kein Mangel)
+
+- **H25** bleibt offen, siehe oben (Z. 29, 136 Zeichen).
+- **H26** Den Mischfall zeigt keine Story: Zeilen mit Erklärung bleiben, die ohne fallen weg. Den Fall liefert die App regelmäßig. Ein Vorschlag: In `AllCertain` an einer Zeile, z. B. Belegfeld 1, die `explanation` weglassen. Dann zeigt die Story den Filter selbst, nicht nur das Wegfallen der ganzen Karte.
+- **H27** Die Stories-Tabelle ist jetzt halb nachgezogen. `WithAssumptions` nennt noch „Ergebnis mit „aus:““ und „Weitere Angaben 4“. `ByHand` nennt einen `DiffView`, den die Story nicht hat, und sagt nicht, dass sie ohne Ergebnis steht. Die Zeile `Error` heißt in den Stories `LoadError` (Nachtrag 3). Der Geltungssatz deckt das, aber eine teilweise erneuerte Tabelle liest sich wie eine aktuelle.
+- **H28** Die Vormerkung sagt, die drei Texte „bleiben, bis die App sie streicht“. Genauer: Die Antwortoptionen sind gespeicherte Werte und werden kaum gestrichen. Das Label in `case.ts` hat die App schon geändert, es kommt mit dem Lauf. Ein Befund an ll-ceo ist nur das Wort „freigeben“ in den gespeicherten Antworttexten.
+- **H29** An die Stelle der Freigabe zeigt die App im Reiter Stammdaten jetzt „Vorsteuernachweis der Serie“ (`MasterDataTab.tsx:52`). `CaseFacts` kennt das Feld nicht. Nach „Kein Feature weglassen“ gehört es nach dem nächsten Spiegellauf in die Stammdaten. Das ist ein Befund für später, nicht Teil dieses Stands.
+- **Berichtigung zum Protokoll Punkt 5:** H20–H22 waren mit `353b400` schon erledigt. FactTable Z. 20 hat 77 Zeichen, `DOCUMENT_FACTS` ist umbenannt, Ziel, Kopf und Ausbau sind nachgezogen. Die Angabe „weiter offen: H20–H22“ dort war falsch. H14 ist mit Punkt 6 entschieden. Offen bleiben H15, H16 (leere Gruppe), H23 sowie bei ll-ceo der Titel der Leiste aus H24.
+
+Abgenommen von / am: fremde Abnahme (Agent), 2026-12-15, Folgestand A–C — **nicht abgenommen** · Offene Punkte: M6, M7 (beide nur Spec-Text; Code, Stories und Spiegel tragen); Hinweise H25–H29
+
+### Nachprüfung Folgestand 2026-12-15 (fremd, Agent)
+
+Geprüft ist der weiter uncommittete Stand auf `353b400`, gegen M6, M7 und H25–H28 aus der Abnahme des Folgestands. Gemessen in Storybook auf 6199 bei 1280 × 900.
+
+| Punkt | Nachweis | ✓/✗ |
+|---|---|---|
+| M6 · 0247 Punkt 2 und 4 | Punkt 2 (Z. 270–272): „Ein Ergebnis zeigt Wert und darunter `explanation` (0248); ohne `explanation` steht die Zeile nicht (Punkt 6).“ Punkt 4 (Z. 280–282): „… stehen im Ergebnis, wenn es einen Satz gibt und sie `explanation` tragen (Punkt 6).“ Beide decken sich mit `FactRecordView.tsx:220` (`explained`). Nachtrag 2026-12-15 ohne Widerspruch | ✓ |
+| M7 · 0190 | Zeile 35 der Zuordnung ist gestrichen und verweist auf „entfällt (Nachtrag 2026-12-15)“. Neuer „## Nachtrag 2026-12-15 — Eintrag 35 entfällt“ am Ende (Z. 238): Kriterium 1 heißt jetzt 35 Stories, das sind 34 Zeilen plus `PaymentSignBothWays`. „Stand des Baus“ (36) gilt als Stand vom 2026-09-21. Das Kriterium selbst (Z. 159) ist unverändert, geändert nur über den datierten Nachtrag. Der Index hat 35 Stories in „Seiten/Sachverhalt/Einträge“ | ✓ |
+| M7 · 0191 | Der Nachtrag sagt jetzt: „Kriterium 10 gilt ohne seinen letzten Halbsatz: Eintrag 35 gibt es nicht mehr (0190, Nachtrag 2026-12-15).“ Kriterium 10 selbst (Z. 178–179) ist unverändert | ✓ |
+| H25 · Umbruch | `FactRecordView.tsx:23–37`: Der Kopfkommentar bricht bei höchstens 79 Zeichen um, Z. 29 hat jetzt 69 | ✓ |
+| H26 · Mischfall | `AllCertain` lässt nur an `document_number` die `explanation` weg (`FactRecordView.stories.tsx:104`). Gemessen: Ergebnis mit Konto, Gegenkonto, Steuerschlüssel und Buchungstext, je mit Erklärsatz, ohne Belegfeld 1. „INV-2026-0412“ bleibt im Buchungssatz sichtbar, es geht also nichts verloren. `with-assumptions` zeigt zum Vergleich alle fünf Zeilen, `by-hand` keine Karte. Der Kommentar der Story und die Zeile der Stories-Tabelle sagen dasselbe. Screenshot `abn0247-np-all-certain.png` | ✓ |
+| H27 · Stories-Tabelle | `WithAssumptions`: „Ergebnis mit Herkunft je Zeile, je Gruppe eine offene Karte“, ohne „aus:“ und „Weitere Angaben“. `ByHand`: „keine Karte „Ergebnis““ und „kein `DiffView` (Nachtrag 2)“. Nachtrag 2 (Z. 210–214) streicht den `DiffView` für Teil A, das stimmt. `LoadError` heißt jetzt wie die Story, mit Verweis auf Nachtrag 3 und Punkt 7. Alle Hunks liegen vor „## Abnahme“ | ✓ |
+| H28 · Vormerkung | `docs/spiegel-vormerkungen.md` begründet jetzt so: Die Antwortoptionen sind gespeicherte Werte, die die App unverändert führt. An ll-ceo gemeldet ist nur das Wort „freigeben“. Das Label von `vat_without_document_precedent` heißt in der App schon „Vorsteuernachweis der Serie“ und kommt mit dem Lauf, ebenso `tax-keys.ts`. Keiner der Texte hat einen Leser außerhalb von `src/ludwig/`. Das entspricht dem Befund | ✓ |
+| Läufe | `typecheck`, `check:css`, `check:icons`, `check:contrast`, `check:mirror`, `check:when`, `check:domain-paths`, `check:classes`, `check:language`, `check:type`, `check:format`, `check:jobs` und `check:bank-balance` liefen mit Exit 0. `check:type:runtime` lief nicht, weil es Storybook auf 6107 braucht | ✓ |
+| Regression, 1280 px | 58 Stories laufen mit `sb-show-main`, ohne Fehleranzeige und ohne Überlauf: 35 aus dem Katalog, 7 `CaseFacts`, 9 FRV und 7 FT. „Vorsteuer ohne Beleg“ steht in keiner. Die Konsole hat 0 Fehler und 0 Warnungen. Die Protokolle oberhalb sind unverändert | ✓ |
+
+**Hinweis** (kein Mangel)
+
+- **H30** In 0190, Zeile 35 der Zuordnung, ist die letzte Spalte nicht gestrichen. Dort steht weiter „**B-09** `CaseFacts` kennt `vatWithoutDocumentApproval` nicht …“. Der Verweis auf den Nachtrag in derselben Zeile macht das klar. Wer die Zeile ohnehin anfasst, streicht die Spalte mit.
+- H29 geht als Merkposten an ll-ceo. Offen bleiben weiter H15, H16 (leere Gruppe), H23 und der Titel der Leiste aus H24, beides bei ll-ceo.
+
+Nachgeprüft von / am: fremde Abnahme (Agent), 2026-12-15, Folgestand A–C — **abgenommen** nach Nacharbeit · Offene Punkte: keine Mängel; Hinweis H30, Merkposten H29 (ll-ceo)
