@@ -320,3 +320,29 @@ braucht `headingLevel={3}`.
 Zeiger 7ddcdae) und benutzt `.wz*` nirgends mehr (geprüft in
 `apps/web/src`). Die v1-Regeln `.wz*` sind deshalb aus `components.css`
 entfernt.
+
+## Nachtrag 2026-12-17 — Leiste ohne Nummer (F1255)
+
+Auftrag ll-ceo, Owner-Entscheid Simon vom 17.12.: Im Assistenten „Neuer
+Mandant“ steht die Einrichtung (innerer `Wizard`) unter dem `ProcessStepper`
+der Phasen. Beide zählten „Schritt 1, Schritt 2 …“. Diese doppelte Zählung
+verwirrt. Die innere Leiste zeigt deshalb nur die Wörter.
+
+| Prop | Typ | Pflicht | Bedeutung | Nachweis |
+|---|---|---|---|---|
+| `numbered` | `boolean` | nein | Standard `true` wie bisher. Bei `false` fehlen „Schritt n“ und die Ziffer in der Plakette (Klasse `v2wiz--plain`) | `Unnumbered` |
+
+Ohne Ziffer trägt die Form der Plakette den Zustand (V7): `pending` ist ein
+leerer Ring in `--color-border-control`, `active` ein weißer Punkt auf
+primary. `done` und `error` behalten Haken und Warnzeichen samt `aria-label`.
+`aria-current="step"` bleibt am aktuellen Schritt. Den Text `progress`
+liefert weiter der Aufrufer.
+
+**Gemessen** (Story `v3-patterns-rahmen-wizard--unnumbered`, 1280 px): Ring
+1 px, 3,33:1 auf surface-head (1.4.11 ≥ 3:1). Punkt 8 × 8 px, 11,64:1 auf
+primary. Alle Plaketten 24 × 24 px, Schritt 48 px hoch statt 62 px. Kein
+`.v2wiz__n` im DOM. Gegenprobe `…--states`: Die Klasse bleibt `v2wiz`, es
+steht „Schritt 1–4“ da, die Ziffern 3 und 4 sind zu sehen, es gibt keinen
+Ring und keinen Punkt.
+
+**Abnahme des Nachtrags:** offen (fremd).

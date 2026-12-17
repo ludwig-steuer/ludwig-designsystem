@@ -33,6 +33,13 @@ export interface WizardProps {
    * or a closing note on the last step. The caller words it.
    */
   progress?: ReactNode;
+  /**
+   * Number the steps — "Schritt n" and the digit in the circle. Default `true`.
+   * `false` when an outer `ProcessStepper` already counts (F1255, Owner
+   * 2026-12-17): then the bar shows titles only, `pending` an open ring and
+   * `active` a dot; `done` and `error` keep their signs.
+   */
+  numbered?: boolean;
 }
 
 /**
@@ -63,16 +70,26 @@ const STATE_WORD: Record<string, string> = { done: "erledigt", error: "Fehler" }
  * an alert on danger, `active` the number on primary, `pending` the number
  * muted. Both signs come from the icon registry (`confirm`, `alert`, 0087) —
  * not from `StateIcon` in `Review.tsx`, which paints its own color and would
- * be danger on danger inside a filled danger pill.
+ * be danger on danger inside a filled danger pill. Unnumbered (`numbered`
+ * false) the shape alone still tells the four apart: open ring, dot, check,
+ * alert.
  *
  * @when    A linear run of steps — import, export, onboarding.
  * @instead Every step reachable at any time → StepRail. Phases the system
  *          runs through → ProcessStepper. Two to four views → Tabs.
  */
-export function Wizard({ steps, current, states, children, footer, progress }: WizardProps) {
+export function Wizard({
+  steps,
+  current,
+  states,
+  children,
+  footer,
+  progress,
+  numbered = true,
+}: WizardProps) {
   const head = steps[current];
   return (
-    <div className="v2wiz">
+    <div className={numbered ? "v2wiz" : "v2wiz v2wiz--plain"}>
       <div
         className="v2wiz__steps"
         style={{ "--v2wiz-steps": steps.length } as CSSProperties}
@@ -92,10 +109,10 @@ export function Wizard({ steps, current, states, children, footer, progress }: W
                 role={action ? "img" : undefined}
                 aria-label={action ? STATE_WORD[state] : undefined}
               >
-                {action ? <ActionIcon action={action} size={14} /> : i + 1}
+                {action ? <ActionIcon action={action} size={14} /> : numbered ? i + 1 : null}
               </span>
               <span className="v2wiz__lbl">
-                <span className="v2wiz__n">Schritt {i + 1}</span>
+                {numbered ? <span className="v2wiz__n">Schritt {i + 1}</span> : null}
                 <span className="v2wiz__name">{step.label}</span>
               </span>
             </div>

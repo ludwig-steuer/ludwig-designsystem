@@ -176,6 +176,42 @@ export const ManySteps: Story = {
   ),
 };
 
+/**
+ * Ohne Nummer (`numbered={false}`, F1255): Steht der Wizard unter einem
+ * `ProcessStepper`, zählt dieser schon. Die Leiste zeigt nur die Wörter, kein
+ * „Schritt n". Den Zustand trägt die Form der Plakette: offen ein leerer Ring,
+ * dran ein Punkt auf primary, erledigt der Haken, gescheitert das
+ * Warnzeichen. Der Fortschritt im Fuß bleibt Sache des Aufrufers.
+ */
+export const Unnumbered: Story = {
+  render: () => (
+    <Wizard
+      numbered={false}
+      steps={[
+        { label: "Stammdaten" },
+        { label: "Bankkonten" },
+        { label: "DATEV-Verbindung", title: "DATEV-Verbindung prüfen" },
+        { label: "Zusammenfassung" },
+      ]}
+      current={2}
+      states={["done", "error", "active", "pending"]}
+      footer={
+        <>
+          <Button variant="secondary">Zurück</Button>
+          <Button variant="primary" hotkey="⏎">
+            Weiter
+          </Button>
+        </>
+      }
+    >
+      <p className="lw-ui-text">
+        Ein Bankkonto der Musterfirma GmbH hat keine IBAN. Der Schritt „Bankkonten“ bleibt
+        rot, bis sie eingetragen ist.
+      </p>
+    </Wizard>
+  ),
+};
+
 /* ── InUse: the CsvImportWizard flow, with working back/next ──────────────── */
 
 function ImportRun() {

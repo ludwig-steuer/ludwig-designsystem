@@ -4131,6 +4131,18 @@ a .v3key--lead { color: var(--color-text-muted); }
 .v2wiz__step[data-state="active"] .v2wiz__name { color: var(--color-primary); font-weight: 600; }
 .v2wiz__step[data-state="done"] .v2wiz__name { color: var(--color-text); }
 .v2wiz__step[data-state="error"] .v2wiz__name { color: var(--color-danger); font-weight: 600; }
+/* Unnumbered bar (`numbered={false}`, F1255, Owner 2026-12-17): an outer
+   ProcessStepper already counts, so no "Schritt n" and no digit. The circle
+   keeps the state by shape (V7): pending an open ring in border-control
+   (3.33:1 on surface-head, WCAG 1.4.11), active a dot on primary, done and
+   error their signs. */
+.v2wiz--plain .v2wiz__step[data-state="pending"] .v2wiz__num {
+  background: none; border: 1px solid var(--color-border-control);
+}
+.v2wiz--plain .v2wiz__step[data-state="active"] .v2wiz__num::after {
+  content: ""; width: 8px; height: 8px;
+  border-radius: var(--radius-pill); background: var(--color-text-on-dark);
+}
 
 .v2wiz__body { padding: var(--space-5) var(--space-6); min-height: 220px; }
 /* Step head (0220): surface title `h2` and lead, then the content. */
