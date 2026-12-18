@@ -46,6 +46,7 @@ export type TabItem = TabItemBase &
          */
         quiet: true;
         count?: never;
+        countLabel?: never;
         dot?: never;
         alarm?: never;
       }
@@ -53,6 +54,14 @@ export type TabItem = TabItemBase &
         quiet?: never;
         /** Counter at the right of the tab — muted, red and bold with `alarm`. */
         count?: number;
+        /**
+         * What the counter counts, as a whole phrase with the number: „2 offene
+         * Punkte“ (0291). It is read after the tab's name instead of the bare
+         * number (`aria-label` of the tab) and stands in the number's `title`;
+         * nothing changes on screen.
+         * The caller forms singular and plural. Without `count` it draws nothing.
+         */
+        countLabel?: string;
         /**
          * A dot instead of the counter (0049): there is something, but it
          * cannot be counted. With `count` as well the number wins — saying the
@@ -102,11 +111,17 @@ export function Tabs({
     <div className="v2tabs" role="tablist" aria-label={ariaLabel}>
       {items.map((it) => {
         const cls = `v2tab${it.key === active ? " is-active" : ""}${it.quiet ? " is-quiet" : ""}`;
+        // „Kontoarten und Auszüge, 2 offene Punkte“ instead of „… 2“ (0291). A
+        // hidden phrase after the number would be read with a space before the
+        // comma: the number is a flex item, and Chrome pads those (measured).
+        const name = it.count !== undefined && it.countLabel ? `${it.label}, ${it.countLabel}` : undefined;
         const body = (
           <>
             {it.label}
             {it.count !== undefined ? (
-              <span className={`n${it.alarm && it.count > 0 ? " is-alarm" : ""}`}>{it.count}</span>
+              <span className={`n${it.alarm && it.count > 0 ? " is-alarm" : ""}`} title={it.countLabel}>
+                {it.count}
+              </span>
             ) : it.dot ? (
               <span className={`v2tab__dot${it.alarm ? " is-alarm" : ""}`} aria-hidden="true" />
             ) : null}
@@ -119,6 +134,7 @@ export function Tabs({
             className={cls}
             role="tab"
             aria-selected={it.key === active}
+            aria-label={name}
             onFocus={(e) => revealInStrip(e.currentTarget)}
           >
             {body}
@@ -130,6 +146,7 @@ export function Tabs({
             className={cls}
             role="tab"
             aria-selected={it.key === active}
+            aria-label={name}
             onClick={() => onPick?.(it.key)}
             onFocus={(e) => revealInStrip(e.currentTarget)}
           >

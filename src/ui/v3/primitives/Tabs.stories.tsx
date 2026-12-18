@@ -25,6 +25,26 @@ export const WithCounters: Story = {
   ),
 };
 
+/**
+ * `countLabel` says what the number counts: on screen everything stays as in
+ * `WithCounters`, on hover `title` explains the number, and a screen reader
+ * reads „Kontoarten und Auszüge, 2 offene Punkte“ instead of „… 2“. A counter
+ * of open items is passed only above zero (0291).
+ */
+export const CountLabel: Story = {
+  render: () => (
+    <Demo
+      items={[
+        { key: "identity", label: "Identität" },
+        { key: "accounts", label: "Kontoarten und Auszüge", count: 2, countLabel: "2 offene Punkte" },
+        { key: "rules", label: "Buchungsregeln", count: 1, countLabel: "1 offener Punkt" },
+        { key: "recurring", label: "Wiederkehrende Buchungen" },
+        { key: "clarification", label: "Klärung", count: 1, alarm: true, countLabel: "1 Fehler" },
+      ]}
+    />
+  ),
+};
+
 /** `alarm` färbt den Zähler rot und macht ihn fett — nur bei echtem Rückstand. */
 export const WithAlarm: Story = {
   render: () => (
