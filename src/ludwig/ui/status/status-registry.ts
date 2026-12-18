@@ -50,6 +50,8 @@
 // Relativ statt `@/…`: das Design-System spiegelt diese Datei. Die Domain-
 // Datei ist selbst importfrei (F289: die Übergänge stehen dort EINMAL).
 import { SOURCE_DOC_STATUS_TRANSITIONS } from "../../modules/source-docs/domain/source-doc-status";
+import { CLIENT_LIFECYCLE_TRANSITIONS } from "../../core/accounting/client-lifecycle";
+import { TENANT_LIFECYCLE_TRANSITIONS } from "../../core/tenant/tenant-setup";
 
 /**
  * Status-Achsen der App. Namensschema: Entität, bei mehreren Achsen an
@@ -125,6 +127,8 @@ export type StatusAxis =
   | "booking_cycle"
   | "payment_method"
   | "client_operation"
+  | "client_lifecycle"
+  | "tenant_lifecycle"
   | "recurring_case_adoption"
   | "token"
   | "rule_mode"
@@ -2035,6 +2039,55 @@ const CLIENT_ONBOARDING: Record<string, StatusDescriptor> = {
 };
 
 /**
+ * `platform_clients.lifecycle_state` — wo der Mandant in Ludwig steht, von der Anlage über Einrichtung und Analyse bis
+ * zum Buchen, Pausieren oder Beenden (F1202). NOT NULL, Default `created`. Wertebereich: `CLIENT_LIFECYCLE_STATES`
+ * (`core/accounting/client-lifecycle.ts`) und der DB-CHECK `platform_clients_lifecycle_state_check`; der Test bindet
+ * die Achse an beide.
+ *
+ * Schreiber: nur `transitionClientLifecycle` (`modules/clients`), über die Tabelle `CLIENT_LIFECYCLE_TRANSITIONS`;
+ * dazu der DB-Trigger für hart abgebrochene Läufe (`importing`/`processing` → `failed`). Bis F1202 hieß die Spalte
+ * `onboarding_state`, `setup_review` hieß `review`, `active` hieß `ready`.
+ *
+ * Fallstricke:
+ *  - **Nicht mit dem Verdict verwechseln** (`client_onboarding_verdict`):
+ *    der ist die abgeleitete Agenten-Sicht inkl. Readiness, das hier der rohe
+ *    Fortschritt.
+ *  - **Kein Auto-Retry.** Weder `failed` noch ein in `processing` hängen
+ *    gebliebener Lauf laufen von selbst weiter — deshalb bietet die Admin-UI
+ *    für BEIDE Zustände „Erneut versuchen" an.
+ *  - Gebucht wird nur `active`. `setup_review` sieht wie ein Erfolg aus, blockiert aber das Buchen — deshalb
+ *    `warning`.
+ *  - `evaluating`, `analyzing` und `analysis_review` erreicht noch kein Mandant; das Verhalten bauen F1208ff. und
+ *    F1212. `paused` und `closed` tragen seit F1203 ihren Grund (`client_pause_reason`, `client_close_reason`);
+ *    `is_active = false` heißt genau `closed`.
+ */
+const CLIENT_LIFECYCLE: Record<string, StatusDescriptor> = {
+  created: { label: "Angelegt", kind: "neutral", description: "Mandant existiert in Ludwig, das Onboarding hat noch nicht begonnen — wartet auf den nächsten Bridge-Poll." },
+  importing: { label: "Daten werden geholt", kind: "info", description: "Die Bridge lädt Stammdaten, Konten und Buchungshistorie aus DATEV." },
+  processing: { label: "Wird aufbereitet", kind: "info", description: "Die Onboarding-Pipeline verarbeitet die geladenen Daten. Bleibt sie hängen, hilft nur ein manueller Neustart — von selbst läuft nichts weiter." },
+  evaluating: { label: "Historie wird ausgewertet", kind: "info", description: "Der Booker wertet die DATEV-Historie aus. Danach wartet die Einrichtung auf die Kanzlei." },
+  setup_review: { label: "Einrichtung prüfen", kind: "warning", description: "Aufbereitung durch, die Kanzlei muss die Einrichtung prüfen (Bankverbindungen, Buchungsbeginn). Bis dahin wird für den Mandanten NICHT gebucht." },
+  analyzing: { label: "Analyse läuft", kind: "info", description: "Ludwig bucht einen zurückliegenden Zeitraum zur Probe und vergleicht mit DATEV." },
+  analysis_review: { label: "Analyse-Ergebnis prüfen", kind: "warning", description: "Die Analyse ist fertig; die Kanzlei prüft das Ergebnis, bevor der Mandant gestartet wird." },
+  active: { label: "Aktiv", kind: "success", description: "Der Mandant ist eingerichtet und wird gebucht." },
+  paused: { label: "Pausiert", kind: "neutral", description: "Für den Mandanten wird gerade nicht gebucht; die Einrichtung bleibt, er lässt sich fortsetzen." },
+  closed: { label: "Beendet", kind: "neutral", description: "Die Zusammenarbeit ist beendet; es wird nicht mehr gebucht. Er lässt sich wieder öffnen." },
+  failed: { label: "Fehlgeschlagen", kind: "danger", description: "Ein Lauf ist abgebrochen. Kein automatischer Wiederholungslauf — jemand muss ihn bewusst neu anstoßen." },
+};
+
+/**
+ * `platform_tenants.lifecycle_state` — wo die Kanzlei in Ludwig steht (F1271). NOT NULL, Default `onboarding`.
+ * Wertebereich: `TENANT_LIFECYCLE_STATES` (`core/tenant/tenant-setup.ts`) und der DB-CHECK
+ * `platform_tenants_lifecycle_state_check`. Schreiber: nur `transitionTenantLifecycle` (`modules/admin`);
+ * nach `active` nur, wenn alle Punkte der Setup-Checkliste erledigt sind. Nur Anzeige: kein Zustand sperrt etwas.
+ */
+const TENANT_LIFECYCLE: Record<string, StatusDescriptor> = {
+  onboarding: { label: "Im Onboarding", kind: "info", description: "Die Kanzlei wird eingerichtet; freigeschaltet wird, wenn alle Punkte des Setups erledigt sind." },
+  active: { label: "Aktiv", kind: "success", description: "Die Kanzlei arbeitet mit Ludwig." },
+  closed: { label: "Beendet", kind: "neutral", description: "Die Zusammenarbeit ist beendet; der Zustand sperrt nichts." },
+};
+
+/**
  * Verdict aus `onboarding_status` — **abgeleitet, keine Spalte**
  * (`onboarding/application/get-onboarding-status-core.ts`). Die pollbare
  * Agenten-Sicht: „darf ich mit dem Mandanten arbeiten, und wenn nein, woran
@@ -2810,6 +2863,8 @@ export const STATUS_REGISTRY: Record<StatusAxis, Record<string, StatusDescriptor
   product_finding_priority: PRODUCT_FINDING_PRIORITY,
   product_finding_document_kind: PRODUCT_FINDING_DOCUMENT_KIND,
   client_onboarding: CLIENT_ONBOARDING,
+  client_lifecycle: CLIENT_LIFECYCLE,
+  tenant_lifecycle: TENANT_LIFECYCLE,
   client_onboarding_verdict: CLIENT_ONBOARDING_VERDICT,
   bank_match_stage: BANK_MATCH_STAGE,
   mirror_match: MIRROR_MATCH,
@@ -3202,6 +3257,23 @@ export const STATE_MACHINES: Record<string, StateMachine> = {
     ],
   },
 
+  client_lifecycle: {
+    axis: "client_lifecycle",
+    description:
+      "Der Weg eines Mandanten von der Anlage über die Einrichtung bis zum Buchen, Pausieren oder Beenden. " +
+      "Nichts läuft von selbst weiter: weder `processing` noch `failed` haben einen automatischen Wiederholungslauf. " +
+      "Die Übergänge stehen einmal in `CLIENT_LIFECYCLE_TRANSITIONS`.",
+    transitions: [...CLIENT_LIFECYCLE_TRANSITIONS],
+  },
+
+  tenant_lifecycle: {
+    axis: "tenant_lifecycle",
+    description:
+      "Der Weg einer Kanzlei vom Anlegen über das Setup bis zur Freischaltung oder zum Ende. Freigeschaltet wird von " +
+      "Hand, wenn alle Punkte der Setup-Checkliste erledigt sind; kein Zustand sperrt etwas. Die Übergänge stehen " +
+      "einmal in `TENANT_LIFECYCLE_TRANSITIONS`.",
+    transitions: [...TENANT_LIFECYCLE_TRANSITIONS],
+  },
   client_onboarding: {
     axis: "client_onboarding",
     description:
@@ -3372,6 +3444,8 @@ export const AXIS_LABEL: Record<StatusAxis, string> = {
   product_finding_priority: "Dringlichkeit",
   product_finding_document_kind: "Dokumentart",
   client_onboarding: "Onboarding",
+  client_lifecycle: "Mandant",
+  tenant_lifecycle: "Kanzlei",
   client_onboarding_verdict: "Onboarding-Urteil",
   bank_match_stage: "DATEV-Historie",
   mirror_match: "DATEV-Abgleich",
@@ -3480,6 +3554,8 @@ export const AXIS_SOURCE: Record<StatusAxis, string> = {
   product_finding_priority: "platform_product_feedback.priority (NULL = ungesichtet)",
   product_finding_document_kind: "platform_product_feedback_documents.kind",
   client_onboarding: "platform_clients.onboarding_state",
+  client_lifecycle: "platform_clients.lifecycle_state",
+  tenant_lifecycle: "platform_tenants.lifecycle_state",
   client_onboarding_verdict: "abgeleitet — get-onboarding-status-core.ts (keine Spalte)",
   bank_match_stage: "client_bank_transactions.match_stage (NULL = Kaskade nicht gelaufen)",
   mirror_match: "client_datev_mirror_entries.match_state (NULL = nicht abgeglichen)",

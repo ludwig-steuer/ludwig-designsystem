@@ -29,3 +29,8 @@ export function monthsBefore(iso: string, months: number): string {
   target.setUTCDate(Math.min(d!, lastDay));
   return target.toISOString().slice(0, 10);
 }
+
+/** F941: der heutige Tag in Europe/Berlin (`YYYY-MM-DD`). */
+export function berlinDay(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}

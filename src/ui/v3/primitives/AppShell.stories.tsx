@@ -9,12 +9,14 @@ import {
   Settings,
 } from "lucide-react";
 import { useState } from "react";
+import { StatusBadge } from "../patterns/StatusBadge";
 import { AppShell, TopBar } from "./AppShell";
 import { Button } from "./Button";
 import { AmountCell } from "./Cells";
 import { IconButton } from "./IconButton";
 import { Input } from "./Form";
 import { NavList, type NavSection } from "./NavList";
+import { ObjectBand } from "./ObjectBand";
 import { MenuItem, OverflowMenu } from "./OverflowMenu";
 import { Segmented } from "./Nav";
 import { PageHeader } from "./PageHeader";
@@ -197,24 +199,15 @@ export const Phone: Story = {
           />
         }
       >
-        <div className="ludwig-client-band">
-          <span className="ludwig-client-band__avatar" aria-hidden="true">MB</span>
-          <div className="ludwig-client-band__text">
-            <div className="ludwig-client-band__line">
-              <span className="ludwig-client-band__name" title="Musterbau GmbH">
-                Musterbau GmbH
-              </span>
-              <span className="ludwig-client-band__num">DATEV 10234</span>
-            </div>
-            <div className="ludwig-client-band__legal">Musterbau GmbH &amp; Co. KG</div>
-          </div>
-          <a className="ludwig-client-band__tech" href="#technik" aria-label="Technische Ansicht dieses Mandanten">
-            <Settings size={15} strokeWidth={1.5} />
-          </a>
-          <span className="ludwig-client-band__year">
-            <Button size="sm" variant="secondary">2026</Button>
-          </span>
-        </div>
+        <ObjectBand
+          name="Musterbau GmbH"
+          legalName="Musterbau GmbH & Co. KG"
+          number={{ label: "DATEV", value: "10234" }}
+          status={<StatusBadge axis="client_lifecycle" status="active" />}
+          since="2026-12-02"
+          link={{ href: "#technik", label: "In der Kundenbetreuung öffnen" }}
+          scope={<Button size="sm" variant="secondary">Jahr 2026</Button>}
+        />
         <PageHeader
           title="Sachverhalte"
           description="3 offen, davon einer überfällig."

@@ -55,6 +55,7 @@ export { Kbd } from "./primitives/Kbd";
 
 /* Rahmen — the shell, outside the tiers (target catalogue §11.7) */
 export { AppShell, TopBar } from "./primitives/AppShell";
+export { ObjectBand } from "./primitives/ObjectBand";
 export { ExtensionShell, ExtensionPopup } from "./primitives/ExtensionShell";
 
 /* Navigation */

@@ -15,6 +15,38 @@ gebraucht wird, kommt bis zum nächsten Lauf hierher.
 - Vor dem nächsten vollen Lauf: L-395 in der App (Prüf-KI, Sätze 0289) — sonst dreht der Lauf die vorgezogenen Zeilen unten zurück.
 - Vor dem nächsten vollen Lauf: `FactView` ohne die vier Felder (F1188) und `CaseDetail`/`CaseOverviewVM` ohne `vatWithoutDocumentApproval` (F1184) in der App, beides im Zeigerhub-Commit von ll-ceo — sonst kommen die Felder und die Schemaregel zurück.
 
+## Patch ohne Lauf, 2026-12-18 (App `origin/staging` 1fc334eae, F1271)
+
+Für die Story „Kanzlei“ von 0290 `ObjectBand`:
+
+- in `src/ludwig/ui/status/status-registry.ts` die Konstante
+  `TENANT_LIFECYCLE` mit Kommentar, ihr Eintrag im Achsentyp, in der
+  Registry, in `STATE_MACHINES` (mit `TENANT_LIFECYCLE_TRANSITIONS`), in
+  `AXIS_LABEL` („Kanzlei“) und in `AXIS_SOURCE`, dazu der Import;
+- `src/ludwig/core/tenant/tenant-setup.ts` als ganze Datei, ohne Importe.
+
+Der nächste volle Lauf bringt dieselben Stellen ohnehin mit.
+
+## Patch ohne Lauf, 2026-12-18 (App `origin/staging` 0dbda724d, F1202)
+
+Für 0290 (`ObjectBand`) ist die Achse `client_lifecycle` übernommen worden,
+ohne vollen Lauf. Grundlage ist der Owner-Entscheid vom 18.12. über ll-dev32:
+Das Band zeigt den Lebenszyklus-Zustand von Mandant und Kanzlei. Ohne die
+Achse hätten die Stories nur einen erfundenen Zustand. Übernommen sind:
+
+- in `src/ludwig/ui/status/status-registry.ts` die Konstante
+  `CLIENT_LIFECYCLE` mit Kommentar, ihr Eintrag im Achsentyp, in der
+  Registry, in `STATE_MACHINES` (mit `CLIENT_LIFECYCLE_TRANSITIONS`), in
+  `AXIS_LABEL` („Mandant“) und in `AXIS_SOURCE`, dazu der Import;
+- `src/ludwig/core/accounting/client-lifecycle.ts` und `assignment.ts` als
+  ganze Dateien;
+- in `src/ludwig/shared/dates.ts` die Funktion `berlinDay`.
+
+Die Achsen `client_onboarding` und `client_operation` bleiben im Spiegel, bis
+der nächste volle Lauf sie entfernt. Er bringt dieselben Zeilen und
+überschreibt den Patch ohne Unterschied. `tenant_lifecycle` (F1271) kam
+mit dem Patch darüber (1fc334eae).
+
 ## Vorgezogen ohne Lauf, 2026-12-15 (Owner-Entscheid 14.12., App F1188 und F1184, über ll-ceo)
 
 Ludwig bewertet einen Sachverhalt steuerlich nicht mehr selbst, das macht

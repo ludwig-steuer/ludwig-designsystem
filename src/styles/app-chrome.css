@@ -171,7 +171,15 @@ body { background: #FAFBFC; }
 /* The client band sits right under the top bar: when it is the first child
    of .app__main, the container swallows its 32px top padding — no gap, and no
    negative margin on the band (which breaks sticky). */
-.app__main:has(> .ludwig-client-band:first-child) { padding-top: 0; }
+.app__main:has(> .ludwig-client-band:first-child) {
+  padding-top: 0;
+  /* The band sticks over the content: a focus that lands under it would be
+     hidden (WCAG 2.4.11). The browser keeps this much free when it scrolls a
+     focused element into view. The band is at most 88 px: name and state
+     wrapped onto two lines, the legal name below (0290). Below 1280 px the
+     band does not stick, and nothing needs keeping free. */
+  scroll-padding-top: var(--space-24);
+}
 
 /* The boxes of a page keep a standard distance (owner 2026-09-21): no page has
    to wrap itself in `.v2stack` any more to keep banner, callout, columns and
@@ -334,12 +342,17 @@ body { background: #FAFBFC; }
   box-shadow: 0 1px 2px rgba(20,36,56,0.10), 0 2px 6px rgba(26,58,92,0.12);
   transform: translateY(0.5px);
 }
-/* Secondary — flat white, hairline border */
-.btn-secondary {
+/* Secondary — flat white, hairline border. A `.btn` without a variant is
+ * secondary too, as `Button` is (I14, owner 2026-12-18 via ll-ceo): before,
+ * it had no surface and no border and read as text. `:where` keeps the
+ * selector at the weight of one class, so a page's own rule still wins. */
+.btn-secondary,
+.btn:where(:not(.btn-primary, .btn-secondary, .btn-tertiary, .btn-danger)) {
   background: #fff; color: var(--color-primary);
   border-color: var(--color-border-strong);
 }
-.btn-secondary:hover { background: var(--color-bg-soft); border-color: var(--color-primary); }
+.btn-secondary:hover,
+.btn:where(:not(.btn-primary, .btn-secondary, .btn-tertiary, .btn-danger)):hover { background: var(--color-bg-soft); border-color: var(--color-primary); }
 .btn-tertiary { background: transparent; color: var(--color-accent-700); padding: 9px 8px; }
 .btn-tertiary:hover { color: var(--color-primary); }
 .btn-sm { padding: 6px 12px; font-size: var(--fs-ui); border-radius: 5px; }
@@ -807,13 +820,32 @@ body { background: #FAFBFC; }
   font-family: var(--font-mono); font-size: var(--fs-ui-xs);
   color: var(--color-text-subtle); font-variant-numeric: tabular-nums;
 }
-.ludwig-client-band__legal { font-size: var(--fs-ui-xs); color: var(--color-text-muted); margin-top: 1px; }
+.ludwig-client-band__legal {
+  font-size: var(--fs-ui-xs); color: var(--color-text-muted); margin-top: 1px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* ObjectBand (0290): the word of the identifier in UI type, only its value in
+   mono — like an account number. The state and its „seit …" stand behind it. */
+.ludwig-client-band__numlabel { font-family: var(--font-sans); }
+.ludwig-client-band__state { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.ludwig-client-band__since { font-size: var(--fs-ui-xs); color: var(--color-text-muted); }
+.ludwig-client-band__since .v2time { font-size: inherit; }
+/* A word, not a sign (0290): it replaces the wrench of `__tech`. 24 px high
+   at least, the hit area of 2.5.8. */
+.ludwig-client-band__link {
+  display: inline-flex; align-items: center; min-height: var(--space-6); flex-shrink: 0;
+}
+/* Two classes: `.v2link` in v3.css loads after this file and sets
+   `font-size: inherit`. */
+.ludwig-client-band .ludwig-client-band__link { font-size: var(--fs-ui-sm); }
 .ludwig-client-band__tech {
   display: inline-flex; align-items: center; padding: 5px; border-radius: 6px;
   color: var(--color-text-muted); flex-shrink: 0;
 }
-/* The year switch stays the band's own flex item, wrapper or not. */
-.ludwig-client-band__year { display: contents; }
+/* The year switch stays the band's own flex item, wrapper or not. `__year`
+   is the app's `ClientBand.tsx`; `__scope` the slot of ObjectBand (0290). The
+   app's band and its `__tech` go once the app uses ObjectBand (F1279). */
+.ludwig-client-band__year, .ludwig-client-band__scope { display: contents; }
 
 /* Below 1280: phone and tablet. */
 @media (max-width: 1279.98px) {
@@ -821,7 +853,11 @@ body { background: #FAFBFC; }
   .app { height: 100dvh; min-height: 0; }
   .app__main { padding: 24px; }
   .tb__search { max-width: 320px; }
-  .ludwig-client-band { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; }
+  /* Below 1280 the band scrolls away (0290): with link and year beside it, name
+     and state wrap onto up to three lines here, and a sticky band of that
+     height would hide a focus (2.4.11) and eat a short screen. */
+  .ludwig-client-band { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px; position: static; }
+  .app__main:has(> .ludwig-client-band:first-child) { scroll-padding-top: 0; }
   .bd-page { margin: -24px; }
 }
 
@@ -943,7 +979,10 @@ body { background: #FAFBFC; }
   .ludwig-client-band__avatar,
   .ludwig-client-band__num,
   .ludwig-client-band__legal,
-  .ludwig-client-band__tech { display: none; }
+  .ludwig-client-band__tech,
+  .ludwig-client-band__since,
+  .ludwig-client-band__link { display: none; }
+  /* The state stays — a paused client reads as paused on the phone too (0290). */
   .bd-page { margin: -16px; }
 }
 @media (max-width: 639.98px) and (prefers-reduced-motion: reduce) {

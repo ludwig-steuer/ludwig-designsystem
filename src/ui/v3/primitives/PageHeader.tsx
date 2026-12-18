@@ -16,6 +16,8 @@ import { Link } from "./Link";
  * @instead The head of a card inside the page → CardHead. Switching views
  *          below the head → Tabs. Narrowing a list → FilterBar. The head of a
  *          browser extension's page (mark, product name) → ExtensionShell.
+ *          Who all pages of a client or practice belong to — name, number,
+ *          state — → ObjectBand above; the title then names only the page.
  */
 export function PageHeader({
   overline,

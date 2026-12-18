@@ -39,7 +39,10 @@ export type TabItem = TabItemBase &
          *
          * Built for „Rohdaten", the last tab of every detail page (D12):
          * visible to everyone, but not as important as „Positionen". Being
-         * visible is not the same as being prominent.
+         * visible is not the same as being prominent. A detail page has one;
+         * the object pages of a client or practice may end in several, one
+         * per technical source, with no divider before them (D19, E5, owner
+         * 2026-12-18).
          */
         quiet: true;
         count?: never;

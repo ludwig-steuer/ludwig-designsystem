@@ -205,6 +205,58 @@ Was hier nicht steht, ist grau: Kategorien, Belegarten, Mandanten, Avatare,
 Vorzeichen.
 `--grad-*` nur lesendes Register.
 
+**Wie eine Warnung aussieht** (Owner 2026-12-18 über ll-ceo; Anlass: der
+Assistent des Mandanten, Phase „Analyse“, wo die Zeilen der Prüfung „Belege
+vollständig“ nicht als Warnung zu erkennen waren). Das gilt für jede Stufe der
+Skala, nicht nur für die Warnung. Eine Meldung erkennt man an **drei Dingen
+zugleich**. Das Wort trägt die Bedeutung, Symbol und Ton bestätigen es nur (V7).
+
+- **Wort:** der Name des Zustands aus der Registry („Unvollständig“, „Klärung
+  offen“) oder der Stufe („Warnung“). Es widerspricht seiner Stufe nicht: Was
+  den Ton `warning` trägt, heißt nie „Hinweis“, denn das ist die Stufe darunter.
+- **Symbol:** das Lucide-Zeichen der Stufe, für die Warnung `TriangleAlert`
+  (`LEVEL_ICON`, `StateIcon`, `StatusCallout`). Nie „⚠“, „✗“, „✓“ als Zeichen
+  (T9), nie ein Punkt allein.
+- **Ton:** `--color-warning` für Symbol und Wort. Die Fläche `--color-warning-bg`
+  hat nur eine Form, die selbst eine Fläche ist (Signal, Badge). Eine Zeile
+  wird nicht eingefärbt.
+
+| Was die Warnung betrifft | Form | Sie trägt | Falsch |
+|---|---|---|---|
+| Das Ganze (Seite, Datensatz, Schritt des Assistenten), und die Leserin entscheidet, ob sie weitergeht | **Signal:** `StatusCallout layout="sentence"` in der Karte oder im Schritt; seitenweit und dauerhaft `Banner`. Höchstens eines (D22) | Symbol · **Was** fett · die Folge in einem Satz · den Weg als Knopf | zwei Signale übereinander; ein Signal, das nur die Zeilen darunter aufzählt |
+| Eine von mehreren Prüfungen oder Mängeln, jede für sich behebbar | **Zeile:** `Checklist` (Prüfungen eines Tors) oder Mängelzeile (D2) | Symbol · Name der Prüfung · Stand mit Zahl („12 von 40“) · Sprung | eingefärbter Zeilengrund; das Wort nur im `title` |
+| Der Zustand eines Datensatzes in Spalte, Kopf oder Liste | **Badge:** `StatusBadge` | Wort aus der Registry im Ton der Stufe | ein Badge aus Punkt und Zeichen ohne Wort |
+| Ein einzelner Wert, über den die Leserin entscheiden muss, etwa eine Abweichung zwischen hinterlegtem Wert und Vorschlag (F1278) | **Am Feld:** die Zeile unter dem Feld, wo sonst `hint` steht | Symbol · Wort „Abweichung“ · „hinterlegt: X · Analyse schlägt vor: Y“ · `TextButton` „Vorschlag übernehmen“ | roter oder gelber Feldrand (der Rand bleibt `--color-border-control`, Rot gehört dem Fehler); die Abweichung nur oben im Signal, fern vom Feld |
+
+Mehrere Zeilen und eine Entscheidung: oben steht **ein** Signal mit der Zahl und
+der Folge, darunter stehen die Zeilen mit dem Grund. Beispiel: „**3 von 4
+Prüfungen offen.** Die Analyse sieht dann nur die vorhandenen Belege.“ Ein Knopf,
+der eine Warnung übergeht, nennt die Folge („Mit den vorhandenen Belegen
+weitermachen“). Er ist **sekundär**, solange es einen anderen Weg aus dem
+Schritt gibt, etwa wenn es von selbst weitergeht, sobald die Prüfungen bestanden
+sind. Primär ist er nur, wenn er der einzige Weg ist (I14).
+
+**Grenzfälle** (ll-ceo 2026-12-18, für die App-Spec F1283):
+
+- **Eine Handlung, die nicht stattfand, ist ein Fehler**, auch wenn es ohne sie
+  weitergeht: Die Leserin hat etwas verlangt, und es kam nicht. Er steht am
+  Knopf (`ActionButton`) mit den drei Teilen von T5 und dem Weg „Erneut
+  versuchen“. Beispiel „Vorschlag holen“: Das Modell war nicht erreichbar, die
+  Antwort passte nicht, die Zeit lief ab, die Berechtigung fehlt.
+- **Kann eine Handlung mangels Daten nichts liefern, ist das ein leeres Ergebnis
+  mit Grund**, weder Fehler noch Warnung, sondern Hinweis (T6). Beispiel: Für
+  einen Vorschlag fehlen bebuchte Erlöskonten und Kreditoren; dann steht der
+  Grund da und der Weg „Füllen Sie die Felder selbst aus“. Die App muss die
+  beiden Fälle im Ergebnis der Handlung unterscheiden.
+- **Eine Warnung beschreibt einen Zustand, keinen gescheiterten Klick.** Muss
+  die Kanzlei an einem einzelnen Wert entscheiden, ohne dass etwas falsch ist,
+  ist das eine Warnung am Feld (Tabelle oben). Ein Hinweis (`info`) verlangt
+  keine Handlung, deshalb ist eine Abweichung, die eine Entscheidung braucht,
+  keiner.
+- Bis `Field` eine eigene Stufe für die Zeile unter dem Feld hat (vorgemerkt
+  nach 0291), setzt die App sie in `hint` aus `StateIcon state="warning"` und
+  Text zusammen.
+
 ## 4 Prinzipien V1–V14
 
 | | Regel | Verstoß |
@@ -290,6 +342,7 @@ Registry-Entscheid im Handoff, nicht still im Screen (F123 §2.4).
 | **I11 Die Zeile ist das Ziel** | Hat eine Listenzeile ein Detail, führt die **ganze** Zeile dorthin, nicht nur ein Wort: `Row href=…` (`@/ui/v2`). Trägt die Zeile daneben eigene Links oder ein Zeilenmenü, deckt stattdessen der Link auf das Detail die Zeile ab — Klasse `v2rowlink`, kein `<a>` in `<a>`; die übrigen Links/Knöpfe liegen darüber und behalten ihr eigenes Ziel. So bleibt genau **ein** Fokus-Stopp für das Ziel, mit eigenem Text statt `aria-label`. Hover färbt die ganze Zeile (§2). Eine Zeile ohne Detail bleibt stumm — kein Cursor, kein Hover. **Zwei Ziele, zwei Wege:** führt die Zeile in die Vollansicht **und** gibt es daneben einen Drawer, bekommt der Drawer ein eigenes Zeichen — `ActionIcon action="peek"` als `RowAction` mit `href` auf den Such-Parameter (L3), rechts in der Aktionsspalte. Führt die Zeile ohnehin nur in den Drawer, steht dort **nichts**: ein Zeichen neben einem Klick, der dasselbe tut, ist Rauschen (Owner-Entscheid 2026-09-08). |
 | **I12 Die Zahl zählt, was hinter ihrem Weg steht** | Eine Kachel oder ein Zähler mit `href` zählt **mit exakt dem Filter, den die Liste dahinter anwendet** — sonst zeigt die Kachel 225 und der Klick 180, und die Zahl war eine Behauptung. Der Fall ist real: „offene Rückfragen" stand auf 72, weil gegen `answered_at is null` gezählt wurde, während die Liste `clarificationIsOpen()` anwendet — es sind 59 (Mandantenjahr-Profil, 2026-09-08). **Praktisch heißt das: dieselbe Ableitung auf beiden Seiten, nicht dasselbe SQL zweimal geschrieben.** Eine Zahl ohne Weg darf abweichen, muss aber sagen, was sie zählt; eine Zahl **mit** Weg darf es nicht. Gilt für `KpiTile href`, Reiter-Zähler und jeden Zähler in einem Kopf. |
 | **I13 Fokus beim Datensatzwechsel** | In einer Einzelprüfung unter `RecordPager` (eine Rückfrage, ein Beleg nach dem anderen) kommt der nächste Datensatz an Ort und Stelle — nach „Speichern und weiter", nach einer Entscheidung, beim Blättern. Lag der Fokus in der Fläche oder ist er verloren (`body`, ein Element, das es nicht mehr gibt), geht er auf die **Überschrift des neuen Datensatzes** (`h2`, `tabIndex={-1}`, ohne Ring — ein Ziel, kein Bedienelement): der Screenreader liest die neue Frage, ein `Tab` führt zur ersten Option. Liegt er außerhalb, etwa auf dem Pfeil des Pagers, bleibt er dort — wer mit der Tastatur blättert, behält seinen Platz. Die Zählung des Pagers ist Live-Region (`aria-live="polite"`) und sagt „Frage 3 von 12". Umsetzung einmal: `useFocusOnNewRecord` (`primitives/focus.ts`). Verstoß: der Fokus fällt nach dem Speichern auf `body`, und `Strg+Enter` wirkt nicht mehr (Befund der Nachprüfung 0222/0223, Regel llcto 2026-10-26). |
+| **I14 Ein Knopf sieht aus wie ein Knopf** (Owner 2026-12-18 über ll-ceo) | Jede Handlung, die etwas auslöst, hat Knopfgestalt: Fläche oder Rahmen, Innenabstand, Hover. Die Variante steht **immer** da: `Button variant` (Vorgabe `secondary`), im Markup der App `btn btn-primary` · `btn-secondary` · `btn-tertiary`. **Primär:** höchstens einer je Fläche, der Schritt, mit dem sie endet. **Sekundär:** jede weitere gleichrangige Handlung, auch das Übergehen einer Warnung (§3). **Tertiär:** die leise Nebenhandlung neben einem Primärknopf. Ohne Kasten, in einer Zeile oder einem Satz → `TextButton`; der Sprung zu einer Seite → `Link`. Ein `.btn` ohne Variante zeigt das Set als sekundär (`app-chrome.css`). Das ist das Netz, nicht der Weg: Die App schreibt die Variante aus. | `className="btn"` ohne Variante (vor 2026-12-18 sah das aus wie Text); ein `<button>` ohne Knopfgestalt; zwei Primärknöpfe in einer Fläche. |
 
 ## 9 Prüfliste je Komponente (v2-fertig)
 
@@ -526,6 +579,7 @@ Aufgabe in `docs/backlog/NNNN-*.md` (Stand der Auswertung: 2026-09-03).
 | `NavList` — Hauptnavigation (Abschnitte, aktiv, Zähler) | `Sidebar.tsx`, `mandant-nav.ts` | v2 (0031); die Gliederung bleibt in der App |
 | Top-Bar-**Füllung**: Mandant · Suche · UserMenu | `TopBar.tsx` | **App-Komposition** (Owner 2026-09-04): die Slots `crumb`/`search`/`actions` von `TopBar` (0030) füllt die App |
 | Mandanten-Block (Anzeige + Link auf `/clients`, R13) | `MandantBand`, `MandantSwitcher` | **App-Komposition** (2026-09-04): `Popover` + `NavList`, Link als `TextButton` |
+| Band über allen Seiten eines Mandanten oder einer Kanzlei: Name, Kennung, Lebenszyklus-Zustand seit, ein Wortlink, Jahr | `ClientBand` | v3 (0290) `ObjectBand`; die Jahreswahl bleibt App-Komposition im Slot `scope` (Owner 2026-12-18 über ll-dev32, care-object-views) |
 | Wirtschaftsjahr-Wahl | `YearSwitcher`, `RememberClientYear` | **App-Komposition** (2026-09-04): `Popover` + `NavList`; Jahreszustand `StatusBadge` |
 | UserMenu + Rollen-Badge | `UserMenu`, `RoleBadge` | **App-Komposition** (2026-09-04): `OverflowMenu`; Rolle = `StatusBadge axis="rolle"` |
 | Experiment-Kennzeichnung | `ExperimentBadge`, `ExperimentMandantBanner` | **App-Komposition** (2026-09-04): `Badge` + `Banner` |
