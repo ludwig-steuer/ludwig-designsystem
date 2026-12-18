@@ -81,6 +81,8 @@ ergibt die Ableitung keine weitere.
    Leiste voller „0“ wäre Lärm. **Ohne Antwort:** Er steht nur bei > 0; der
    Aufrufer übergibt `count` dann nur bei > 0. So ist es auch an ll-dev32
    für F1282 gesagt (2026-12-18). Die Regel für Mengen bleibt.
+   **Antwort (ll-ceo für den Owner, 2026-12-18):** bestätigt. Steht jetzt in
+   `docs/web-ui-regeln.md` R9 („Zwei Arten Zähler am Reiter“) und in D10.
 
 ## Ausbau
 

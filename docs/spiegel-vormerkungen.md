@@ -12,6 +12,7 @@ gebraucht wird, kommt bis zum nächsten Lauf hierher.
 
 ## Offen
 
+- Beim nächsten Lauf: `readiness.warn` heißt „Unvollständig“ statt „Hinweis“ (Owner-Freigabe 2026-12-18 über ll-ceo, L-397). Die App setzt es mit F1283 in ihrer Registry; der Lauf bringt es mit. Prüfen, dass `src/ludwig/ui/status/status-registry.ts` danach „Unvollständig“ trägt.
 - Vor dem nächsten vollen Lauf: L-395 in der App (Prüf-KI, Sätze 0289) — sonst dreht der Lauf die vorgezogenen Zeilen unten zurück.
 - Vor dem nächsten vollen Lauf: `FactView` ohne die vier Felder (F1188) und `CaseDetail`/`CaseOverviewVM` ohne `vatWithoutDocumentApproval` (F1184) in der App, beides im Zeigerhub-Commit von ll-ceo — sonst kommen die Felder und die Schemaregel zurück.
 
